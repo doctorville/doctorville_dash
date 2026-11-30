@@ -1643,7 +1643,7 @@ body.view-conf #memberMain, body.view-conf .member-only, body.view-conf #pdfBtn 
       <div class="sec-head">
         <div>
           <h2>팜빌 활동성</h2>
-          <p>팜빌 주간/월간 데이터 자동 시트(GA 집계: 내부 트래픽 제외 · 로그인 사용자)를 스크래핑한 저장본 · 개인 식별 정보 없음</p>
+          <p>팜빌 주간/월간 데이터 자동 시트(GA 집계: 내부 트래픽 제외 · 로그인 사용자)를 구글시트 연동으로 직접 읽음 · 개인 식별 정보 없음</p>
         </div>
         <div class="pfilter">
           <div class="seg" id="paModeSeg" role="group" aria-label="팜빌 활동성 분석 단위">
@@ -2458,6 +2458,7 @@ body.view-conf #memberMain, body.view-conf .member-only, body.view-conf #pdfBtn 
   function viewOfKey(key) {
     if (/^api\|get\|pv|^file\|data\/pv\//.test(key)) return 'pharm';
     if (/^api\|get\|dv|^file\|data\/(index|snapshots)/.test(key)) return 'members';
+    if (/^api\|activityPv/.test(key)) return 'pactivity';
     if (/^api\|activity/.test(key)) return 'activity';
     if (/^api\|sales/.test(key)) return 'sales';
     if (/^api\|schedule/.test(key)) return 'sched';
@@ -3812,24 +3813,34 @@ body.view-conf #memberMain, body.view-conf .member-only, body.view-conf #pdfBtn 
   function setPActHeader() {
     if (VIEW !== 'pactivity') return;
     var d = PA.data;
-    $('#subtitle').textContent = d ? '팜빌 활동성 · ' + (PA.period ? paLabel(paSets(), PA.period) : '') + ' · 시트 스크래핑 ' + new Date(d.fetchedAt).toLocaleString('ko-KR', { hour12: false })
+    $('#subtitle').textContent = d ? '팜빌 활동성 · ' + (PA.period ? paLabel(paSets(), PA.period) : '') + (d.method === 'scrape' ? ' · 저장본(시트 스크래핑) ' : ' · 시트 조회 ') + new Date(d.fetchedAt).toLocaleString('ko-KR', { hour12: false })
       : (PA.loading ? '팜빌 활동성 데이터를 불러오는 중…' : '팜빌 활동성 데이터를 불러오지 못했습니다');
-    $('#srcLabel').textContent = d ? '데이터: 저장본(시트 스크래핑)' : '';
+    $('#srcLabel').textContent = d ? (d.method === 'scrape' ? '데이터: 저장본(시트 스크래핑)' : '데이터: 팜빌 활동성 시트') : '';
   }
   // 데이터: docs/data/pv_activity.enc.json — 팜빌 활동성 시트를 스크래핑해 대시보드 비밀번호로 암호화한 저장본
   //        (Apps Script 미사용. 최신화는 Claude에 「팜빌 활동성 갱신」을 요청하면 시트를 다시 읽어 게시)
+  // 팜빌 활동성 원본: Apps Script activityPv(「팜빌 주간/월간 데이터 자동 시트」 7개 탭, DB 캐시 api|activityPv) → 실패하면 예전 저장본(docs/data/pv_activity.enc.json)
+  function pvActFetch(fresh) {
+    var viaSheet = (CONFIG.appsScriptUrl && (PW || DB.on))
+      ? api('activityPv', fresh ? { fresh: true } : {}).then(function (res) { if (!res.activity || !res.activity.weekly) throw new Error('형식 오류'); return res.activity; })
+      : Promise.reject(new Error('nopw'));
+    return viaSheet.catch(function (e) {
+      console.warn('activityPv 실패 → 저장본', e);
+      return loadEnc('data/pv_activity.enc.json', { valid: function (d) { return !!(d && d.weekly); } }).then(function (d) { d.method = 'scrape'; return d; });
+    });
+  }
   function loadPvActivity(fresh, btn) {
     if (!INTERNAL) return Promise.resolve();
     PA.loading = true; PA.err = ''; setPActHeader();
     if (btn) { btn.disabled = true; btn.textContent = '불러오는 중…'; }
     $('#pactApp').classList.add('loading');
-    return loadEnc('data/pv_activity.enc.json', { fresh: fresh, valid: function (d) { return !!(d && d.weekly); } }).then(function (d) {
+    return pvActFetch(fresh).then(function (d) {
       if (!d || !d.weekly) throw new Error('형식이 올바르지 않습니다.');
       var same = PA.data && PA.data.fetchedAt === d.fetchedAt;
       PA.data = d; PA.cache = null; if (!same) PA.period = null;
-      if (fresh) toast('저장소 파일을 다시 읽어 DB에 저장했습니다' + (same ? ' (스크래핑 ' + new Date(d.fetchedAt).toLocaleString('ko-KR', { hour12: false }) + ' — 변동 없음). 시트의 새 값을 반영하려면 Claude에 「팜빌 활동성 갱신」을 요청해 주세요.' : '.'), false, 8000);
+      if (fresh) toast(d.method === 'scrape' ? '시트 연결에 실패해 저장소 저장본을 표시합니다 (' + new Date(d.fetchedAt).toLocaleString('ko-KR', { hour12: false }) + ' 기준).' : '팜빌 활동성 시트의 최신 값을 불러와 DB에 저장했습니다.', d.method === 'scrape', 8000);
     }).catch(function (e) {
-      PA.err = /404/.test(e.message || '') ? '팜빌 활동성 저장본(docs/data/pv_activity.enc.json)이 아직 없습니다. Claude에 「팜빌 활동성 갱신」을 요청해 주세요.' : '팜빌 활동성 저장본을 불러오지 못했습니다: ' + (e.message || e);
+      PA.err = '팜빌 활동성 데이터를 불러오지 못했습니다: ' + (e && e.code ? apiErrorText(e) : (e.message || e));
       toast(PA.err, true, 12000);
     }).then(function () {
       PA.loading = false; $('#pactApp').classList.remove('loading');
@@ -6563,7 +6574,7 @@ body.view-conf #memberMain, body.view-conf .member-only, body.view-conf #pdfBtn 
       } else b.removeAttribute('aria-current');
     });
     setNav(false); dbBadge(); if (mcOn()) renderMc(); else mcTabs(); kxSync();
-    $('#refreshBtn').title = isPts() ? '담당 PC의 포인트 갱신 서버에서 닥터빌·팜빌 신규 CSV만 적재·집계합니다' : VIEW === 'activity' ? '활동성 시트의 최신 값을 다시 불러옵니다' : VIEW === 'pactivity' ? '저장소의 팜빌 활동성 파일을 다시 읽어 DB에 저장합니다 (시트 최신화는 Claude에 요청)' : VIEW === 'sales' ? '매출 시트의 최신 값을 다시 불러옵니다' : VIEW === 'ads' ? '광고 현황판 통합_Raw를 다시 집계해 DB에 저장합니다 (추가·변경 건수 안내)' : VIEW === 'sched' ? '편성표에서 이번 달 세미나를 다시 불러옵니다 (대시보드에서 수정한 건은 유지)' : VIEW === 'conf' ? 'DB의 등록 행사와 구글 캘린더(닥터빌 마케팅팀) 일정을 다시 불러옵니다' : VIEW === 'seminar' ? '저장소의 세미나 편성 파일을 다시 읽어 DB에 저장합니다 (편성표 최신화는 Claude에 「세미나 편성 갱신」 요청)' : '구글시트의 최신 값을 불러와 다시 집계합니다';
+    $('#refreshBtn').title = isPts() ? '담당 PC의 포인트 갱신 서버에서 닥터빌·팜빌 신규 CSV만 적재·집계합니다' : VIEW === 'activity' ? '활동성 시트의 최신 값을 다시 불러옵니다' : VIEW === 'pactivity' ? '팜빌 활동성 시트의 최신 값을 다시 읽어 DB에 저장합니다' : VIEW === 'sales' ? '매출 시트의 최신 값을 다시 불러옵니다' : VIEW === 'ads' ? '광고 현황판 통합_Raw를 다시 집계해 DB에 저장합니다 (추가·변경 건수 안내)' : VIEW === 'sched' ? '편성표에서 이번 달 세미나를 다시 불러옵니다 (대시보드에서 수정한 건은 유지)' : VIEW === 'conf' ? 'DB의 등록 행사와 구글 캘린더(닥터빌 마케팅팀) 일정을 다시 불러옵니다' : VIEW === 'seminar' ? '저장소의 세미나 편성 파일을 다시 읽어 DB에 저장합니다 (편성표 최신화는 Claude에 「세미나 편성 갱신」 요청)' : '구글시트의 최신 값을 불러와 다시 집계합니다';
     if (!fromHash) { try { history.replaceState(null, '', VIEW === 'home' ? location.pathname + location.search : '#' + VIEW); } catch (e) {} }
     if (stat) {
       if (VIEW === 'home') { renderHome(); if (started) loadHome(); }
@@ -6644,7 +6655,7 @@ body.view-conf #memberMain, body.view-conf .member-only, body.view-conf #pdfBtn 
     }
     if (!PA.data && !PA.loading && !HOME.busy.pa && !HOME.paErr) {
       HOME.busy.pa = 1;
-      loadEnc('data/pv_activity.enc.json', { valid: function (d) { return !!(d && d.weekly); } })
+      pvActFetch(false)
         .then(function (d) { if (!d || !d.weekly) throw new Error('형식 오류'); if (!PA.data) { PA.data = d; PA.cache = null; PA.period = null; } })
         .catch(function () { HOME.paErr = '팜빌 활동성 저장본을 불러오지 못했습니다.'; })
         .then(function () { HOME.busy.pa = 0; renderHome(); });
