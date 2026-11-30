@@ -13,8 +13,14 @@ const ymd = (d) => d.toISOString().slice(0, 10);
 
 // Hasura run_sql (읽기 전용) — 결과 [머리글, ...행] (값은 문자열)
 async function runSql(sql) {
-  const base = String(process.env.NHOST_GRAPHQL_URL || '').replace(/\/v1\/graphql\/?$/, '');
-  if (!base) throw new Error('NHOST_GRAPHQL_URL 이 없습니다.');
+  // Hasura 주소: NHOST_HASURA_URL(있으면) → 없으면 NHOST_GRAPHQL_URL(https://<sub>.graphql.<region>.nhost.run/v1 또는 …/v1/graphql)에서 만듦
+  let base = String(process.env.NHOST_HASURA_URL || '').replace(/\/+$/, '');
+  if (!base) {
+    const g = String(process.env.NHOST_GRAPHQL_URL || '');
+    if (!g) throw new Error('NHOST_GRAPHQL_URL 이 없습니다.');
+    const u = new URL(g);
+    base = u.origin.replace('.graphql.', '.hasura.') + (u.hostname.includes('.graphql.') ? '' : u.pathname.replace(/\/v1(\/graphql)?\/?$/, ''));
+  }
   const r = await fetch(base + '/v2/query', {
     method: 'POST', headers: { 'content-type': 'application/json', 'x-hasura-admin-secret': process.env.NHOST_ADMIN_SECRET || '' },
     body: JSON.stringify({ type: 'run_sql', args: { source: 'default', sql, read_only: true } }),
