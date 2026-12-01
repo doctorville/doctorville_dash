@@ -3,7 +3,7 @@
 // 흐름: 화면 → ticket(기록 남기고 서명 티켓 발급) → 화면이 Apps Script(memberRaw)에 티켓으로 원본 요청 → Excel 생성 → done(행 수 기록)
 //   회원 원본은 이 함수·DB를 거치지 않음 (기록에는 계정·시각·서비스·필드·행 수·목적만)
 //   기록 표 public.member_export_logs 는 이 함수가 처음 호출될 때 만듦 (GraphQL에 노출하지 않음 — 이 함수로만 읽기)
-// 환경 변수: MEMBER_EXPORT_KEY (시트 메뉴 [대시보드 → 회원 추출 키 만들기]에서 만든 값과 같아야 함 · 최고 관리자가 직접 입력)
+// 환경 변수: MEMBER_EXPORT_KEY — 등록·변경 후에는 함수 재배포가 필요 (이 폴더에 커밋하면 재배포됨) (시트 메뉴 [대시보드 → 회원 추출 키 만들기]에서 만든 값과 같아야 함 · 최고 관리자가 직접 입력)
 import crypto from 'node:crypto';
 import { cors, adminDb, whoami, readBody } from './_lib/common.js';
 
