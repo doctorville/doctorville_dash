@@ -1212,6 +1212,26 @@ body.view-conf #memberMain, body.view-conf .member-only, body.view-conf #pdfBtn 
 :root:not([data-theme="light"]) #slx .sum3 b.dn, :root:not([data-theme="light"]) #slx .pt td.d .chip, :root:not([data-theme="light"]) #slx .pt .chip, :root:not([data-theme="light"]) #slx .pt tr.r2.hot td.d.pos, :root:not([data-theme="light"]) #slx .pt tr.r2.hot td.d { color: color-mix(in srgb, var(--down) 80%, #fff); }
 :root:not([data-theme="light"]) #slx .sum3 li:has(b.dn) .n { background: var(--down); }
 }
+.modal.mx-modal { max-width: 620px; max-height: calc(100vh - 32px); overflow: auto; }
+.mx-modal .mx-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.mx-modal .mx-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.mx-modal .mx-seg button { border: 0; border-radius: 0; font-size: 13px; padding: 6px 14px; }
+.mx-modal .mx-seg button[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 600; }
+.mx-modal .mx-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+.mx-modal .mx-tools button { font-size: 12px; padding: 5px 10px; }
+.mx-modal .mx-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 4px 12px; max-height: 42vh; overflow: auto; border: 1px solid var(--grid); border-radius: 8px; padding: 10px 12px; }
+.mx-modal .mx-fields label { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink); cursor: pointer; min-width: 0; }
+.mx-modal .mx-fields label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-modal .mx-fields input { width: auto; padding: 0; }
+.mx-modal .mx-pii { font-style: normal; font-size: 10.5px; font-weight: 600; color: var(--down); border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; flex: none; }
+.mx-modal .mx-sum { font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.mx-modal label.fl input { font-size: 13.5px; }
+.mx-modal .mx-prog { font-size: 12.5px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; min-height: 1em; }
+.mx-logs { margin-top: 18px; }
+.mx-logs .mx-lh { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.mx-logs h4 { margin: 0; font-size: 14px; }
+.mx-logs td.mx-f { max-width: 280px; white-space: normal; font-size: 11.5px; color: var(--ink-2); }
+.mx-logs .mx-st-failed { color: var(--down); } .mx-logs .mx-st-issued { color: var(--muted); }
 </style>
 </head>
 <body class="locked">
@@ -1294,6 +1314,7 @@ body.view-conf #memberMain, body.view-conf .member-only, body.view-conf #pdfBtn 
       <button class="btn" id="pdfBtn" type="button" title="현재 화면을 PDF 파일로 내려받습니다">PDF</button>
       <button class="btn" id="raBtn" type="button" hidden title="회원·활동성·매출·광고·세미나·컨퍼런스·포인트 등 전체 데이터를 한 번에 다시 불러와 DB에 저장합니다 (최고 관리자·관리자)">전체 갱신</button>
       <button class="btn" id="xlBtn" type="button" title="현재 화면의 지표·표와 기간별 추이를 Excel로 내려받습니다 (내부용)">Excel</button>
+      <button class="btn" id="mxBtn" type="button" style="display:none" title="회원 원본을 필드를 골라 Excel(Raw)로 내려받습니다 (지정된 사람만 · 추출 기록이 남습니다)">회원 Raw</button>
       <button class="btn" id="themeBtn" type="button" aria-label="화면 테마 전환">테마</button>
       <span class="src" id="userBadge"></span>
       <button class="btn" id="logoutBtn" type="button">로그아웃</button>
@@ -1924,6 +1945,23 @@ body.view-conf #memberMain, body.view-conf .member-only, body.view-conf #pdfBtn 
     <div class="row"><button type="button" id="raClose">닫기</button><button type="button" class="ok" id="raOk">전체 갱신 시작</button></div>
   </div>
 </div>
+<div class="modal-bg" id="mxModal">
+  <div class="modal mx-modal" role="dialog" aria-labelledby="mxTitle">
+    <h3 id="mxTitle">회원 Raw 추출 (Excel)</h3>
+    <p>회원 원본 시트의 행을 선택한 필드만 원본 값 그대로 Excel로 내려받습니다. 추출할 때마다 계정·시각·서비스·필드·행 수·목적이 기록되며, 최고 관리자가 [계정 관리]에서 확인할 수 있습니다.</p>
+    <div class="mx-top">
+      <div class="mx-seg" role="group" aria-label="서비스"><button type="button" data-mxsvc="dv">닥터빌</button><button type="button" data-mxsvc="pv">팜빌</button></div>
+      <div class="mx-tools"><button type="button" data-mxsel="all">전체 선택</button><button type="button" data-mxsel="base">개인정보 제외</button><button type="button" data-mxsel="none">전체 해제</button></div>
+    </div>
+    <div class="mx-fields" id="mxFields"><span class="mx-sum">필드를 불러오는 중…</span></div>
+    <div class="mx-sum" id="mxSum"></div>
+    <label class="fl">추출 목적 (기록용, 필수)<input id="mxPurpose" type="text" maxlength="200" placeholder="예: 12월 학술 웨비나 타깃 분석"></label>
+    <p class="warn">내부용 자료입니다. 개인정보가 포함된 파일은 외부 공유 전 팀장·사업부장 승인이 필요하며, 목적 달성 후 삭제해 주세요.</p>
+    <div class="mx-prog" id="mxProg"></div>
+    <div class="err" id="mxErr"></div>
+    <div class="row"><button type="button" id="mxClose">닫기</button><button type="button" class="ok" id="mxOk">Excel 추출</button></div>
+  </div>
+</div>
 <div class="modal-bg" id="accModal">
   <form class="modal wide" id="accForm" autocomplete="off">
     <h3 id="accTitle">계정 등록</h3>
@@ -2112,6 +2150,7 @@ body.view-conf #memberMain, body.view-conf .member-only, body.view-conf #pdfBtn 
   var GRANTS = {}; // 최고 관리자가 지정한 메뉴 열람 (public.view_grants)
   function canView(v) {
     if (v === 'wact') return !ROLE || ROLE === 'super' || (ROLE !== 'partner' && !!GRANTS.wact);
+    if (v === 'mexport') return ROLE === 'super' || (!!ROLE && ROLE !== 'partner' && !!GRANTS.mexport);   // 회원 Raw 추출
     if (!ROLE) return true;
     if (v === 'accounts') return ROLE === 'super' || ROLE === 'admin';
     if (ROLE === 'partner') return !!PARTNER_VIEWS[v];
@@ -2542,13 +2581,14 @@ body.view-conf #memberMain, body.view-conf .member-only, body.view-conf #pdfBtn 
       var rows = d.slice().sort(function (a, b) { return ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role) || String(a.name).localeCompare(String(b.name), 'ko'); });
       var cnt = {}; rows.forEach(function (r) { cnt[r.role] = (cnt[r.role] || 0) + 1; });
       $('#accList').innerHTML = '<p class="acc-sum">' + ROLE_ORDER.map(function (r) { return ROLES[r] + ' <b>' + (cnt[r] || 0) + '</b>명'; }).join(' · ') + '</p>' +
-        '<div class="yoy-wrap"><table class="acctbl"><thead><tr><th>아이디</th><th>이름</th><th>소속</th><th>권한</th><th>등록일</th><th>최근 변경</th>' + (sup ? '<th title="최고 관리자가 지정한 사람만 열람">회원 활동 업무</th><th></th>' : '') + '</tr></thead><tbody>' +
+        '<div class="yoy-wrap"><table class="acctbl"><thead><tr><th>아이디</th><th>이름</th><th>소속</th><th>권한</th><th>등록일</th><th>최근 변경</th>' + (sup ? '<th title="최고 관리자가 지정한 사람만 열람">회원 활동 업무</th><th title="최고 관리자가 지정한 사람만 회원 원본을 Excel로 추출 (추출 기록 남음)">회원 Raw 추출</th><th></th>' : '') + '</tr></thead><tbody>' +
         rows.map(function (r) {
           var me = USER && r.uid === USER.uid;
           return '<tr><td>' + esc(r.id) + (me ? ' <span class="me">나</span>' : '') + (r.active === false ? ' <small>(사용 중지)</small>' : '') + '</td><td>' + esc(r.name || '') + '</td><td>' + esc(r.org || '') + '</td><td><span class="role role-' + r.role + '">' + (ROLES[r.role] || r.role) + '</span></td><td>' + fmtDate(r.createdAt) + '</td><td>' + fmtDate(r.updatedAt) + '</td>' +
             (sup ? '<td>' + (r.role === 'super' ? '<span class="acc-gr fixed">기본 열람</span>' : r.role === 'partner' ? '<span class="acc-gr fixed">–</span>' : '<label class="acc-gr"><input type="checkbox" data-grant="wact" data-id="' + esc(r.uid) + '"' + ((ACCV.grants || {})[r.uid + '|wact'] ? ' checked' : '') + (ACCV.gErr ? ' disabled' : '') + '> 열람</label>') + '</td>' : '') +
+            (sup ? '<td>' + (r.role === 'super' ? '<span class="acc-gr fixed">기본 허용</span>' : r.role === 'partner' ? '<span class="acc-gr fixed">–</span>' : '<label class="acc-gr"><input type="checkbox" data-grant="mexport" data-id="' + esc(r.uid) + '"' + ((ACCV.grants || {})[r.uid + '|mexport'] ? ' checked' : '') + (ACCV.gErr ? ' disabled' : '') + '> 허용</label>') + '</td>' : '') +
             (sup ? '<td class="acts">' + (me ? '' : '<button type="button" class="btn sm" data-act="edit" data-id="' + esc(r.uid) + '">수정</button><button type="button" class="btn sm danger" data-act="del" data-id="' + esc(r.uid) + '">삭제</button>') + '</td>' : '') + '</tr>';
-        }).join('') + '</tbody></table></div>' + (sup && ACCV.gErr ? '<p class="anote warn">열람 지정 표(view_grants)를 읽지 못했습니다: ' + esc(ACCV.gErr) + ' — Supabase SQL Editor에서 view_grants.sql을 실행해 주세요.</p>' : '');
+        }).join('') + '</tbody></table></div>' + (sup && ACCV.gErr ? '<p class="anote warn">열람 지정 표(view_grants)를 읽지 못했습니다: ' + esc(ACCV.gErr) + ' — Supabase SQL Editor에서 view_grants.sql을 실행해 주세요.</p>' : '') + (sup ? mxLogsHtml() : '');
     }
     var b1 = $('#accAdd'); if (b1) b1.onclick = function () { accForm('add'); };
     var b3 = $('#accKey'); if (b3) b3.onclick = keyForm;
@@ -2583,7 +2623,7 @@ body.view-conf #memberMain, body.view-conf .member-only, body.view-conf #pdfBtn 
     p.then(function (x) {
       if (x.error) throw x.error;
       ACCV.grants = ACCV.grants || {}; if (on) ACCV.grants[uid + '|' + v] = 1; else delete ACCV.grants[uid + '|' + v];
-      toast((r ? r.name : '') + ' — 회원 활동 주간 업무 열람을 ' + (on ? '지정했습니다. 다음 로그인부터 메뉴가 보입니다.' : '해제했습니다.'));
+      toast((r ? r.name : '') + ' — ' + (v === 'mexport' ? '회원 Raw 추출 권한을 ' + (on ? '지정했습니다. 다음 로그인부터 회원 화면에 [회원 Raw] 버튼이 보입니다.' : '해제했습니다.') : '회원 활동 주간 업무 열람을 ' + (on ? '지정했습니다. 다음 로그인부터 메뉴가 보입니다.' : '해제했습니다.')));
     }).catch(function (e) { c.checked = !on; toast('열람 지정 저장 실패: ' + (e.message || e), true, 8000); })
       .then(function () { c.disabled = false; });
   });
@@ -6567,6 +6607,7 @@ body.view-conf #memberMain, body.view-conf .member-only, body.view-conf #pdfBtn 
     document.body.classList.toggle('view-sched', VIEW === 'sched');
     document.body.classList.toggle('view-conf', VIEW === 'conf');
     ['home', 'report', 'llm', 'ads', 'sads', 'accounts', 'wact'].forEach(function (k) { document.body.classList.toggle('view-' + k, VIEW === k); });
+    mxSync();
     document.querySelectorAll('#sideNav .nav-item').forEach(function (b) {
       if (b.dataset.view === VIEW) {
         b.setAttribute('aria-current', 'page');
@@ -8382,6 +8423,221 @@ body.view-conf #memberMain, body.view-conf .member-only, body.view-conf #pdfBtn 
     toast('Excel 출력 완료 · 시트 ' + sheets.length + '개 (내부용 — 외부 공유 전 승인 필요)');
   }
   $('#xlBtn').addEventListener('click', xlExport);
+
+  // ---- 회원 Raw 추출 (닥터빌·팜빌 회원 원본 → Excel) ---------------------------
+  // 사용: 최고 관리자 + [계정 관리]에서 '회원 Raw 추출'을 지정한 사람 (view_grants 'mexport')
+  // 흐름: Apps Script memberFields(머리글) → 함수 member-export ticket(기록·서명 티켓) → Apps Script memberRaw(티켓, 1.5만 행씩) → Excel → done(행 수 기록)
+  // 회원 원본은 DB에 저장하지 않음 (브라우저에서 바로 파일로)
+  var MX = { svc: 'dv', meta: null, sel: {}, busy: false, err: '' };
+  var MX_PII = /이메일|e-?mail|이름|성명|아이디|면허번호|전화|휴대|연락처|주소|생년|주민|병원명|근무처$/i;
+  var MX_TEXT = /번호|USN|코드|아이디|면허|전화|휴대|연락처|우편/i;   // 숫자처럼 보여도 글자로 둠 (앞자리 0·긴 숫자 보존)
+  function mxCan() { return AUTHED && canView('mexport'); }
+  function mxSync() {
+    var b = $('#mxBtn'); if (!b) return;
+    b.style.display = mxCan() && (VIEW === 'members' || VIEW === 'pharm') ? '' : 'none';
+  }
+  function mxFn(body) {
+    return SB.functions.invoke('member-export', { body: body }).then(function (r) {
+      if (r.error) {
+        var ctx = r.error.context;
+        return (ctx && ctx.json ? ctx.json().catch(function () { return null; }) : Promise.resolve(null)).then(function (j) {
+          throw new Error(j && j.error ? j.error : /Failed to send|fetch/i.test(r.error.message || '') ? '회원 추출 함수(member-export)에 연결하지 못했습니다. 서버 함수 배포 상태를 확인해 주세요.' : (r.error.message || '요청 실패'));
+        });
+      }
+      if (!r.data || !r.data.ok) throw new Error((r.data && r.data.error) || '요청 실패');
+      return r.data;
+    });
+  }
+  function mxPii(f) { return MX_PII.test(String(f).replace(/\s+/g, '')); }
+  function mxDefault() { MX.sel = {}; var m = MX.meta && MX.meta[MX.svc]; if (m) m.fields.forEach(function (f) { if (f && !mxPii(f)) MX.sel[f] = 1; }); }
+  function mxFieldsOf() { var m = MX.meta && MX.meta[MX.svc]; return m ? m.fields.filter(function (f) { return f && MX.sel[f]; }) : []; }
+  function mxRender() {
+    document.querySelectorAll('#mxModal [data-mxsvc]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mxsvc === MX.svc)); b.disabled = MX.busy; });
+    var m = MX.meta && MX.meta[MX.svc], box = $('#mxFields');
+    if (!m) box.innerHTML = '<span class="mx-sum">' + esc(MX.err ? '필드를 불러오지 못했습니다.' : '필드를 불러오는 중…') + '</span>';
+    else box.innerHTML = m.fields.map(function (f) {
+      if (!f) return '';
+      return '<label title="' + esc(f) + '"><input type="checkbox" data-mxf="' + esc(f) + '"' + (MX.sel[f] ? ' checked' : '') + (MX.busy ? ' disabled' : '') + '><span>' + esc(f) + '</span>' + (mxPii(f) ? '<i class="mx-pii">개인정보</i>' : '') + '</label>';
+    }).join('');
+    var fs = mxFieldsOf(), np = fs.filter(mxPii).length;
+    $('#mxSum').textContent = m ? m.name + ' 회원 원본(' + m.sheet + ' 탭) ' + Number(m.rows).toLocaleString('ko-KR') + '행 · 필드 ' + m.fields.filter(Boolean).length + '개 중 ' + fs.length + '개 선택' + (np ? ' · 개인정보 ' + np + '개 포함' : '') : '';
+    $('#mxErr').textContent = MX.err || '';
+    $('#mxOk').disabled = MX.busy || !m || !fs.length;
+    $('#mxOk').textContent = MX.busy ? '추출 중…' : 'Excel 추출';
+  }
+  function mxLoad() {
+    MX.err = ''; mxRender();
+    (PW ? Promise.resolve(PW) : askPw('회원 필드를 불러오려면 구글시트 연동 비밀번호(시스템 비밀번호)를 입력해 주세요.')).then(function (pw) {
+      if (!pw) { MX.err = '구글시트 연동 비밀번호가 필요합니다.'; return; }
+      PW = pw;
+      return apiRaw('memberFields').then(function (res) {
+        if (!res.fields || !res.fields.dv) throw new Error('시트의 Apps Script가 아직 회원 추출을 지원하지 않는 버전입니다 (memberFields).');
+        MX.meta = res.fields; mxDefault();
+      });
+    }).catch(function (e) { MX.err = e.code ? apiErrorText(e) : (e.message || String(e)); }).then(mxRender);
+  }
+  function mxOpen() {
+    if (!mxCan()) return;
+    MX.svc = SVC === 'pv' ? 'pv' : 'dv'; MX.err = ''; $('#mxProg').textContent = '';
+    if (MX.meta) mxDefault();
+    $('#mxModal').classList.add('show'); mxRender();
+    if (!MX.meta) mxLoad();
+  }
+  // 대용량 Excel (압축 저장): 시트 XML을 조각으로 만들어 deflate-raw 로 압축 · CompressionStream 없으면 비압축
+  function mxCell(v, txt) {
+    if (v == null || v === '') return '<c/>';
+    var s = String(v);
+    if (!txt && /^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(s)) return '<c><v>' + s + '</v></c>';
+    return '<c t="inlineStr"><is><t xml:space="preserve">' + xesc(s) + '</t></is></c>';
+  }
+  function mxSheetParts(head, rows, opt) {
+    opt = opt || {};
+    var txt = head.map(function (h) { return MX_TEXT.test(h); }), parts = [], buf = [];
+    parts.push('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      (opt.freeze ? '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' : '') +
+      '<cols>' + head.map(function (h, i) { var w = opt.widths ? opt.widths[i] : Math.min(40, Math.max(10, String(h).length * 2 + 4)); return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols><sheetData>' +
+      '<row r="1">' + head.map(function (h) { return '<c s="1" t="inlineStr"><is><t xml:space="preserve">' + xesc(h) + '</t></is></c>'; }).join('') + '</row>');
+    for (var r = 0; r < rows.length; r++) {
+      var x = rows[r], o = '<row r="' + (r + 2) + '">';
+      for (var k = 0; k < head.length; k++) o += mxCell(x[k], opt.allText || txt[k]);
+      buf.push(o + '</row>');
+      if (buf.length >= 2000) { parts.push(buf.join('')); buf = []; }
+    }
+    if (buf.length) parts.push(buf.join(''));
+    parts.push('</sheetData>' + (opt.filter && rows.length ? '<autoFilter ref="A1:' + xcol(head.length - 1) + (rows.length + 1) + '"/>' : '') + '</worksheet>');
+    return parts;
+  }
+  function mxZip(files) {   // files: [{ name, parts: [string|Uint8Array] }] → Promise<Blob>
+    var enc = new TextEncoder(), canZ = typeof CompressionStream === 'function';
+    var u16 = function (v) { return [v & 255, (v >>> 8) & 255]; }, u32 = function (v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; };
+    var out = [], cen = [], off = 0;
+    return files.reduce(function (p, f) {
+      return p.then(function () {
+        var bin = f.parts.map(function (x) { return typeof x === 'string' ? enc.encode(x) : x; }), size = 0, c = 0xFFFFFFFF;
+        bin.forEach(function (u) { size += u.length; for (var i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 0xFF] ^ (c >>> 8); });
+        var crc = (c ^ 0xFFFFFFFF) >>> 0;
+        var data = canZ ? new Response(new Blob(bin).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer().then(function (ab) { return new Uint8Array(ab); })
+          : Promise.resolve(null);
+        return data.then(function (z) {
+          var method = z ? 8 : 0, csize = z ? z.length : size, name = enc.encode(f.name);
+          var head = [].concat(u32(0x04034b50), u16(20), u16(0x0800), u16(method), u16(0), u16(0x21), u32(crc), u32(csize), u32(size), u16(name.length), u16(0));
+          out.push(new Uint8Array(head), name); if (z) out.push(z); else bin.forEach(function (u) { out.push(u); });
+          cen.push(new Uint8Array([].concat(u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(method), u16(0), u16(0x21), u32(crc), u32(csize), u32(size),
+            u16(name.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(off))), name);
+          off += head.length + name.length + csize;
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      var cl = cen.reduce(function (t, x) { return t + x.length; }, 0);
+      return new Blob(out.concat(cen, [new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length), u32(cl), u32(off), u16(0)))]),
+        { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    });
+  }
+  function mxXlsx(sheets) {   // sheets: [{ name, parts, filterRef }]
+    var R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+    var dn = sheets.map(function (sh, i) { return sh.filterRef ? '<definedName name="_xlnm._FilterDatabase" localSheetId="' + i + '" hidden="1">\'' + xesc(sh.name) + '\'!' + sh.filterRef + '</definedName>' : ''; }).join('');
+    var files = [
+      { name: '[Content_Types].xml', parts: ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+        '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+        sheets.map(function (_, i) { return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join('') + '</Types>'] },
+      { name: '_rels/.rels', parts: ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + R + '/officeDocument" Target="xl/workbook.xml"/></Relationships>'] },
+      { name: 'xl/workbook.xml', parts: ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="' + R + '"><sheets>' +
+        sheets.map(function (sh, i) { return '<sheet name="' + xesc(sh.name.slice(0, 31)) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join('') + '</sheets>' +
+        (dn ? '<definedNames>' + dn + '</definedNames>' : '') + '</workbook>'] },
+      { name: 'xl/_rels/workbook.xml.rels', parts: ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        sheets.map(function (_, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="' + R + '/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join('') +
+        '<Relationship Id="rId' + (sheets.length + 1) + '" Type="' + R + '/styles" Target="styles.xml"/></Relationships>'] },
+      { name: 'xl/styles.xml', parts: [XSTYLES] }
+    ];
+    sheets.forEach(function (sh, i) { files.push({ name: 'xl/worksheets/sheet' + (i + 1) + '.xml', parts: sh.parts }); });
+    return mxZip(files);
+  }
+  function mxRun() {
+    if (MX.busy) return;
+    var svc = MX.svc, m = MX.meta && MX.meta[svc], fields = mxFieldsOf(), purpose = $('#mxPurpose').value.trim(), pii = fields.filter(mxPii);
+    if (!m || !fields.length) return;
+    if (purpose.length < 2) { MX.err = '추출 목적을 입력해 주세요 (기록용).'; mxRender(); $('#mxPurpose').focus(); return; }
+    if (pii.length && !confirmBox('개인정보 필드 ' + pii.length + '개(' + pii.join(', ') + ')가 원본 그대로 포함됩니다.\n\n· 내부 업무 목적으로만 사용\n· 외부 공유 전 팀장·사업부장 승인\n· 목적 달성 후 파일 삭제\n\n추출 기록이 남습니다. 계속할까요?')) return;
+    MX.busy = true; MX.err = ''; mxRender();
+    var prog = function (t) { $('#mxProg').textContent = t; }, logId = null, rows = [], total = m.rows, t0 = Date.now();
+    prog('추출 권한 확인·기록 중…');
+    mxFn({ action: 'ticket', svc: svc, fields: fields, pii: !!pii.length, purpose: purpose }).then(function (tk) {
+      logId = tk.id;
+      var step = function (off) {
+        prog('원본 읽는 중… ' + Math.min(off, total).toLocaleString('ko-KR') + ' / ' + Number(total).toLocaleString('ko-KR') + '행');
+        return apiRaw('memberRaw', { svc: svc, fields: fields, ticket: tk.ticket, offset: off }).then(function (res) {
+          var d = res.member; if (!d || !d.rows) throw new Error('응답 형식 오류 (시트의 Apps Script 버전 확인)');
+          total = d.total; for (var i = 0; i < d.rows.length; i++) rows.push(d.rows[i]);
+          return d.done || d.next <= off ? null : step(d.next);
+        });
+      };
+      return step(0);
+    }).then(function () {
+      prog('Excel 만드는 중… ' + rows.length.toLocaleString('ko-KR') + '행');
+      var now = new Date(), p2 = function (n) { return ('0' + n).slice(-2); };
+      var stamp = now.getFullYear() + p2(now.getMonth() + 1) + p2(now.getDate()) + '_' + p2(now.getHours()) + p2(now.getMinutes());
+      var info = [['항목', '내용'], ['서비스', m.name + ' 회원'], ['원본', '회원분석 시트 · ' + m.sheet + ' 탭 (표시 형식 그대로)'], ['행 수', String(rows.length)],
+        ['필드', fields.join(', ')], ['개인정보 필드', pii.length ? pii.join(', ') : '없음'], ['추출자', USER ? USER.name + ' (' + USER.id + ')' : ''],
+        ['추출 시각', now.toLocaleString('ko-KR', { hour12: false })], ['추출 목적', purpose], ['기록 번호', String(logId)],
+        ['주의', '내부용 자료입니다. 외부 공유 전 팀장·사업부장 승인이 필요하며, 목적 달성 후 파일을 삭제해 주세요.']];
+      var sheets = [
+        { name: 'Raw', parts: mxSheetParts(fields, rows, { freeze: true, filter: true }), filterRef: rows.length ? '$A$1:$' + xcol(fields.length - 1) + '$' + (rows.length + 1) : '' },
+        { name: '추출 정보', parts: mxSheetParts(info[0], info.slice(1), { allText: true, widths: [16, 90] }) }
+      ];
+      return mxXlsx(sheets).then(function (blob) {
+        var url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = (svc === 'pv' ? 'PharmVille' : 'DoctorVille') + '_Members_Raw_' + stamp + '.xlsx';
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+        prog('완료 · ' + rows.length.toLocaleString('ko-KR') + '행 · ' + fields.length + '개 필드 · ' + (blob.size / 1048576).toFixed(1) + 'MB · ' + Math.round((Date.now() - t0) / 1000) + '초');
+        toast(m.name + ' 회원 Raw ' + rows.length.toLocaleString('ko-KR') + '행 추출 완료 (내부용 — 외부 공유 전 승인 필요)', false, 6000);
+        return mxFn({ action: 'done', id: logId, rows: rows.length }).catch(function (e) { console.warn('추출 기록(done) 실패', e); });
+      });
+    }).catch(function (e) {
+      MX.err = '추출 실패: ' + (e.code ? apiErrorText(e) : (e.message || String(e))); prog('');
+      if (logId) mxFn({ action: 'done', id: logId, rows: 0, error: String(e.message || e).slice(0, 280) }).catch(function () {});
+    }).then(function () { rows = null; MX.busy = false; mxRender(); });
+  }
+  $('#mxBtn').addEventListener('click', mxOpen);
+  $('#mxClose').addEventListener('click', function () { if (!MX.busy) $('#mxModal').classList.remove('show'); });
+  $('#mxOk').addEventListener('click', mxRun);
+  $('#mxModal').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-mxsvc]');
+    if (b && !MX.busy && b.dataset.mxsvc !== MX.svc) { MX.svc = b.dataset.mxsvc; mxDefault(); MX.err = ''; mxRender(); return; }
+    var s = ev.target.closest('[data-mxsel]'), mm = MX.meta && MX.meta[MX.svc];
+    if (s && mm && !MX.busy) {
+      if (s.dataset.mxsel === 'base') mxDefault();
+      else { MX.sel = {}; if (s.dataset.mxsel === 'all') mm.fields.forEach(function (f) { if (f) MX.sel[f] = 1; }); }
+      mxRender();
+    }
+  });
+  $('#mxModal').addEventListener('change', function (ev) {
+    var c = ev.target.closest('input[data-mxf]'); if (!c) return;
+    if (c.checked) MX.sel[c.dataset.mxf] = 1; else delete MX.sel[c.dataset.mxf];
+    mxRender();
+  });
+  // 계정 관리: 추출 기록 (최고 관리자)
+  var MXL = { logs: null, err: '', loading: false };
+  function mxLogsHtml() {
+    if (ROLE !== 'super' || !MXL) return '';
+    var h = '<div class="mx-logs card"><div class="mx-lh"><h4>회원 Raw 추출 기록</h4><button type="button" class="btn sm" id="mxLogBtn">' + (MXL.loading ? '불러오는 중…' : MXL.logs ? '새로고침' : '기록 보기') + '</button></div>';
+    if (MXL.err) h += '<p class="anote warn">' + esc(MXL.err) + '</p>';
+    if (MXL.logs) h += !MXL.logs.length ? '<p class="anote">아직 추출 기록이 없습니다.</p>' :
+      '<div class="yoy-wrap"><table class="acctbl"><thead><tr><th>일시</th><th>계정</th><th>서비스</th><th>행 수</th><th>필드</th><th>개인정보</th><th>목적</th><th>상태</th></tr></thead><tbody>' +
+      MXL.logs.map(function (l) {
+        return '<tr><td>' + esc(l.at) + '</td><td>' + esc(l.name) + '<br><small>' + esc(l.email) + '</small></td><td>' + esc(l.svcName) + '</td><td>' + (l.rows == null ? '–' : Number(l.rows).toLocaleString('ko-KR')) + '</td>' +
+          '<td class="mx-f">' + esc(l.fields.length + '개 · ' + l.fields.join(', ')) + '</td><td>' + (l.pii ? '<b class="mx-st-failed">포함</b>' : '–') + '</td><td>' + esc(l.purpose) + '</td>' +
+          '<td class="mx-st-' + esc(l.status) + '" title="' + esc(l.error || '') + '">' + ({ done: '완료', failed: '실패', issued: '진행·중단' }[l.status] || esc(l.status)) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    return h + '<p class="anote">추출할 때마다 계정·시각·서비스·필드·행 수·목적이 기록됩니다. 회원 원본 값은 저장하지 않습니다. 최근 300건 표시.</p></div>';
+  }
+  function mxLogsLoad() {
+    MXL.loading = true; MXL.err = ''; renderAccounts();
+    mxFn({ action: 'logs' }).then(function (r) { MXL.logs = r.logs || []; }, function (e) { MXL.err = '추출 기록을 불러오지 못했습니다: ' + (e.message || e); })
+      .then(function () { MXL.loading = false; renderAccounts(); });
+  }
+  $('#accList').addEventListener('click', function (ev) { if (ev.target.closest('#mxLogBtn') && !MXL.loading) mxLogsLoad(); });
 
   // ---- ⑤~⑧ Excel 추출 (집계값만 사용 · 회원 번호는 마스킹 상태 그대로) --------
   $('#dExport').addEventListener('click', function () {
