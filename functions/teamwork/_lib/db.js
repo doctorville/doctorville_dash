@@ -14,6 +14,7 @@ export const TABLES={
  report_documents:['select'],
  member_role_changes:['select'],
  personal_goal_sets:['select','insert','update'],
+ business_goals:['select','insert','update'],
  team_goals:['select','insert','update'],
  team_goal_strategies:['select','insert','update'],
  team_responsibilities:['select','insert','update','delete'],
