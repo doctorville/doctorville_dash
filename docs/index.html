@@ -1232,6 +1232,96 @@ body.view-conf #memberMain, body.view-conf .member-only, body.view-conf #pdfBtn 
 .mx-logs h4 { margin: 0; font-size: 14px; }
 .mx-logs td.mx-f { max-width: 280px; white-space: normal; font-size: 11.5px; color: var(--ink-2); }
 .mx-logs .mx-st-failed { color: var(--down); } .mx-logs .mx-st-issued { color: var(--muted); }
+/* 회원 지표 > [회원 조회] 탭 (2026-12) */
+#mlx { display: none; }
+body.ml-on #mlx { display: block; }
+body.ml-on #app > section, body.ml-on #memberFoot, body.ml-on .member-only, body.ml-on #pdfBtn, body.ml-on #xlBtn { display: none !important; }
+.ml-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 12px; }
+.ml-head .ml-src { font-size: 12px; color: var(--muted); }
+.ml-cond { margin-bottom: 14px; }
+.ml-cond .ml-ch { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.ml-cond h3 small { font-weight: 400; color: var(--muted); font-size: 11.5px; margin-left: 4px; }
+.ml-link { font: inherit; font-size: 12.5px; border: 0; background: none; color: var(--accent); cursor: pointer; padding: 2px 4px; }
+.ml-fgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 14px; }
+@media (max-width: 1100px) { .ml-fgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .ml-fgrid { grid-template-columns: minmax(0, 1fr); } }
+.ml-f { position: relative; min-width: 0; }
+.ml-f > label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); margin-bottom: 4px; }
+.ml-f > label small { font-weight: 400; color: var(--muted); }
+.ml-dd { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; font: inherit; font-size: 13px; text-align: left; padding: 7px 10px; border: 1px solid var(--axis); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; min-width: 0; }
+.ml-dd span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ml-dd.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.ml-dd.ex { border-color: var(--down); color: var(--down); }
+.ml-dd::after { content: "▾"; font-size: 11px; color: var(--muted); flex: none; }
+.ml-pop { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; width: max(100%, 260px); max-width: calc(100vw - 32px); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 10px 28px rgba(0,0,0,.16); padding: 10px; display: grid; gap: 8px; }
+.ml-pop input[type=search] { font: inherit; font-size: 13px; padding: 6px 9px; border: 1px solid var(--axis); border-radius: 7px; background: var(--surface); color: var(--ink); }
+.ml-pop .ml-pt { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.ml-pop .ml-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+.ml-pop .ml-seg button { font: inherit; font-size: 12px; border: 0; padding: 4px 10px; background: var(--surface); color: var(--ink-2); cursor: pointer; }
+.ml-pop .ml-seg button[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 600; }
+.ml-pop .ml-seg button.ex[aria-pressed="true"] { background: var(--down); }
+.ml-pop .ml-list { max-height: 260px; overflow: auto; display: grid; gap: 1px; }
+.ml-pop .ml-list label { display: flex; align-items: center; gap: 7px; font-size: 13px; padding: 4px 4px; border-radius: 5px; cursor: pointer; }
+.ml-pop .ml-list label:hover { background: var(--surface-2); }
+.ml-pop .ml-list label span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ml-pop .ml-list label em { font-style: normal; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ml-pop .ml-list label.zero span, .ml-pop .ml-list label.zero em { color: var(--muted); opacity: .6; }
+.ml-pop .ml-note { font-size: 11.5px; color: var(--muted); }
+.ml-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ml-chips button { font: inherit; font-size: 12.5px; padding: 5px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink-2); cursor: pointer; }
+.ml-chips button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.ml-login { margin-top: 12px; }
+.ml-login > label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+.ml-login > label small { font-weight: 400; color: var(--muted); }
+.ml-applied { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--grid); font-size: 12.5px; color: var(--ink-2); }
+.ml-applied b { color: var(--ink); margin-right: 8px; }
+.ml-applied .ml-warn { color: var(--down); margin-left: 6px; }
+.ml-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 5px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); margin-bottom: 14px; }
+.ml-tabs button { font: inherit; font-size: 13.5px; border: 0; border-radius: 8px; padding: 9px 8px; background: transparent; color: var(--ink-2); cursor: pointer; }
+.ml-tabs button[aria-selected="true"] { background: var(--accent); color: #fff; font-weight: 700; }
+.ml-kpis { margin-bottom: 14px; }
+.ml-kpis.k3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 760px) { .ml-kpis.k3, .ml-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ml-res .ml-rh { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; font-size: 12.5px; color: var(--ink-2); }
+.ml-res .ml-rh b { color: var(--ink); }
+.ml-tw { overflow-x: auto; border: 1px solid var(--grid); border-radius: 8px; }
+.ml-t { border-collapse: collapse; width: 100%; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.ml-t th, .ml-t td { padding: 8px 10px; border-bottom: 1px solid var(--grid); text-align: left; white-space: nowrap; }
+.ml-t thead th { background: var(--surface-2); color: var(--ink-2); font-weight: 600; cursor: pointer; user-select: none; position: sticky; top: 0; }
+.ml-t thead th.s { color: var(--accent); }
+.ml-t tbody tr:hover td { background: var(--surface-2); }
+.ml-t td.na { color: var(--muted); }
+.ml-t td.y { font-weight: 700; color: var(--ink); } .ml-t td.n { color: var(--muted); }
+.ml-badge { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 5px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.ml-badge.g { background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--border); }
+.ml-pg { display: flex; justify-content: center; gap: 4px; margin-top: 12px; flex-wrap: wrap; }
+.ml-pg button { font: inherit; font-size: 12.5px; min-width: 30px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--ink-2); cursor: pointer; }
+.ml-pg button[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.ml-pg button:disabled { opacity: .4; cursor: default; }
+.ml-an .ml-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11.5px; color: var(--ink-2); margin: 6px 0 10px; }
+.ml-an .ml-leg i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.ml-at { border-collapse: collapse; width: 100%; font-size: 12px; font-variant-numeric: tabular-nums; min-width: 980px; }
+.ml-at th, .ml-at td { padding: 7px 8px; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+.ml-at thead th { font-weight: 600; color: var(--ink-2); font-size: 11.5px; text-align: left; background: var(--surface-2); }
+.ml-at thead th.sort { cursor: pointer; } .ml-at thead th.s { color: var(--accent); }
+.ml-at td.nm { font-weight: 600; white-space: nowrap; }
+.ml-at tr.tot td { background: var(--surface-2); font-weight: 700; }
+.ml-cnt { display: grid; grid-template-columns: minmax(40px, 1fr) auto; align-items: center; gap: 8px; min-width: 150px; }
+.ml-cnt .bar { height: 10px; background: var(--s1); border-radius: 3px; }
+.ml-cnt b { display: block; text-align: right; } .ml-cnt small { display: block; text-align: right; color: var(--muted); font-weight: 400; font-size: 10.5px; }
+.ml-stk { min-width: 380px; }
+.ml-stk .nums { display: grid; gap: 2px; font-size: 11px; margin-bottom: 3px; }
+.ml-stk .nums span { white-space: nowrap; color: var(--ink-2); } .ml-stk .nums span.mx { font-weight: 700; color: var(--ink); }
+.ml-stk .nums small { color: var(--muted); font-size: 10px; margin-left: 2px; }
+.ml-stk .sb { display: flex; height: 10px; border-radius: 3px; overflow: hidden; background: var(--grid); }
+.ml-stk .sb i { display: block; height: 100%; }
+.ml-rate { display: grid; grid-template-columns: minmax(48px, 1fr) 56px; align-items: center; gap: 6px; min-width: 120px; }
+.ml-rate .rb { height: 8px; background: var(--grid); border-radius: 4px; overflow: hidden; } .ml-rate .rb i { display: block; height: 100%; }
+.ml-rate b { text-align: right; } .ml-rate small { grid-column: 2; text-align: right; color: var(--muted); font-size: 10.5px; font-weight: 400; margin-top: -3px; }
+.ml-def ol { margin: 0; padding-left: 20px; font-size: 12.5px; color: var(--ink-2); display: grid; gap: 4px; }
+.ml-def .ml-t td { white-space: normal; }
+.ml-load { padding: 28px 18px; text-align: center; font-size: 13px; color: var(--ink-2); }
+.ml-load .err { color: var(--down); margin-bottom: 10px; }
 </style>
 </head>
 <body class="locked">
@@ -1599,6 +1689,7 @@ body.view-conf #memberMain, body.view-conf .member-only, body.view-conf #pdfBtn 
   <div class="wrap" id="app">
     <div class="sl-tabs" id="mTabs" role="tablist" aria-label="회원 화면" hidden></div>
     <div id="mcx"></div>
+    <div id="mlx"></div>
     <section>
       <div class="kpis" id="kpis"></div>
     </section>
@@ -2151,6 +2242,7 @@ body.view-conf #memberMain, body.view-conf .member-only, body.view-conf #pdfBtn 
   function canView(v) {
     if (v === 'wact') return !ROLE || ROLE === 'super' || (ROLE !== 'partner' && !!GRANTS.wact);
     if (v === 'mexport') return ROLE === 'super' || (!!ROLE && ROLE !== 'partner' && !!GRANTS.mexport);   // 회원 Raw 추출
+    if (v === 'mlookup') return ROLE === 'super' || (!!ROLE && ROLE !== 'partner' && !!GRANTS.mlookup);   // 회원 조회 탭
     if (!ROLE) return true;
     if (v === 'accounts') return ROLE === 'super' || ROLE === 'admin';
     if (ROLE === 'partner') return !!PARTNER_VIEWS[v];
@@ -2581,12 +2673,13 @@ body.view-conf #memberMain, body.view-conf .member-only, body.view-conf #pdfBtn 
       var rows = d.slice().sort(function (a, b) { return ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role) || String(a.name).localeCompare(String(b.name), 'ko'); });
       var cnt = {}; rows.forEach(function (r) { cnt[r.role] = (cnt[r.role] || 0) + 1; });
       $('#accList').innerHTML = '<p class="acc-sum">' + ROLE_ORDER.map(function (r) { return ROLES[r] + ' <b>' + (cnt[r] || 0) + '</b>명'; }).join(' · ') + '</p>' +
-        '<div class="yoy-wrap"><table class="acctbl"><thead><tr><th>아이디</th><th>이름</th><th>소속</th><th>권한</th><th>등록일</th><th>최근 변경</th>' + (sup ? '<th title="최고 관리자가 지정한 사람만 열람">회원 활동 업무</th><th title="최고 관리자가 지정한 사람만 회원 원본을 Excel로 추출 (추출 기록 남음)">회원 Raw 추출</th><th></th>' : '') + '</tr></thead><tbody>' +
+        '<div class="yoy-wrap"><table class="acctbl"><thead><tr><th>아이디</th><th>이름</th><th>소속</th><th>권한</th><th>등록일</th><th>최근 변경</th>' + (sup ? '<th title="최고 관리자가 지정한 사람만 열람">회원 활동 업무</th><th title="최고 관리자가 지정한 사람만 회원 원본을 Excel로 추출 (추출 기록 남음)">회원 Raw 추출</th><th title="최고 관리자가 지정한 사람만 회원 정보 > [회원 조회] 탭 사용 (이름 가림 · 조회 기록 남음)">회원 조회</th><th></th>' : '') + '</tr></thead><tbody>' +
         rows.map(function (r) {
           var me = USER && r.uid === USER.uid;
           return '<tr><td>' + esc(r.id) + (me ? ' <span class="me">나</span>' : '') + (r.active === false ? ' <small>(사용 중지)</small>' : '') + '</td><td>' + esc(r.name || '') + '</td><td>' + esc(r.org || '') + '</td><td><span class="role role-' + r.role + '">' + (ROLES[r.role] || r.role) + '</span></td><td>' + fmtDate(r.createdAt) + '</td><td>' + fmtDate(r.updatedAt) + '</td>' +
             (sup ? '<td>' + (r.role === 'super' ? '<span class="acc-gr fixed">기본 열람</span>' : r.role === 'partner' ? '<span class="acc-gr fixed">–</span>' : '<label class="acc-gr"><input type="checkbox" data-grant="wact" data-id="' + esc(r.uid) + '"' + ((ACCV.grants || {})[r.uid + '|wact'] ? ' checked' : '') + (ACCV.gErr ? ' disabled' : '') + '> 열람</label>') + '</td>' : '') +
             (sup ? '<td>' + (r.role === 'super' ? '<span class="acc-gr fixed">기본 허용</span>' : r.role === 'partner' ? '<span class="acc-gr fixed">–</span>' : '<label class="acc-gr"><input type="checkbox" data-grant="mexport" data-id="' + esc(r.uid) + '"' + ((ACCV.grants || {})[r.uid + '|mexport'] ? ' checked' : '') + (ACCV.gErr ? ' disabled' : '') + '> 허용</label>') + '</td>' : '') +
+            (sup ? '<td>' + (r.role === 'super' ? '<span class="acc-gr fixed">기본 허용</span>' : r.role === 'partner' ? '<span class="acc-gr fixed">–</span>' : '<label class="acc-gr"><input type="checkbox" data-grant="mlookup" data-id="' + esc(r.uid) + '"' + ((ACCV.grants || {})[r.uid + '|mlookup'] ? ' checked' : '') + (ACCV.gErr ? ' disabled' : '') + '> 허용</label>') + '</td>' : '') +
             (sup ? '<td class="acts">' + (me ? '' : '<button type="button" class="btn sm" data-act="edit" data-id="' + esc(r.uid) + '">수정</button><button type="button" class="btn sm danger" data-act="del" data-id="' + esc(r.uid) + '">삭제</button>') + '</td>' : '') + '</tr>';
         }).join('') + '</tbody></table></div>' + (sup && ACCV.gErr ? '<p class="anote warn">열람 지정 표(view_grants)를 읽지 못했습니다: ' + esc(ACCV.gErr) + ' — Supabase SQL Editor에서 view_grants.sql을 실행해 주세요.</p>' : '') + (sup ? mxLogsHtml() : '');
     }
@@ -2623,7 +2716,7 @@ body.view-conf #memberMain, body.view-conf .member-only, body.view-conf #pdfBtn 
     p.then(function (x) {
       if (x.error) throw x.error;
       ACCV.grants = ACCV.grants || {}; if (on) ACCV.grants[uid + '|' + v] = 1; else delete ACCV.grants[uid + '|' + v];
-      toast((r ? r.name : '') + ' — ' + (v === 'mexport' ? '회원 Raw 추출 권한을 ' + (on ? '지정했습니다. 다음 로그인부터 회원 화면에 [회원 Raw] 버튼이 보입니다.' : '해제했습니다.') : '회원 활동 주간 업무 열람을 ' + (on ? '지정했습니다. 다음 로그인부터 메뉴가 보입니다.' : '해제했습니다.')));
+      toast((r ? r.name : '') + ' — ' + (v === 'mexport' ? '회원 Raw 추출 권한을 ' + (on ? '지정했습니다. 다음 로그인부터 회원 화면에 [회원 Raw] 버튼이 보입니다.' : '해제했습니다.') : v === 'mlookup' ? '회원 조회 권한을 ' + (on ? '지정했습니다. 다음 로그인부터 회원 정보 화면에 [회원 조회] 탭이 보입니다.' : '해제했습니다.') : '회원 활동 주간 업무 열람을 ' + (on ? '지정했습니다. 다음 로그인부터 메뉴가 보입니다.' : '해제했습니다.')));
     }).catch(function (e) { c.checked = !on; toast('열람 지정 저장 실패: ' + (e.message || e), true, 8000); })
       .then(function () { c.disabled = false; });
   });
@@ -6061,18 +6154,22 @@ body.view-conf #memberMain, body.view-conf .member-only, body.view-conf #pdfBtn 
   //   회원 수·신규: 회원 집계 monthlySeries(가입일 기준, 현재 회원 명단으로 계산 → 탈퇴 회원 제외)
   //   MAU: 활동성 시트 월간지표(기기 '전체') — 화면을 열 때 활동성 저장본(api activity)을 함께 불러옴
   var MC = { tab: 'info', month: null, aBusy: false, aErr: '' };
-  try { if (localStorage.getItem('mv-mem-tab') === 'count') MC.tab = 'count'; } catch (e) {}
+  try { var _mt = localStorage.getItem('mv-mem-tab'); if (_mt === 'count' || _mt === 'lookup') MC.tab = _mt; } catch (e) {}
   function mcOn() { return VIEW === 'members' && SVC === 'dv' && MC.tab === 'count'; }
-  function mcTabs() {
+  function mcTabs() {   // 탭: 회원 정보 · 회원 수(닥터빌) · 회원 조회(지정된 사람, 닥터빌·팜빌)
     var box = $('#mTabs'); if (!box) return;
-    var show = VIEW === 'members' && SVC === 'dv';
-    box.hidden = !show;
+    var mem = VIEW === 'members' || VIEW === 'pharm', dv = mem && SVC === 'dv', lk = mem && typeof mlCan === 'function' && mlCan();
+    var tabs = [['info', '회원 정보']]; if (dv) tabs.push(['count', '회원 수']); if (lk) tabs.push(['lookup', '회원 조회']);
+    var cur = tabs.some(function (t) { return t[0] === MC.tab; }) ? MC.tab : 'info';
+    box.hidden = !mem || tabs.length < 2;
     document.body.classList.toggle('mc-on', mcOn());
-    if (!show) return;
-    box.innerHTML = [['info', '회원 정보'], ['count', '회원 수']].map(function (t) { return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (MC.tab === t[0]) + '">' + t[1] + '</button>'; }).join('');
+    document.body.classList.toggle('ml-on', mem && cur === 'lookup');
+    if (box.hidden) return;
+    box.innerHTML = tabs.map(function (t) { return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (cur === t[0]) + '">' + t[1] + '</button>'; }).join('');
     box.querySelectorAll('button').forEach(function (b) {
-      b.onclick = function () { MC.tab = b.dataset.tab; try { localStorage.setItem('mv-mem-tab', MC.tab); } catch (e) {} mcTabs(); if (MC.tab === 'count') renderMc(); else if (state.snap) renderAll(); };
+      b.onclick = function () { MC.tab = b.dataset.tab; try { localStorage.setItem('mv-mem-tab', MC.tab); } catch (e) {} mcTabs(); if (MC.tab === 'count') renderMc(); else if (MC.tab === 'info' && state.snap) renderAll(); };
     });
+    if (cur === 'lookup') renderMl();
   }
   function mcLoadAct(fresh) {
     if (MC.aBusy || (A.data && !fresh)) return Promise.resolve();
@@ -8621,16 +8718,16 @@ body.view-conf #memberMain, body.view-conf .member-only, body.view-conf #pdfBtn 
   var MXL = { logs: null, err: '', loading: false };
   function mxLogsHtml() {
     if (ROLE !== 'super' || !MXL) return '';
-    var h = '<div class="mx-logs card"><div class="mx-lh"><h4>회원 Raw 추출 기록</h4><button type="button" class="btn sm" id="mxLogBtn">' + (MXL.loading ? '불러오는 중…' : MXL.logs ? '새로고침' : '기록 보기') + '</button></div>';
+    var h = '<div class="mx-logs card"><div class="mx-lh"><h4>회원 Raw 추출 · 조회 기록</h4><button type="button" class="btn sm" id="mxLogBtn">' + (MXL.loading ? '불러오는 중…' : MXL.logs ? '새로고침' : '기록 보기') + '</button></div>';
     if (MXL.err) h += '<p class="anote warn">' + esc(MXL.err) + '</p>';
     if (MXL.logs) h += !MXL.logs.length ? '<p class="anote">아직 추출 기록이 없습니다.</p>' :
-      '<div class="yoy-wrap"><table class="acctbl"><thead><tr><th>일시</th><th>계정</th><th>서비스</th><th>행 수</th><th>필드</th><th>개인정보</th><th>목적</th><th>상태</th></tr></thead><tbody>' +
+      '<div class="yoy-wrap"><table class="acctbl"><thead><tr><th>일시</th><th>계정</th><th>구분</th><th>서비스</th><th>행 수</th><th>필드</th><th>개인정보</th><th>목적</th><th>상태</th></tr></thead><tbody>' +
       MXL.logs.map(function (l) {
-        return '<tr><td>' + esc(l.at) + '</td><td>' + esc(l.name) + '<br><small>' + esc(l.email) + '</small></td><td>' + esc(l.svcName) + '</td><td>' + (l.rows == null ? '–' : Number(l.rows).toLocaleString('ko-KR')) + '</td>' +
+        return '<tr><td>' + esc(l.at) + '</td><td>' + esc(l.name) + '<br><small>' + esc(l.email) + '</small></td><td>' + (l.kind === 'lookup' ? '조회 탭' : 'Raw 추출') + '</td><td>' + esc(l.svcName) + '</td><td>' + (l.rows == null ? '–' : Number(l.rows).toLocaleString('ko-KR')) + '</td>' +
           '<td class="mx-f">' + esc(l.fields.length + '개 · ' + l.fields.join(', ')) + '</td><td>' + (l.pii ? '<b class="mx-st-failed">포함</b>' : '–') + '</td><td>' + esc(l.purpose) + '</td>' +
           '<td class="mx-st-' + esc(l.status) + '" title="' + esc(l.error || '') + '">' + ({ done: '완료', failed: '실패', issued: '진행·중단' }[l.status] || esc(l.status)) + '</td></tr>';
       }).join('') + '</tbody></table></div>';
-    return h + '<p class="anote">추출할 때마다 계정·시각·서비스·필드·행 수·목적이 기록됩니다. 회원 원본 값은 저장하지 않습니다. 최근 300건 표시.</p></div>';
+    return h + '<p class="anote">Raw 추출과 회원 조회 탭을 열 때마다 계정·시각·서비스·필드·행 수·목적이 기록됩니다. 회원 원본 값은 저장하지 않습니다. 최근 300건 표시.</p></div>';
   }
   function mxLogsLoad() {
     MXL.loading = true; MXL.err = ''; renderAccounts();
@@ -8638,6 +8735,302 @@ body.view-conf #memberMain, body.view-conf .member-only, body.view-conf #pdfBtn 
       .then(function () { MXL.loading = false; renderAccounts(); });
   }
   $('#accList').addEventListener('click', function (ev) { if (ev.target.closest('#mxLogBtn') && !MXL.loading) mxLogsLoad(); });
+
+  // ---- 회원 지표 > [회원 조회] 탭 (닥터빌·팜빌 공통) ---------------------------------
+  // 사용: 최고 관리자 + [계정 관리]에서 '회원 조회'를 지정한 사람 (view_grants 'mlookup')
+  // 데이터: 함수 member-export lookup(조회 기록·티켓) → Apps Script memberList(이름은 시트에서 가려 보냄, 2만 행씩) → 브라우저 메모리에만 (DB 저장 안 함)
+  // 필터 규칙: 같은 필터 안 OR · 필터끼리 AND · 포함/제외 · 빈 값 (미입력) · 최근 로그인(조회일 기준) · 시도→시군구 연동 · ①② 공통
+  var ML = { data: { dv: null, pv: null }, busy: false, err: '', prog: '', tab: 'list', st: { dv: null, pv: null }, sort: { k: 'login', d: -1 }, asort: { k: 'n', d: -1 }, page: 1, open: '', q: '', ver: 0, cache: null, warn: '' };
+  var ML_NA = '(미입력)';
+  var ML_LOGIN = [['all', '전체'], ['1', '1개월 이내'], ['3', '3개월 이내'], ['6', '6개월 이내'], ['12', '1년 이내'], ['36', '3년 이내'], ['none', '로그인 이력 없음']];
+  var ML_CFG = {
+    dv: {
+      list: [['usn', 'USN'], ['name', '이름'], ['type', '회원구분'], ['hosp', '병원명'], ['dept', '진료과'], ['sub', '세부진료과'], ['work', '근무형태'], ['sms', 'SMS 수신동의'], ['mail', '이메일 수신동의'], ['sido', '시도'], ['sgg', '시군구'], ['login', '최종 로그인일자']],
+      filters: [['dept', '진료과'], ['sub', '세부진료과'], ['work', '근무형태'], ['sms', 'SMS 수신동의'], ['mail', '이메일 수신동의'], ['sido', '근무처 시도'], ['sgg', '근무처 시군구'], ['type', '회원구분']],
+      ana: { row: 'dept', rowName: '진료과', stack: 'work', stackName: '근무형태', tab: '진료과 분석' },
+      defs: [['USN', '닥터빌 회원 고유번호', '숫자', '●', '–'], ['이름', '회원 이름 (가운데를 가려서 표시 — 원본 이름은 화면으로 오지 않음)', '텍스트', '●', '–'],
+        ['회원구분', '시트 「통합회원 전환」 값', '전환 / 미전환 / (미입력)', '●', '●'], ['병원명', '근무처 이름', '텍스트', '●', '–'],
+        ['진료과', '주 진료과', '시트 「주 진료과명」', '●', '●'], ['세부진료과', '세부 전공', '시트 「세부 진료과명」 · 고른 진료과에 맞춰 목록이 바뀜', '●', '●'],
+        ['근무형태', '시트 「직종」 값', '의원 / 종합병원 / 상급종합병원 / 병원 / 보건소 / 요양병원 / 기타 …', '●', '●'],
+        ['SMS 수신동의', '마케팅 SMS 수신 여부 (시트 기준 시점)', '동의(수신) / 미동의(미수신)', '●', '●'], ['이메일 수신동의', '마케팅 이메일 수신 여부', '동의(수신) / 미동의(미수신)', '●', '●'],
+        ['근무처 시도', '근무처 주소의 광역 시도 (세종시 → 세종으로 합침)', '서울 / 경기 / 부산 …', '●', '●'], ['근무처 시군구', '근무처 주소의 시군구', '목록: 중구 · 필터: 서울 중구 (같은 이름 구를 시도로 구분)', '●', '●'],
+        ['최종 로그인일자', '닥터빌 마지막 로그인 날짜', 'YYYY-MM-DD / 이력 없음', '●', '● (기간)'], ['가입일', '가입일시의 날짜 (②의 최근 12개월 신규 계산)', 'YYYY-MM-DD', '–', '–']]
+    },
+    pv: {
+      list: [['usn', '회원 번호'], ['name', '이름'], ['job', '직업'], ['work', '근무 형태'], ['hosp', '근무처'], ['route', '가입 경로'], ['sms', 'SMS 수신동의'], ['mail', '이메일 수신동의'], ['join', '가입일'], ['login', '최종 로그인일자']],
+      filters: [['job', '직업'], ['work', '근무 형태'], ['route', '가입 경로'], ['sms', 'SMS 수신동의'], ['mail', '이메일 수신동의']],
+      ana: { row: 'work', rowName: '근무 형태', stack: 'route', stackName: '가입 경로', tab: '근무 형태 분석' },
+      defs: [['회원 번호', '팜빌 회원 고유번호', '숫자', '●', '–'], ['이름', '회원 이름 (가운데를 가려서 표시 — 원본 이름은 화면으로 오지 않음)', '텍스트', '●', '–'],
+        ['직업', '시트 「직업」', '약사 / 약대 학생 / 한약사', '●', '●'], ['근무 형태', '시트 「근무 형태」', '약국개설자 / 약국에 근무하는 약사 / 의료기관 근무 …', '●', '●'],
+        ['근무처', '근무처 이름', '텍스트', '●', '–'], ['가입 경로', '시트 「가입 경로」', '직접 유입 / 영업사원 / 검색 / 광고 …', '●', '●'],
+        ['SMS 수신동의', '마케팅 수신동의 (SMS)', '동의(O) / 미동의(X)', '●', '●'], ['이메일 수신동의', '마케팅 수신동의 (이메일)', '동의(O) / 미동의(X)', '●', '●'],
+        ['가입일', '팜빌 가입일 (②의 최근 12개월 신규 계산)', 'YYYY-MM-DD', '●', '–'], ['최종 로그인일자', '팜빌 마지막 로그인 날짜', 'YYYY-MM-DD / 이력 없음', '●', '● (기간)']]
+    }
+  };
+  function mlCan() { return AUTHED && canView('mlookup'); }
+  function mlOn() { return (VIEW === 'members' || VIEW === 'pharm') && MC.tab === 'lookup' && mlCan(); }
+  function mlSt(svc) {
+    svc = svc || SVC;
+    if (!ML.st[svc]) { var s = { sel: {}, ex: {}, login: 'all' }; ML_CFG[svc].filters.forEach(function (f) { s.sel[f[0]] = {}; s.ex[f[0]] = false; }); ML.st[svc] = s; }
+    return ML.st[svc];
+  }
+  function mlYN(v) { v = String(v || '').trim(); if (!v) return ML_NA; return /^(수신|O|Y|동의|예)$/i.test(v) ? '동의' : /^(미수신|X|N|미동의|거부|아니오)$/i.test(v) ? '미동의' : v; }
+  function mlPrep(svc, d) {   // 서버 응답 → 행 객체 (필터용 값은 미리 계산)
+    var keys = d.keys, rows = d.rows.map(function (a) {
+      var o = {}; for (var i = 0; i < keys.length; i++) o[keys[i]] = a[i] || '';
+      o.sms = mlYN(o.sms); o.mail = mlYN(o.mail);
+      if (svc === 'dv') o.sggK = o.sgg ? (o.sido ? o.sido + ' ' : '') + o.sgg : ML_NA;
+      return o;
+    });
+    return { rows: rows, asOf: d.asOf, total: d.total, missing: d.missing || [], at: new Date() };
+  }
+  function mlVal(r, k) { if (k === 'sgg') return r.sggK; var v = r[k]; return v === '' || v == null ? ML_NA : v; }
+  function mlCut(m) { var d = new Date(); d.setMonth(d.getMonth() - m); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function mlPass(r, st, skip, cut) {
+    for (var k in st.sel) {
+      if (k === skip) continue;
+      var S = st.sel[k], any = false; for (var x in S) { any = true; break; }
+      if (!any) continue;
+      var has = !!S[mlVal(r, k)];
+      if (st.ex[k] ? has : !has) return false;
+    }
+    if (skip !== 'login' && st.login !== 'all') {
+      if (st.login === 'none') { if (r.login) return false; }
+      else if (!r.login || r.login < cut) return false;
+    }
+    return true;
+  }
+  function mlFiltered() {
+    var svc = SVC, D = ML.data[svc]; if (!D) return [];
+    var st = mlSt(svc), key = svc + '|' + ML.ver;
+    if (ML.cache && ML.cache.key === key) return ML.cache.rows;
+    var cut = st.login !== 'all' && st.login !== 'none' ? mlCut(+st.login) : '';
+    var out = D.rows.filter(function (r) { return mlPass(r, st, null, cut); });
+    ML.cache = { key: key, rows: out, sorted: null };
+    return out;
+  }
+  function mlSorted() {
+    var rows = mlFiltered(), k = ML.sort.k, d = ML.sort.d, ck = k + '|' + d;
+    if (ML.cache.sorted && ML.cache.sorted.k === ck) return ML.cache.sorted.rows;
+    var num = k === 'usn', s = rows.slice().sort(function (a, b) {
+      var x = a[k] || '', y = b[k] || '';
+      if (x === y) return 0; if (!x) return 1; if (!y) return -1;   // 빈 값은 항상 뒤
+      return (num ? (+x - +y) : (x < y ? -1 : 1)) * d;
+    });
+    ML.cache.sorted = { k: ck, rows: s };
+    return s;
+  }
+  function mlFacet(k) {   // 다른 필터를 적용한 상태의 값별 인원
+    var D = ML.data[SVC], st = mlSt(), cut = st.login !== 'all' && st.login !== 'none' ? mlCut(+st.login) : '', c = {}, all = {};
+    D.rows.forEach(function (r) { var v = mlVal(r, k); all[v] = 1; if (mlPass(r, st, k, cut)) c[v] = (c[v] || 0) + 1; });
+    var keys = Object.keys(all);
+    if (k === 'sgg') {   // 시도를 골랐으면 그 시도의 시군구만
+      var sd = st.sel.sido, on = Object.keys(sd || {}).length && !st.ex.sido;
+      if (on) keys = keys.filter(function (v) { return v === ML_NA || sd[v.split(' ')[0]]; });
+    }
+    keys.sort(function (a, b) { return (a === ML_NA) - (b === ML_NA) || (c[b] || 0) - (c[a] || 0) || (a < b ? -1 : 1); });
+    return keys.map(function (v) { return { v: v, n: c[v] || 0 }; });
+  }
+  function mlChanged() { ML.ver++; ML.page = 1; }
+  function mlPruneSgg() {   // 시도를 바꾸면 범위 밖 시군구 선택은 자동 해제
+    if (SVC !== 'dv') return;
+    var st = mlSt(), sd = st.sel.sido, sg = st.sel.sgg, on = Object.keys(sd).length && !st.ex.sido, n = 0;
+    if (!on) return;
+    Object.keys(sg).forEach(function (v) { if (v !== ML_NA && !sd[v.split(' ')[0]]) { delete sg[v]; n++; } });
+    if (n) ML.warn = '시도 범위 밖의 시군구 선택 ' + n + '개를 해제했습니다.';
+  }
+  function mlSummary(k) {
+    var st = mlSt(), ks = Object.keys(st.sel[k] || {});
+    if (!ks.length) return '전체';
+    var t = ks.length === 1 ? ks[0] : ks[0] + ' 외 ' + (ks.length - 1);
+    return (st.ex[k] ? '제외: ' : '') + t;
+  }
+  function mlApplied() {
+    var st = mlSt(), parts = [];
+    ML_CFG[SVC].filters.forEach(function (f) {
+      var ks = Object.keys(st.sel[f[0]]); if (!ks.length) return;
+      parts.push('<b>' + esc(f[1]) + (st.ex[f[0]] ? ' 제외' : '') + '</b> ' + esc(ks.slice(0, 6).join(', ') + (ks.length > 6 ? ' 외 ' + (ks.length - 6) + '개' : '')));
+    });
+    if (st.login !== 'all') parts.push('<b>최근 로그인</b> ' + esc(ML_LOGIN.filter(function (x) { return x[0] === st.login; })[0][1]) + (st.login !== 'none' ? ' (' + mlCut(+st.login) + ' 이후)' : ''));
+    return parts.length ? parts.join(' · ') : '조건 없음 (전체 회원)';
+  }
+  function mlKpi(label, val, unit, meta) { return '<div class="card kpi"><div class="label">' + label + '</div><div class="value">' + val + '<small>' + unit + '</small></div><div class="meta">' + meta + '</div></div>'; }
+  var mlN = function (v) { return Number(v).toLocaleString('ko-KR'); };
+  var mlP = function (a, b) { return b ? (a / b * 100).toFixed(1) : '0.0'; };
+  function renderMl() {
+    var box = $('#mlx'); if (!box || !mlOn()) return;
+    var svc = SVC, D = ML.data[svc], cfg = ML_CFG[svc];
+    if (!D) {
+      box.innerHTML = '<div class="card ml-load">' + (ML.err ? '<div class="err">' + esc(ML.err) + '</div><button type="button" class="btn" id="mlRetry">다시 불러오기</button>' : esc(ML.prog || '회원 명단을 불러오는 중…')) + '</div>';
+      var rb = $('#mlRetry'); if (rb) rb.onclick = function () { ML.err = ''; mlLoad(svc); };
+      if (!ML.busy && !ML.err) mlLoad(svc);
+      return;
+    }
+    var st = mlSt();
+    var h = '<div class="ml-head"><span class="ml-src">' + esc(SVC_NAME[svc]) + ' 회원 ' + mlN(D.rows.length) + '명 · 회원분석 시트 기준 · 조회일 ' + esc(D.asOf || '') + ' · 이름은 가려서 표시 · 조회 기록이 남습니다' +
+      (D.missing.length ? ' · <b style="color:var(--down)">시트에 없는 열: ' + esc(D.missing.join(', ')) + '</b>' : '') + '</span><button type="button" class="btn sm" id="mlReload"' + (ML.busy ? ' disabled' : '') + '>' + (ML.busy ? esc(ML.prog || '불러오는 중…') : '명단 다시 불러오기') + '</button></div>';
+    h += '<div class="card ml-cond"><div class="ml-ch"><h3>조회 조건<small>①·② 공통 적용</small></h3><button type="button" class="ml-link" id="mlReset">초기화</button></div><div class="ml-fgrid">' +
+      cfg.filters.map(function (f) {
+        var on = Object.keys(st.sel[f[0]]).length;
+        return '<div class="ml-f" data-f="' + f[0] + '"><label>' + esc(f[1]) + ' <small>(선택)</small></label><button type="button" class="ml-dd' + (on ? (st.ex[f[0]] ? ' on ex' : ' on') : '') + '" data-dd="' + f[0] + '" aria-expanded="' + (ML.open === f[0]) + '"><span>' + esc(mlSummary(f[0])) + '</span></button>' + (ML.open === f[0] ? mlPopHtml(f[0]) : '') + '</div>';
+      }).join('') + '</div>' +
+      '<div class="ml-login"><label>최근 로그인 <small>(선택 · 조회일 기준)</small></label><div class="ml-chips">' + ML_LOGIN.map(function (x) { return '<button type="button" data-login="' + x[0] + '" aria-pressed="' + (st.login === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div class="ml-applied"><b>적용 조건</b>' + mlApplied() + (ML.warn ? '<span class="ml-warn">' + esc(ML.warn) + '</span>' : '') + '</div></div>';
+    h += '<div class="ml-tabs" role="tablist">' + [['list', '① 회원 조회'], ['ana', '② ' + cfg.ana.tab], ['def', '필드·필터 정의']].map(function (t) { return '<button type="button" role="tab" data-mltab="' + t[0] + '" aria-selected="' + (ML.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
+    h += '<div id="mlBody">' + (ML.tab === 'ana' ? mlAnaHtml() : ML.tab === 'def' ? mlDefHtml() : mlListHtml()) + '</div>';
+    box.innerHTML = h;
+    var pi = box.querySelector('.ml-pop input[type=search]'); if (pi) { pi.focus(); pi.setSelectionRange(pi.value.length, pi.value.length); }
+  }
+  function mlPopHtml(k) {
+    var st = mlSt(), opts = mlFacet(k), q = ML.q.trim().toLowerCase(), S = st.sel[k];
+    var shown = q ? opts.filter(function (o) { return o.v.toLowerCase().indexOf(q) >= 0; }) : opts;
+    var lim = shown.slice(0, 300);
+    return '<div class="ml-pop" role="dialog">' + (opts.length > 8 ? '<input type="search" data-mlq placeholder="검색" value="' + esc(ML.q) + '">' : '') +
+      '<div class="ml-pt"><div class="ml-seg"><button type="button" data-mlex="0" aria-pressed="' + !st.ex[k] + '">포함</button><button type="button" class="ex" data-mlex="1" aria-pressed="' + !!st.ex[k] + '">제외</button></div>' +
+      '<span><button type="button" class="ml-link" data-mlall="1">전체 선택</button><button type="button" class="ml-link" data-mlall="0">선택 해제</button></span></div>' +
+      '<div class="ml-list">' + (lim.length ? lim.map(function (o) { return '<label class="' + (o.n ? '' : 'zero') + '"><input type="checkbox" data-mlv="' + esc(o.v) + '"' + (S[o.v] ? ' checked' : '') + '><span>' + esc(o.v) + '</span><em>' + mlN(o.n) + '</em></label>'; }).join('') : '<div class="ml-note">해당 값이 없습니다.</div>') + '</div>' +
+      (shown.length > lim.length ? '<div class="ml-note">' + mlN(shown.length - lim.length) + '개 더 있음 — 검색으로 좁혀 주세요.</div>' : '') +
+      '<div class="ml-note">숫자 = 다른 조건을 적용한 인원 · ' + (st.ex[k] ? '고른 값을 결과에서 뺍니다' : '고른 값 중 하나라도 맞으면 포함 (아무것도 안 고르면 전체)') + (k === 'sgg' && Object.keys(st.sel.sido).length && !st.ex.sido ? ' · 고른 시도의 시군구만 표시' : '') + '</div></div>';
+  }
+  function mlListHtml() {
+    var cfg = ML_CFG[SVC], rows = mlSorted(), D = ML.data[SVC], n = rows.length, sms = 0, mail = 0;
+    rows.forEach(function (r) { if (r.sms === '동의') sms++; if (r.mail === '동의') mail++; });
+    var h = '<div class="kpis ml-kpis k3">' + mlKpi('조회 인원', mlN(n), '명', '전체 ' + mlN(D.rows.length) + '명 중 ' + mlP(n, D.rows.length) + '%') +
+      mlKpi('SMS 수신동의', mlN(sms), '명', '조회 인원의 ' + mlP(sms, n) + '%') + mlKpi('이메일 수신동의', mlN(mail), '명', '조회 인원의 ' + mlP(mail, n) + '%') + '</div>';
+    var per = 15, pages = Math.max(1, Math.ceil(n / per)); if (ML.page > pages) ML.page = pages;
+    var pg = rows.slice((ML.page - 1) * per, ML.page * per);
+    h += '<div class="card ml-res"><div class="ml-rh"><span>검색 결과 <b>' + mlN(n) + '</b>명 · ' + ML.page + '/' + mlN(pages) + ' 페이지</span><span>열 이름을 누르면 정렬</span></div><div class="ml-tw"><table class="ml-t"><thead><tr>' +
+      cfg.list.map(function (c) { var s = ML.sort.k === c[0]; return '<th data-mlsort="' + c[0] + '" class="' + (s ? 's' : '') + '">' + esc(c[1]) + (s ? (ML.sort.d > 0 ? ' ▲' : ' ▼') : '') + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      (pg.length ? pg.map(function (r) {
+        return '<tr>' + cfg.list.map(function (c) {
+          var k = c[0], v = r[k];
+          if (k === 'sms' || k === 'mail') return '<td class="' + (v === '동의' ? 'y">Y' : v === '미동의' ? 'n">N' : 'na">–') + '</td>';
+          if (k === 'type') return '<td>' + (v ? '<span class="ml-badge' + (v === '전환' ? '' : ' g') + '">' + esc(v) + '</span>' : '<span class="na">(미입력)</span>') + '</td>';
+          if (!v) return '<td class="na">' + (k === 'login' ? '이력 없음' : '(미입력)') + '</td>';
+          return '<td>' + esc(v) + '</td>';
+        }).join('') + '</tr>';
+      }).join('') : '<tr><td colspan="' + cfg.list.length + '" class="na" style="text-align:center;padding:24px">조건에 맞는 회원이 없습니다.</td></tr>') + '</tbody></table></div>';
+    if (pages > 1) {
+      var a = Math.max(1, Math.min(ML.page - 3, pages - 6)), b = Math.min(pages, a + 6), btn = [];
+      btn.push('<button type="button" data-mlpg="' + (ML.page - 1) + '"' + (ML.page <= 1 ? ' disabled' : '') + ' aria-label="이전">‹</button>');
+      if (a > 1) btn.push('<button type="button" data-mlpg="1">1</button>' + (a > 2 ? '<button type="button" disabled>…</button>' : ''));
+      for (var i = a; i <= b; i++) btn.push('<button type="button" data-mlpg="' + i + '"' + (i === ML.page ? ' aria-current="page"' : '') + '>' + i + '</button>');
+      if (b < pages) btn.push((b < pages - 1 ? '<button type="button" disabled>…</button>' : '') + '<button type="button" data-mlpg="' + pages + '">' + mlN(pages) + '</button>');
+      btn.push('<button type="button" data-mlpg="' + (ML.page + 1) + '"' + (ML.page >= pages ? ' disabled' : '') + ' aria-label="다음">›</button>');
+      h += '<div class="ml-pg">' + btn.join('') + '</div>';
+    }
+    return h + '</div>';
+  }
+  function mlAnaHtml() {
+    var cfg = ML_CFG[SVC], A = cfg.ana, rows = mlFiltered(), n = rows.length;
+    var colors = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)', 'var(--s6)', 'var(--rest, #9aa3ad)'];
+    var tot = {}; rows.forEach(function (r) { var v = mlVal(r, A.stack); tot[v] = (tot[v] || 0) + 1; });
+    var cats = Object.keys(tot).filter(function (v) { return v !== ML_NA; }).sort(function (a, b) { return tot[b] - tot[a]; });
+    var top = cats.slice(0, 6), rest = cats.length > 6;
+    var OTH = '그 외'; var seg = top.concat(rest ? [OTH] : []).concat(tot[ML_NA] ? [ML_NA] : []);
+    var segOf = function (v) { return v === ML_NA ? ML_NA : top.indexOf(v) >= 0 ? v : OTH; };
+    var colOf = function (i, s) { return s === ML_NA ? 'var(--grid)' : s === OTH ? colors[6] : colors[i]; };
+    var g = {}, mk = function () { return { n: 0, sms: 0, mail: 0, s: {} }; }, all = mk();
+    var y1 = mlCut(12), newN = 0;
+    rows.forEach(function (r) {
+      var k = mlVal(r, A.row), o = g[k] || (g[k] = mk()), s = segOf(mlVal(r, A.stack));
+      [o, all].forEach(function (t) { t.n++; if (r.sms === '동의') t.sms++; if (r.mail === '동의') t.mail++; t.s[s] = (t.s[s] || 0) + 1; });
+      if (r.join && r.join >= y1) newN++;
+    });
+    var keys = Object.keys(g), sk = ML.asort;
+    keys.sort(function (a, b) { return (a === ML_NA) - (b === ML_NA) || (sk.k === 'nm' ? (a < b ? -1 : 1) * sk.d : (g[a].n - g[b].n) * sk.d); });
+    var nGroups = keys.filter(function (k) { return k !== ML_NA; }).length;
+    var h = '<div class="kpis ml-kpis">' + mlKpi('조회 인원', mlN(n), '명', A.rowName + ' ' + nGroups + '개') + mlKpi('SMS 수신동의율', mlP(all.sms, n), '%', mlN(all.sms) + '명') +
+      mlKpi('이메일 수신동의율', mlP(all.mail, n), '%', mlN(all.mail) + '명') + mlKpi('최근 12개월 신규', mlN(newN), '명', '가입일 ' + y1 + ' 이후 · 월평균 ' + mlN(Math.round(newN / 12))) + '</div>';
+    var maxN = keys.reduce(function (m, k) { return Math.max(m, g[k].n); }, 1);
+    var stk = function (o) {
+      var mx = 0; seg.forEach(function (s) { if (s !== ML_NA && (o.s[s] || 0) > mx) mx = o.s[s] || 0; });
+      return '<div class="ml-stk"><div class="nums" style="grid-template-columns:repeat(' + seg.length + ',minmax(0,1fr))">' + seg.map(function (s) {
+        var v = o.s[s] || 0; return '<span class="' + (v && v === mx ? 'mx' : '') + '" title="' + esc(s) + ' ' + mlN(v) + '명">' + mlP(v, o.n) + '%' + (seg.length > 6 ? '' : '<small>' + mlN(v) + '</small>') + '</span>';
+      }).join('') + '</div><div class="sb">' + seg.map(function (s, i) { var v = o.s[s] || 0; return v ? '<i style="width:' + (v / o.n * 100) + '%;background:' + colOf(i, s) + '" title="' + esc(s) + ' ' + mlP(v, o.n) + '% (' + mlN(v) + '명)"></i>' : ''; }).join('') + '</div></div>';
+    };
+    var rate = function (a, b, c) { return '<div class="ml-rate"><div class="rb"><i style="width:' + mlP(a, b) + '%;background:' + c + '"></i></div><b>' + mlP(a, b) + '%</b><small>' + mlN(a) + '명</small></div>'; };
+    var row = function (nm, o, cls) {
+      return '<tr class="' + (cls || '') + '"><td class="nm">' + esc(nm) + '</td><td><div class="ml-cnt"><div class="bar" style="width:' + (cls ? 100 : o.n / maxN * 100) + '%"></div><div><b>' + mlN(o.n) + '명</b><small>' + mlP(o.n, n) + '%</small></div></div></td><td>' + stk(o) + '</td><td>' + rate(o.sms, o.n, 'var(--s1)') + '</td><td>' + rate(o.mail, o.n, 'var(--s2)') + '</td></tr>';
+    };
+    h += '<div class="card ml-an"><h3>' + esc(A.rowName) + '별 현황</h3><p class="desc">회원 수 · ' + esc(A.stackName) + ' 구성 · 수신동의율을 한 표에서 확인 · 열 이름을 누르면 정렬 · 막대에 마우스를 올리면 인원 · 비율은 각 ' + esc(A.rowName) + ' 안에서의 비율 · 굵은 숫자 = 가장 많은 ' + esc(A.stackName) + '</p>' +
+      '<div class="ml-leg">' + seg.map(function (s, i) { return '<span><i style="background:' + colOf(i, s) + '"></i>' + esc(s) + '</span>'; }).join('') + (rest ? '<span>(그 외 = ' + esc(A.stackName) + ' 7위 이하 ' + (cats.length - 6) + '개)</span>' : '') + '</div>' +
+      (n ? '<div class="ml-tw"><table class="ml-at"><thead><tr><th class="sort' + (sk.k === 'nm' ? ' s' : '') + '" data-mlasort="nm">' + esc(A.rowName) + (sk.k === 'nm' ? (sk.d > 0 ? ' ▲' : ' ▼') : '') + '</th><th class="sort' + (sk.k === 'n' ? ' s' : '') + '" data-mlasort="n">회원 수 · 전체 대비' + (sk.k === 'n' ? (sk.d > 0 ? ' ▲' : ' ▼') : '') + '</th><th>' + esc(A.stackName) + '별 비율 · 인원 (각 ' + esc(A.rowName) + ' = 100%)</th><th>SMS 수신동의</th><th>이메일 수신동의</th></tr></thead><tbody>' +
+        row('전체', all, 'tot') + keys.map(function (k) { return row(k, g[k]); }).join('') + '</tbody></table></div>' : '<p class="empty">조건에 맞는 회원이 없습니다.</p>') + '</div>';
+    return h;
+  }
+  function mlDefHtml() {
+    var cfg = ML_CFG[SVC];
+    return '<div class="card ml-def" style="margin-bottom:14px"><h3 style="margin-bottom:8px">필터 동작 규칙</h3><ol>' +
+      '<li>필터마다 해당 필드의 값을 목록으로 보여 주고, 값 옆에 <b>다른 필터를 적용한 상태의 인원 수</b>를 표시</li>' +
+      '<li>여러 개 선택 가능, <b>전체 선택 / 선택 해제</b> 제공 (아무것도 고르지 않으면 \'전체\')</li>' +
+      '<li>필터마다 <b>포함 / 제외</b> 전환 — 제외로 바꾸면 고른 값을 결과에서 뺌</li>' +
+      '<li>같은 필터 안에서 여러 값을 고르면 <b>OR(합집합)</b>, 서로 다른 필터끼리는 <b>AND(교집합)</b></li>' +
+      '<li>값이 비어 있는 경우는 <b>(미입력)</b>이라는 선택값으로 따로 표시</li>' +
+      '<li>최근 로그인은 조회한 날짜 기준 누적 기간(N개월 이내) 중 하나를 고르고, \'로그인 이력 없음\'을 따로 둠</li>' +
+      (SVC === 'dv' ? '<li><b>시도 → 시군구 연동</b>: 시도를 고르면 시군구 목록이 해당 시도로 좁혀지고, 시도를 바꿔 범위 밖이 된 시군구 선택은 자동 해제 (안내 표시)</li>' : '') +
+      '<li>적용 조건을 화면에 문장으로 표시 → 숫자를 보고할 때 기준을 같이 전달</li><li>①·② 화면은 같은 필터 결과를 공유</li>' +
+      '<li>이름은 시트에서 가운데를 가린 뒤 보내며, 이메일·면허번호 등은 이 화면으로 오지 않음. 원본이 필요하면 [회원 Raw] 추출(지정자·기록) 사용</li></ol></div>' +
+      '<div class="card ml-def"><h3 style="margin-bottom:8px">필드 정의 (' + esc(SVC_NAME[SVC]) + ')</h3><div class="ml-tw"><table class="ml-t"><thead><tr><th>필드</th><th>정의</th><th>값 / 형식</th><th>리스트</th><th>필터</th></tr></thead><tbody>' +
+      cfg.defs.map(function (d) { return '<tr><td><b>' + esc(d[0]) + '</b></td><td>' + esc(d[1]) + '</td><td>' + esc(d[2]) + '</td><td>' + d[3] + '</td><td>' + d[4] + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+  }
+  function mlLoad(svc) {
+    if (ML.busy) return;
+    ML.busy = true; ML.err = ''; ML.prog = '조회 권한 확인 중…'; renderMl();
+    var rows = [], logId = null, total = 0, meta = null;
+    (PW ? Promise.resolve(PW) : askPw('회원 조회를 하려면 구글시트 연동 비밀번호(시스템 비밀번호)를 입력해 주세요.')).then(function (pw) {
+      if (!pw) throw new Error('구글시트 연동 비밀번호가 필요합니다.');
+      PW = pw;
+      return mxFn({ action: 'lookup', svc: svc });
+    }).then(function (tk) {
+      logId = tk.id;
+      var step = function (off) {
+        ML.prog = '회원 명단 불러오는 중… ' + mlN(Math.min(off, total || off)) + (total ? ' / ' + mlN(total) : '') + '행'; if (SVC === svc) renderMl();
+        return apiRaw('memberList', { svc: svc, ticket: tk.ticket, offset: off }).then(function (res) {
+          var d = res.list; if (!d || !d.rows) throw new Error('응답 형식 오류 (시트의 Apps Script가 회원 조회를 지원하는 버전인지 확인)');
+          total = d.total; meta = d; for (var i = 0; i < d.rows.length; i++) rows.push(d.rows[i]);
+          return d.done || d.next <= off ? null : step(d.next);
+        });
+      };
+      return step(0);
+    }).then(function () {
+      meta.rows = rows; ML.data[svc] = mlPrep(svc, meta); ML.cache = null; ML.ver++;
+      mxFn({ action: 'done', id: logId, rows: rows.length }).catch(function () {});
+    }).catch(function (e) {
+      ML.err = '회원 명단을 불러오지 못했습니다: ' + (e.code ? apiErrorText(e) : (e.message || String(e)));
+      if (logId) mxFn({ action: 'done', id: logId, rows: 0, error: String(e.message || e).slice(0, 280) }).catch(function () {});
+    }).then(function () { ML.busy = false; ML.prog = ''; if (SVC === svc) renderMl(); });
+  }
+  $('#mlx').addEventListener('click', function (ev) {
+    var t = ev.target, st = mlSt(), b;
+    if ((b = t.closest('[data-dd]'))) { ML.open = ML.open === b.dataset.dd ? '' : b.dataset.dd; ML.q = ''; ML.warn = ''; renderMl(); return; }
+    if ((b = t.closest('[data-mlex]'))) { st.ex[ML.open] = b.dataset.mlex === '1'; if (ML.open === 'sido') mlPruneSgg(); mlChanged(); renderMl(); return; }
+    if ((b = t.closest('[data-mlall]'))) {
+      var k = ML.open, q = ML.q.trim().toLowerCase();
+      if (b.dataset.mlall === '1') mlFacet(k).forEach(function (o) { if (!q || o.v.toLowerCase().indexOf(q) >= 0) st.sel[k][o.v] = 1; });
+      else st.sel[k] = {};
+      if (k === 'sido') mlPruneSgg(); mlChanged(); renderMl(); return;
+    }
+    if ((b = t.closest('[data-login]'))) { st.login = b.dataset.login; ML.open = ''; mlChanged(); renderMl(); return; }
+    if ((b = t.closest('[data-mltab]'))) { ML.tab = b.dataset.mltab; ML.open = ''; renderMl(); return; }
+    if ((b = t.closest('[data-mlsort]'))) { var sk = b.dataset.mlsort; ML.sort = { k: sk, d: ML.sort.k === sk ? -ML.sort.d : (sk === 'login' || sk === 'join' ? -1 : 1) }; ML.page = 1; renderMl(); return; }
+    if ((b = t.closest('[data-mlasort]'))) { var ak = b.dataset.mlasort; ML.asort = { k: ak, d: ML.asort.k === ak ? -ML.asort.d : (ak === 'n' ? -1 : 1) }; renderMl(); return; }
+    if ((b = t.closest('[data-mlpg]'))) { if (b.disabled) return; ML.page = +b.dataset.mlpg; renderMl(); var tw = $('#mlx .ml-res'); if (tw) tw.scrollIntoView({ block: 'nearest' }); return; }
+    if (t.closest('#mlReset')) { ML.st[SVC] = null; ML.open = ''; ML.warn = ''; mlChanged(); renderMl(); return; }
+    if (t.closest('#mlReload')) { ML.data[SVC] = null; ML.cache = null; ML.err = ''; mlLoad(SVC); return; }
+  });
+  $('#mlx').addEventListener('change', function (ev) {
+    var c = ev.target.closest('input[data-mlv]'); if (!c || !ML.open) return;
+    var st = mlSt(), k = ML.open;
+    if (c.checked) st.sel[k][c.dataset.mlv] = 1; else delete st.sel[k][c.dataset.mlv];
+    ML.warn = ''; if (k === 'sido') mlPruneSgg(); mlChanged(); renderMl();
+  });
+  $('#mlx').addEventListener('input', function (ev) {
+    if (!ev.target.matches('[data-mlq]')) return;
+    ML.q = ev.target.value; renderMl();
+  });
+  document.addEventListener('click', function (ev) { if (ML.open && !ev.target.closest('.ml-f')) { ML.open = ''; ML.q = ''; if (mlOn()) renderMl(); } });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && ML.open) { ML.open = ''; ML.q = ''; if (mlOn()) renderMl(); } });
 
   // ---- ⑤~⑧ Excel 추출 (집계값만 사용 · 회원 번호는 마스킹 상태 그대로) --------
   $('#dExport').addEventListener('click', function () {
