@@ -6,6 +6,8 @@
 //   업무·위험 모니터 dvops.members (email, active=true)
 //   세미나 관리자  별도 Supabase: profiles(login_id=메일, role=admin, status=active) 또는 admin_invites
 //                  (Nhost 환경변수 SEMINAR_SUPABASE_SERVICE_ROLE = Supabase Secret key(sb_secret_…) 또는 예전 service_role 키)
+//   팜빌 활성화 PM 별도 Supabase(keamsvxqrtdfnibutcwr): accounts(email, active) 또는 최고 관리자 — 앱의 is_registered() 그대로 사용
+//                  (Nhost 환경변수 PHARM_SUPABASE_SERVICE_ROLE = 팜빌 PM Supabase Secret key)
 // 로그인 허용: 포털 계정(사용 중) 또는 서비스 계정 중 하나라도 있으면 허용.
 //             단, 포털 계정이 '사용 중지'면 서비스 계정이 있어도 포털 로그인 차단.
 // 제안서 생성기: 포털 로그인 허용자 전원
@@ -79,22 +81,59 @@ export async function seminarLoginHash(email) {
   return h;
 }
 
+// ── 팜빌 활성화 PM (별도 Supabase, 서버에서만 Secret key 사용) ──
+const PHARM_URL = () => (process.env.PHARM_SUPABASE_URL || 'https://keamsvxqrtdfnibutcwr.supabase.co').replace(/\/+$/, '');
+const pharmKey = () => (process.env.PHARM_SUPABASE_SERVICE_ROLE || '').trim();
+export const pharmConfigured = () => !!pharmKey();
+async function pharmFetch(path, init = {}) {
+  const k = pharmKey();
+  const auth = k.startsWith('sb_') ? {} : { Authorization: 'Bearer ' + k };
+  return fetch(PHARM_URL() + path, { ...init, headers: { apikey: k, ...auth, 'Content-Type': 'application/json', ...(init.headers || {}) } });
+}
+/** 팜빌 PM 사용 권한 (앱과 같은 기준: 사용 중 등록 계정 또는 최고 관리자) */
+export async function pharmMember(email) {
+  if (!pharmConfigured()) return false;
+  try {
+    const r = await pharmFetch('/rest/v1/rpc/is_registered', { method: 'POST', body: JSON.stringify({ p_email: email }) });
+    if (!r.ok) throw new Error('pharm ' + r.status);
+    return (await r.json()) === true;
+  } catch (err) { console.error('[portal] pharm check', err.message); return false; }
+}
+/** 팜빌 PM 사용 중 계정 전체 (계정 관리 목록용): [{email, name}] */
+export async function pharmMembers() {
+  if (!pharmConfigured()) return [];
+  try {
+    const r = await pharmFetch('/rest/v1/accounts?select=email,name&active=eq.true');
+    if (!r.ok) throw new Error('pharm ' + r.status);
+    return (await r.json()).map((x) => ({ email: normEmail(x.email), name: x.name || '' }));
+  } catch (err) { console.error('[portal] pharm list', err.message); return []; }
+}
+/** 팜빌 PM 1회용 로그인 토큰 (메일 발송 없음) */
+export async function pharmLoginHash(email) {
+  const r = await pharmFetch('/auth/v1/admin/generate_link', { method: 'POST', body: JSON.stringify({ type: 'magiclink', email }) });
+  const j = await r.json().catch(() => ({}));
+  const h = j.hashed_token || j.properties?.hashed_token;
+  if (!r.ok || !h) throw new Error('pharm generate_link ' + r.status + ' ' + (j.msg || j.error_description || ''));
+  return h;
+}
+
 /** 서비스별 회원 여부 (한 곳이 실패해도 나머지는 판단) */
 export async function membership(email) {
-  const [acct, dash, monthly, ops, seminar] = await Promise.all([
+  const [acct, dash, monthly, ops, seminar, pharm] = await Promise.all([
     portalAccount(email),
     one("select 1 as ok from public.profiles where lower(email) = $1 and active limit 1", [email]),
     one("select 1 as ok from teamwork.members m join auth.users u on u.id = m.id where lower(u.email::text) = $1 limit 1", [email]),
     one("select 1 as ok from dvops.members where lower(email) = $1 and active limit 1", [email]),
     seminarAdmin(email),
+    pharmMember(email),
   ]);
   const blocked = !!acct && !acct.active;
-  const allowed = !blocked && (!!acct || !!dash || !!monthly || !!ops || seminar);
+  const allowed = !blocked && (!!acct || !!dash || !!monthly || !!ops || seminar || pharm);
   return {
     allowed, blocked,
     role: acct && acct.active ? acct.role : null,
     account: acct ? { name: acct.name, org: acct.org } : null,
-    services: { proposal: allowed, dash: allowed && !!dash, monthly: allowed && !!monthly, ops: allowed && !!ops, seminar: allowed && seminar },
+    services: { proposal: allowed, dash: allowed && !!dash, monthly: allowed && !!monthly, ops: allowed && !!ops, seminar: allowed && seminar, pharm: allowed && pharm },
   };
 }
 
