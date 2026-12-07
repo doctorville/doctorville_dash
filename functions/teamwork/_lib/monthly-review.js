@@ -25,16 +25,21 @@ export function validReview(parsed,tasks){
  for(const r of Array.isArray(parsed?.tasks)?parsed.tasks:[]){const t=byKey.get(r?.task_key);if(!t||seen.has(t.task_key))continue;seen.add(t.task_key);out.push({task_key:t.task_key,title:t.title,progress_summary:str(r.progress_summary,1500),strengths:str(r.strengths,1500),weaknesses:str(r.weaknesses,1500),delayed:t.delayed,delay_reason:t.delayed?str(r.delay_reason,1500):'',response_plan:t.delayed?str(r.response_plan,1500):''});}
  return {overview:str(parsed?.overview,2000),tasks:out};
 }
-export async function runMonthlyReview({user,body,env=process.env,fetchImpl=fetch,store=reviewStore,callOpenAI,today=new Date().toISOString().slice(0,10)}){
- const month=String(body?.month||'');if(!MONTH.test(month))return [400,{error:'월을 YYYY-MM 형식으로 선택해주세요.'}];
- const target=body?.member_id?String(body.member_id):user.id;if(!UUID.test(target))return [400,{error:'잘못된 팀원입니다.'}];
- if(target!==user.id&&await store.role(user.id)!=='admin')return [403,{error:'본인 또는 관리자/책임자만 분석할 수 있습니다.'}];
- const apiKey=env.OPENAI_API_KEY,model=env.OPENAI_REPORT_MODEL||'gpt-4.1-mini';if(!apiKey)return [503,{error:'서버에 OPENAI_API_KEY를 등록해주세요.'}];
+// 계획 단계: 권한 확인·입력 구성까지(GPT 호출 전). 결과 {result} 또는 {request, finish}
+export async function planMonthlyReview({user,body,store=reviewStore,today=new Date().toISOString().slice(0,10)}){
+ const month=String(body?.month||'');if(!MONTH.test(month))return {result:[400,{error:'월을 YYYY-MM 형식으로 선택해주세요.'}]};
+ const target=body?.member_id?String(body.member_id):user.id;if(!UUID.test(target))return {result:[400,{error:'잘못된 팀원입니다.'}]};
+ if(target!==user.id&&await store.role(user.id)!=='admin')return {result:[403,{error:'본인 또는 관리자/책임자만 분석할 수 있습니다.'}]};
  const tasks=monthlyTaskDigest(await store.reports(user.id,target,month),month,today);
- if(!tasks.length)return [400,{error:'이 달에 제출된 주간 보고가 없습니다.'}];
+ if(!tasks.length)return {result:[400,{error:'이 달에 제출된 주간 보고가 없습니다.'}]};
  const input=JSON.stringify({month,today,tasks});if(input.length>200000)throw Error('이 달의 보고 내용이 너무 많습니다. 관리자에게 문의해주세요.');
- const {parsed,model:used}=await callOpenAI({apiKey,model,instructions:reviewInstructions,input,maxTokens:8000,name:'monthly_work_review',schema:reviewSchema(tasks.map(t=>t.task_key)),fetchImpl});
- const ai={...validReview(parsed,tasks),model:used,generated_at:new Date().toISOString()};
- const review=await store.saveAI(user.id,target,month,ai);
- return [200,{review,ai}];
+ return {request:{instructions:reviewInstructions,input,maxTokens:8000,name:'monthly_work_review',schema:reviewSchema(tasks.map(t=>t.task_key))},
+  finish:async(parsed,used)=>{const ai={...validReview(parsed,tasks),model:used,generated_at:new Date().toISOString()};const review=await store.saveAI(user.id,target,month,ai);return [200,{review,ai}];},
+  abort:async()=>{}};
+}
+export async function runMonthlyReview({user,body,env=process.env,fetchImpl=fetch,store=reviewStore,callOpenAI,today=new Date().toISOString().slice(0,10)}){
+ const apiKey=env.OPENAI_API_KEY,model=env.OPENAI_REPORT_MODEL||'gpt-4.1-mini';if(!apiKey)return [503,{error:'서버에 OPENAI_API_KEY를 등록해주세요.'}];
+ const plan=await planMonthlyReview({user,body,store,today});if(plan.result)return plan.result;
+ const {parsed,model:used}=await callOpenAI({apiKey,model,...plan.request,fetchImpl});
+ return plan.finish(parsed,used);
 }
