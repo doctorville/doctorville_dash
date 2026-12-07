@@ -5,7 +5,7 @@ import {applyCors,bearer,readBody} from './http.js';
 import {verifyRequestToken} from './auth.js';
 import {withUser,execute,errorBody} from './db.js';
 import {runMonthlyReview} from './monthly-review.js';
-import {summaryInstructions,metricHighlights,taskDigest,sourceBoundSchema,validSummary,executiveSchema,executiveInstructions,executiveMetrics,validExecutive} from './summary.js';
+import {summaryInstructions,metricHighlights,taskDigest,weeklyTaskDigest,sourceBoundSchema,validSummary,executiveSchema,executiveInstructions,executiveMetrics,validExecutive} from './summary.js';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // DB 접근(테스트에서 바꿔 끼울 수 있음). 모두 호출자 권한(RLS)으로 실행합니다.
 export const dbStore={
@@ -50,11 +50,12 @@ export async function runReportAI({user,body,env=process.env,fetchImpl=fetch,sto
  await rpc(user.id,'claim_report_ai',{document_id:doc.id});
  try{
   const s=doc.snapshot,reportIds=s.reports.map(r=>r.id),tasks=doc.kind==='monthly'?taskDigest(s):[],taskKeys=tasks.map(t=>t.task_key);
-  const schema=sourceBoundSchema(reportIds,[],taskKeys);
-  const input=JSON.stringify({kind:doc.kind,period:doc.period,members:s.members,reports:s.reports,metric_highlights:metricHighlights(s.metrics,doc.kind==='monthly'?'전월':'전주'),tasks:tasks.map(({user_id,report_ids,...t})=>t)});
+  const weekly=doc.kind==='weekly'?weeklyTaskDigest(s):[],weeklyKeys=weekly.map(t=>t.task_key);
+  const schema=sourceBoundSchema(reportIds,[],taskKeys,weeklyKeys);
+  const input=JSON.stringify({kind:doc.kind,period:doc.period,members:s.members,reports:s.reports,metric_highlights:metricHighlights(s.metrics,doc.kind==='monthly'?'전월':'전주'),tasks:tasks.map(({user_id,report_ids,...t})=>t),weekly_tasks:weekly});
   if(input.length>350000)throw Error('보고서 내용이 너무 많습니다. 관리자에게 문의해주세요.');
   const {parsed,model:used}=await callOpenAI({apiKey,model,instructions:summaryInstructions,input,maxTokens:12000,name:'team_report_summary',schema,fetchImpl});
-  const summary=validSummary(parsed,reportIds,[],taskKeys);
+  const summary=validSummary(parsed,reportIds,[],taskKeys,weeklyKeys);
   const saved=await rpc(user.id,'save_report_ai',{document_id:doc.id,summary_data:{...summary,model:used,generated_at:new Date().toISOString()}});
   return [200,{document:saved}];
  }catch(err){try{await rpc(user.id,'release_report_ai',{document_id:doc.id});}catch{}throw err;}
