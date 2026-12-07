@@ -1322,6 +1322,33 @@ body.ml-on #app > section, body.ml-on #memberFoot, body.ml-on .member-only, body
 .ml-def .ml-t td { white-space: normal; }
 .ml-load { padding: 28px 18px; text-align: center; font-size: 13px; color: var(--ink-2); }
 .ml-load .err { color: var(--down); margin-bottom: 10px; }
+/* 팜빌 > 매출 > 세미나 (2026-12) */
+#pvsMain { display: none; }
+body.view-pseminar #pvsMain { display: block; }
+body.view-pseminar #memberMain, body.view-pseminar .member-only, body.view-pseminar #pdfBtn { display: none !important; }
+.pvs-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 14px; font-size: 13px; }
+.pvs-ctl select { font: inherit; padding: 5px 8px; border: 1px solid var(--axis); border-radius: 8px; background: var(--surface); color: var(--ink); }
+.pvs-ctl a { color: var(--accent); }
+.pvs-kpis { margin-bottom: 14px; }
+.pvs-kpis .value { font-size: 24px; }
+.pvs-sec { margin-top: 14px; }
+.pvs-h { padding: 14px 16px 6px; margin: 0; }
+.pvs-h small { font-weight: 400; color: var(--muted); margin-left: 6px; }
+.pvs-list td { vertical-align: top; }
+.pvs-sec td.l, .pvs-sec th.l, .pvs-list td.pvs-t { text-align: left; }
+.pvs-list td small { color: var(--muted); }
+.pvs-list td.pvs-t { white-space: normal; min-width: 240px; max-width: 360px; }
+.pvs-list tr.pvs-plan td, .pvs-list tr.pvs-none td { color: var(--muted); }
+.pvs-st { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 5px; font-weight: 600; background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--border); }
+.pvs-st.done { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.pvs-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+@media (max-width: 900px) { .pvs-grid { grid-template-columns: minmax(0, 1fr); } }
+.pvs-keep { display: grid; gap: 12px; margin-top: 8px; }
+.pvs-kr { display: grid; grid-template-columns: 40px minmax(0, 1fr) 56px; align-items: center; gap: 8px; font-size: 13px; }
+.pvs-kr small { grid-column: 2 / 4; margin-top: -8px; color: var(--muted); font-size: 11.5px; }
+.pvs-kr b { text-align: right; font-variant-numeric: tabular-nums; }
+.pvs-kb { height: 14px; background: var(--grid); border-radius: 4px; overflow: hidden; }
+.pvs-kb i { display: block; height: 100%; border-radius: 4px; }
 </style>
 </head>
 <body class="locked">
@@ -1368,6 +1395,7 @@ body.ml-on #app > section, body.ml-on #memberFoot, body.ml-on .member-only, body
     <div class="nav-sub" id="navPv">
       <div class="nav-svc nav-cat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg><span>매출</span></div>
       <a class="nav-item" href="#ppoints" data-view="ppoints">포인트</a>
+      <a class="nav-item" href="#pseminar" data-view="pseminar">세미나</a>
       <div class="nav-svc nav-cat"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.8c2 .6 3.2 2.3 3.5 5.2"/></svg><span>회원 지표</span></div>
       <a class="nav-item" href="#pharm" data-view="pharm">회원 정보</a>
       <a class="nav-item" href="#pactivity" data-view="pactivity">활동성</a>
@@ -1540,6 +1568,13 @@ body.ml-on #app > section, body.ml-on #memberFoot, body.ml-on .member-only, body
   </div>
 </main>
 
+<main id="pvsMain">
+  <div class="wrap" id="pvsApp">
+    <div class="sl-tabs" id="pvsTabs" role="tablist" aria-label="팜빌 세미나 화면"></div>
+    <div id="pvsBody"></div>
+    <footer>원본: 팜빌 운영시트 [CH-팜빌] 세미나 · 쇼츠 탭 (Apps Script pvSeminar → DB 저장본). 제약사별 비용 · 포인트가 포함된 내부용 자료로, 외부 공유 전 사전 승인이 필요합니다.</footer>
+  </div>
+</main>
 <main id="salesMain">
   <div class="wrap" id="salesApp">
     <div class="sl-tabs" id="slTabs" role="tablist" aria-label="매출 화면"><button type="button" role="tab" data-tab="dash" aria-selected="true">대시보드</button></div>
@@ -2587,6 +2622,7 @@ body.ml-on #app > section, body.ml-on #memberFoot, body.ml-on .member-only, body
   }
   // 저장본 키 → 화면 (상단 DB 배지 표시용)
   function viewOfKey(key) {
+    if (/^api\|pvSeminar/.test(key)) return 'pseminar';
     if (/^api\|get\|pv|^file\|data\/pv\//.test(key)) return 'pharm';
     if (/^api\|get\|dv|^file\|data\/(index|snapshots)/.test(key)) return 'members';
     if (/^api\|activityPv/.test(key)) return 'pactivity';
@@ -2808,7 +2844,7 @@ body.ml-on #app > section, body.ml-on #memberFoot, body.ml-on .member-only, body
   // 구글시트 응답을 DB 저장본으로 캐시: get(회원 집계)·activity·sales·schedule
   //   refresh(회원 [갱신]) = 원본 재집계 → 'get' 저장본을 덮어쓰고, 주차·월별 저장본은 비움
   //   fresh:true = 원본 다시 읽기 → 저장본 덮어씀
-  var API_DB = { get: function (r) { return !!r.snap; }, activity: function (r) { return !!r.activity; }, activityPv: function (r) { return !!r.activity; }, sales: function (r) { return !!(r.sales && r.sales.years); }, schedule: function (r) { return !!r.schedule; }, calendar: function (r) { return !!(r.calendar && r.calendar.events); }, ads: function (r) { return !!(r.ads && r.ads.agg); }, webinar: function (r) { return !!(r.webinar && r.webinar.rows && r.webinar.v >= 2); } };
+  var API_DB = { get: function (r) { return !!r.snap; }, activity: function (r) { return !!r.activity; }, activityPv: function (r) { return !!r.activity; }, sales: function (r) { return !!(r.sales && r.sales.years); }, schedule: function (r) { return !!r.schedule; }, calendar: function (r) { return !!(r.calendar && r.calendar.events); }, ads: function (r) { return !!(r.ads && r.ads.agg); }, webinar: function (r) { return !!(r.webinar && r.webinar.rows && r.webinar.v >= 2); }, pvSeminar: function (r) { return !!(r.pvSeminar && r.pvSeminar.seminar && r.pvSeminar.shorts); } };
   var API_TTL = { calendar: 30 * 60 * 1000 };   // 캘린더는 30분 지나면 원본 재확인 (실패 시 저장본 표시)
   function stableStr(o) { return JSON.stringify(Object.keys(o).sort().reduce(function (a, k) { a[k] = o[k]; return a; }, {})); }
   function apiKey(action, extra, svc) {
@@ -2873,6 +2909,7 @@ body.ml-on #app > section, body.ml-on #memberFoot, body.ml-on .member-only, body
     if (VIEW === 'pactivity') return loadPvActivity(true, btn);
     if (VIEW === 'seminar') return loadSeminar(true, btn);
     if (VIEW === 'sales') return loadSales(true, btn);
+    if (VIEW === 'pseminar') return loadPvSem(true, btn);
     if (VIEW === 'ads') return loadAds(true, btn);
     if (VIEW === 'sched') return loadSchedule(true, btn);
     if (VIEW === 'conf') return loadConf(true, btn);
@@ -3035,6 +3072,7 @@ body.ml-on #app > section, body.ml-on #memberFoot, body.ml-on .member-only, body
     if (VIEW === 'accounts') loadDir();
     if (VIEW === 'wact') loadWact();
     if (VIEW === 'sales') loadSales(false);
+    if (VIEW === 'pseminar') loadPvSem(false);
     if (VIEW === 'ads') loadAds(false);
     if (VIEW === 'sched') loadSchedule(false);
     if (VIEW === 'conf') loadConf(false);
@@ -6676,10 +6714,10 @@ body.ml-on #app > section, body.ml-on #memberFoot, body.ml-on .member-only, body
 
   // ---- 좌측 메뉴 · 화면 전환 ------------------------------------------------
   // 홈 / 매출(닥터빌·팜빌 포인트) / 회원 지표(닥터빌·팜빌 회원 정보·활동성) / 분석 리포트·LLM(준비 중)
-  var VIEWS = ['home', 'members', 'pharm', 'sales', 'points', 'ppoints', 'seminar', 'ads', 'sched', 'sads', 'conf', 'activity', 'wact', 'pactivity', 'report', 'llm', 'accounts'];
+  var VIEWS = ['home', 'members', 'pharm', 'sales', 'points', 'ppoints', 'pseminar', 'seminar', 'ads', 'sched', 'sads', 'conf', 'activity', 'wact', 'pactivity', 'report', 'llm', 'accounts'];
   var STATIC_VIEWS = { home: 1, report: 1, llm: 1, sads: 1, accounts: 1, wact: 1 };
   var VIEW_TITLE = { home: '닥터빌 · 팜빌 운영 대시보드', report: '분석 리포트', llm: 'LLM', ads: '닥터빌 광고 대시보드', accounts: '계정 관리', sched: '세미나 현황', sads: '광고 현황', conf: '컨퍼런스 현황',
-    points: '닥터빌 포인트 대시보드', seminar: '닥터빌 세미나 대시보드', sales: '닥터빌 매출 대시보드', ppoints: '팜빌 포인트 대시보드', activity: '닥터빌 활동성 대시보드', wact: '닥터빌 회원 활동 주간 업무', pactivity: '팜빌 활동성 대시보드' };
+    points: '닥터빌 포인트 대시보드', seminar: '닥터빌 세미나 대시보드', sales: '닥터빌 매출 대시보드', ppoints: '팜빌 포인트 대시보드', pseminar: '팜빌 세미나 대시보드', activity: '닥터빌 활동성 대시보드', wact: '닥터빌 회원 활동 주간 업무', pactivity: '팜빌 활동성 대시보드' };
   function setNav(open) {
     document.body.classList.toggle('nav-open', open);
     $('#navBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -6701,6 +6739,7 @@ body.ml-on #app > section, body.ml-on #memberFoot, body.ml-on .member-only, body
     document.body.classList.toggle('view-static', stat);
     document.body.classList.toggle('view-seminar', VIEW === 'seminar');
     document.body.classList.toggle('view-sales', VIEW === 'sales');
+    document.body.classList.toggle('view-pseminar', VIEW === 'pseminar');
     document.body.classList.toggle('view-sched', VIEW === 'sched');
     document.body.classList.toggle('view-conf', VIEW === 'conf');
     ['home', 'report', 'llm', 'ads', 'sads', 'accounts', 'wact'].forEach(function (k) { document.body.classList.toggle('view-' + k, VIEW === k); });
@@ -6712,7 +6751,7 @@ body.ml-on #app > section, body.ml-on #memberFoot, body.ml-on .member-only, body
       } else b.removeAttribute('aria-current');
     });
     setNav(false); dbBadge(); if (mcOn()) renderMc(); else mcTabs(); kxSync();
-    $('#refreshBtn').title = isPts() ? '담당 PC의 포인트 갱신 서버에서 닥터빌·팜빌 신규 CSV만 적재·집계합니다' : VIEW === 'activity' ? '활동성 시트의 최신 값을 다시 불러옵니다' : VIEW === 'pactivity' ? '팜빌 활동성 시트의 최신 값을 다시 읽어 DB에 저장합니다' : VIEW === 'sales' ? '매출 시트의 최신 값을 다시 불러옵니다' : VIEW === 'ads' ? '광고 현황판 통합_Raw를 다시 집계해 DB에 저장합니다 (추가·변경 건수 안내)' : VIEW === 'sched' ? '편성표에서 이번 달 세미나를 다시 불러옵니다 (대시보드에서 수정한 건은 유지)' : VIEW === 'conf' ? 'DB의 등록 행사와 구글 캘린더(닥터빌 마케팅팀) 일정을 다시 불러옵니다' : VIEW === 'seminar' ? '저장소의 세미나 편성 파일을 다시 읽어 DB에 저장합니다 (편성표 최신화는 Claude에 「세미나 편성 갱신」 요청)' : '구글시트의 최신 값을 불러와 다시 집계합니다';
+    $('#refreshBtn').title = isPts() ? '담당 PC의 포인트 갱신 서버에서 닥터빌·팜빌 신규 CSV만 적재·집계합니다' : VIEW === 'activity' ? '활동성 시트의 최신 값을 다시 불러옵니다' : VIEW === 'pactivity' ? '팜빌 활동성 시트의 최신 값을 다시 읽어 DB에 저장합니다' : VIEW === 'sales' ? '매출 시트의 최신 값을 다시 불러옵니다' : VIEW === 'pseminar' ? '팜빌 운영시트(세미나·쇼츠 탭)의 최신 값을 다시 읽어 DB에 저장합니다' : VIEW === 'ads' ? '광고 현황판 통합_Raw를 다시 집계해 DB에 저장합니다 (추가·변경 건수 안내)' : VIEW === 'sched' ? '편성표에서 이번 달 세미나를 다시 불러옵니다 (대시보드에서 수정한 건은 유지)' : VIEW === 'conf' ? 'DB의 등록 행사와 구글 캘린더(닥터빌 마케팅팀) 일정을 다시 불러옵니다' : VIEW === 'seminar' ? '저장소의 세미나 편성 파일을 다시 읽어 DB에 저장합니다 (편성표 최신화는 Claude에 「세미나 편성 갱신」 요청)' : '구글시트의 최신 값을 불러와 다시 집계합니다';
     if (!fromHash) { try { history.replaceState(null, '', VIEW === 'home' ? location.pathname + location.search : '#' + VIEW); } catch (e) {} }
     if (stat) {
       if (VIEW === 'home') { renderHome(); if (started) loadHome(); }
@@ -6731,6 +6770,7 @@ body.ml-on #app > section, body.ml-on #memberFoot, body.ml-on .member-only, body
     else if (VIEW === 'sales') { if (!SL.data && !SL.loading && started) loadSales(false); else renderSales(); }
     else if (VIEW === 'ads') { if (!AD.data && !AD.loading && started) loadAds(false); else renderAds(); }
     else if (VIEW === 'seminar') { if (!SEM.data && !SEM.loading && started) loadSeminar(false); else renderSeminar(); }
+    else if (VIEW === 'pseminar') { if (!PVS.data && !PVS.loading && started) loadPvSem(false); else renderPvSem(); }
     else { setSource(!!state.remote); if (state.snap) renderAll(); else { $('#subtitle').textContent = '데이터를 불러오는 중…'; if (started) startMembers(); } }
   }
   document.querySelectorAll('#sideNav .nav-item').forEach(function (b) {
@@ -7432,6 +7472,193 @@ body.ml-on #app > section, body.ml-on #memberFoot, body.ml-on .member-only, body
   });
 
   function viewFromHash() { var h = (location.hash || '').slice(1); return VIEWS.indexOf(h) >= 0 ? h : 'home'; }
+  // ---- 팜빌 > 매출 > 세미나 (#pseminar) — 탭 [세미나] · [쇼츠] -----------------------------
+  // 원본: 「● 팜빌 운영시트 [CH-팜빌]」 '세미나'·'쇼츠' 탭 → Apps Script pvSeminar → DB 저장본 api|pvSeminar
+  var PVS_SHEET = 'https://docs.google.com/spreadsheets/d/1_ushQBWbiUFLg5nCFirlmgcSMJTdj5_D-lm3ewB82p0/edit';
+  var PVS = { data: null, loading: false, err: '', tab: 'sem', year: null, pharma: '', at: null };
+  try { if (localStorage.getItem('mv-pvs-tab') === 'shorts') PVS.tab = 'shorts'; } catch (e) {}
+  function pvsNum(v) { if (v == null) return null; var s = String(v).replace(/[,\s원P%]/g, ''); if (s === '' || s === '-' || !/^-?\d+(\.\d+)?$/.test(s)) return null; return +s; }
+  function pvsSum(rows, f) { return rows.reduce(function (t, r) { var v = f(r); return t + (v == null || isNaN(v) ? 0 : v); }, 0); }
+  function pvsPct(a, b) { return b ? (a / b * 100).toFixed(1) : null; }
+  function pvsToday() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function pvsDate(s) { var m = String(s || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); return m ? m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2) : ''; }
+  function pvsPrep(d) {
+    var S = d.seminar || { keys: [], rows: [] }, T = d.shorts || { keys: [], rows: [] }, today = pvsToday();
+    var sem = S.rows.map(function (a) {
+      var o = {}; S.keys.forEach(function (k, i) { o[k] = a[i] || ''; });
+      o.d = pvsDate(o.date); o.y = (o.ym || o.d).slice(0, 4); o.m = (o.ym && /^\d{4}-\d{2}/.test(o.ym) ? o.ym : o.d).slice(0, 7);
+      ['apply', 'view', 'preN', 'postN', 'postOk', 'deepN', 'satPos', 'satNeg', 'rpViews', 'rpSurvey', 'rpUniq', 'rpOk', 'pointTotal', 'cost'].forEach(function (k) { o['n_' + k] = pvsNum(o[k]); });
+      o.n_satFinal = pvsNum(o.satFinal); o.n_satRate = pvsNum(o.satRate);
+      o.done = (o.n_view || 0) > 0;
+      o.st = o.done ? 'done' : o.d >= today ? 'plan' : 'none';
+      return o;
+    }).filter(function (o) { return o.d; });
+    var sh = T.rows.map(function (a) {
+      var o = {}; T.keys.forEach(function (k, i) { o[k] = a[i]; });
+      o.v = (o.views || []).map(pvsNum); o.c = (o.comments || []).map(pvsNum);
+      o.q = (o.quiz || []).map(function (p) { return [pvsNum(p[0]), pvsNum(p[1])]; });
+      ['vTot', 'cTot', 'best', 'cUniq', 'complete', 'cPoint', 'qUniq', 'qPoint', 'ptShorts', 'ptSem', 'cost'].forEach(function (k) { o['n_' + k] = pvsNum(o[k]); });
+      if (!o.n_vTot) o.n_vTot = pvsSum(o.v, function (x) { return x; }) || null;
+      o.d = pvsDate(o.semDate); o.ok = (o.n_vTot || 0) > 0;
+      var p = String(o.period || '').match(/(\d{2})(\d{2})(\d{2})/); o.y = p ? '20' + p[1] : o.d.slice(0, 4);
+      return o;
+    });
+    return { sem: sem, shorts: sh, nViews: T.nViews || 4, source: d.source, fetchedAt: d.fetchedAt };
+  }
+  function pvsFetch(fresh) {
+    return api('pvSeminar', fresh ? { fresh: true } : {}).then(function (res) { if (!res.pvSeminar || !res.pvSeminar.seminar) throw new Error('형식 오류'); return res.pvSeminar; });
+  }
+  function loadPvSem(fresh, btn) {
+    if (!INTERNAL) return Promise.resolve();
+    if (!CONFIG.appsScriptUrl) { PVS.err = '구글시트 연동 주소(docs/data/config.json)가 설정되지 않았습니다.'; renderPvSem(); return Promise.resolve(); }
+    return needPw('팜빌 운영시트를 불러오려면 구글시트 연동 비밀번호를 입력해 주세요.', fresh).then(function (pw) {
+      if (!pw) return;
+      PVS.loading = true; PVS.err = ''; renderPvSem();
+      if (btn) { btn.disabled = true; btn.textContent = '불러오는 중…'; }
+      return pvsFetch(fresh).then(function (d) {
+        PVS.data = pvsPrep(d);
+        if (fresh) toast('팜빌 운영시트(세미나·쇼츠)의 최신 값을 불러왔습니다.');
+      }).catch(function (e) {
+        if (e.code === 'unauthorized') PW = null;
+        PVS.err = e.code ? apiErrorText(e) : '팜빌 운영시트를 불러오지 못했습니다: ' + (e.message || e);
+        if (VIEW === 'pseminar') toast(PVS.err, true, 12000);
+      }).then(function () {
+        PVS.loading = false;
+        if (btn) { btn.disabled = false; btn.textContent = '갱신'; }
+        renderPvSem();
+      });
+    });
+  }
+  function pvsKpi(label, value, unit, meta) { return '<div class="card kpi"><div class="label">' + label + '</div><div class="value">' + value + '<small>' + (unit || '') + '</small></div><div class="meta">' + (meta || '') + '</div></div>'; }
+  function pvsF(v) { return v == null ? '–' : fmt(Math.round(v)); }
+  function pvsP(v) { return v == null ? '–' : v + '%'; }
+  function renderPvSem() {
+    if (VIEW !== 'pseminar') return;
+    $('#subtitle').textContent = '팜빌 운영시트 [CH-팜빌] 세미나 · 쇼츠 탭 기준';
+    $('#pvsTabs').innerHTML = [['sem', '세미나'], ['shorts', '쇼츠']].map(function (t) { return '<button type="button" role="tab" data-pvstab="' + t[0] + '" aria-selected="' + (PVS.tab === t[0]) + '">' + t[1] + '</button>'; }).join('');
+    var box = $('#pvsBody'), D = PVS.data;
+    if (!D) { box.innerHTML = '<div class="card"><p class="empty">' + esc(PVS.err || (PVS.loading ? '팜빌 운영시트를 불러오는 중…' : '데이터가 없습니다. [갱신]을 눌러 주세요.')) + '</p></div>'; return; }
+    box.innerHTML = PVS.tab === 'shorts' ? pvsShortsHtml(D) : pvsSemHtml(D);
+    if (PVS.tab === 'shorts') pvsShortsCharts(D); else pvsSemCharts(D);
+  }
+  function pvsSemRows(D) {
+    var ys = D.sem.map(function (o) { return o.y; }).filter(function (y, i, a) { return y && a.indexOf(y) === i; }).sort().reverse();
+    var cy = String(new Date().getFullYear());
+    if (!PVS.year || ys.indexOf(PVS.year) < 0) PVS.year = ys.indexOf(cy) >= 0 ? cy : ys[0];
+    var rows = D.sem.filter(function (o) { return o.y === PVS.year && (!PVS.pharma || o.pharma === PVS.pharma); });
+    return { ys: ys, rows: rows };
+  }
+  function pvsSemHtml(D) {
+    var R = pvsSemRows(D), rows = R.rows, done = rows.filter(function (o) { return o.done; }), plan = rows.filter(function (o) { return o.st === 'plan'; });
+    var pharmas = D.sem.filter(function (o) { return o.y === PVS.year; }).map(function (o) { return o.pharma; }).filter(function (p, i, a) { return p && a.indexOf(p) === i; }).sort();
+    var ap = pvsSum(done, function (o) { return o.n_apply; }), vw = pvsSum(done, function (o) { return o.n_view; });
+    var post = pvsSum(done, function (o) { return o.n_postN; }), postOk = pvsSum(done, function (o) { return o.n_postOk; });
+    var pos = pvsSum(done, function (o) { return o.n_satPos; }), neg = pvsSum(done, function (o) { return o.n_satNeg; });
+    var rpv = pvsSum(done, function (o) { return o.n_rpViews; }), pt = pvsSum(done, function (o) { return o.n_pointTotal; }), cost = pvsSum(done, function (o) { return o.n_cost; });
+    var fin = done.filter(function (o) { return o.n_satFinal != null && o.n_satFinal > 0; });
+    var finAvg = fin.length ? (pvsSum(fin, function (o) { return o.n_satFinal; }) / fin.length).toFixed(1) : null;
+    var rateAvg = done.filter(function (o) { return o.n_apply; }).map(function (o) { return o.n_view / o.n_apply * 100; });
+    var h = '<div class="pvs-ctl"><label>연도 <select id="pvsYear">' + R.ys.map(function (y) { return '<option' + (y === PVS.year ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select></label>' +
+      '<label>제약사 <select id="pvsPharma"><option value="">전체</option>' + pharmas.map(function (p) { return '<option' + (p === PVS.pharma ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('') + '</select></label>' +
+      '<span class="mc-note">시청 인원이 입력된 세미나 = 운영 완료로 집계 · 원본 <a href="' + PVS_SHEET + '" target="_blank" rel="noopener">팜빌 운영시트 › 세미나 탭</a></span></div>';
+    h += '<div class="kpis pvs-kpis">' +
+      pvsKpi('운영 세미나', fmt(done.length), '건', '예정 ' + plan.length + '건 · ' + esc(PVS.year) + '년') +
+      pvsKpi('시청 인원', fmt(vw), '명', '신청 ' + fmt(ap) + '명 · 회당 평균 ' + (done.length ? fmt(Math.round(vw / done.length)) : '–') + '명') +
+      pvsKpi('참석률', pvsPct(vw, ap) || '–', '%', '시청 ÷ 신청 · 세미나별 평균 ' + (rateAvg.length ? (rateAvg.reduce(function (a, b) { return a + b; }, 0) / rateAvg.length).toFixed(1) + '%' : '–')) +
+      pvsKpi('사후설문 참여율', pvsPct(post, vw) || '–', '%', '참여 ' + fmt(post) + '명 · 정답률 ' + pvsP(pvsPct(postOk, post))) +
+      pvsKpi('만족도 긍정률 (LIVE)', pvsPct(pos, pos + neg) || '–', '%', '긍정 ' + fmt(pos) + ' · 부정 ' + fmt(neg) + (finAvg ? ' · 최종 만족도 평균 ' + finAvg + '%' : '')) +
+      pvsKpi('다시보기 조회수', fmt(rpv), '회', '회당 평균 ' + (done.length ? fmt(Math.round(rpv / done.length)) : '–') + '회') +
+      pvsKpi('지급 포인트', won(pt), 'P', '사전·사후·다시보기 설문 합계') +
+      pvsKpi('세미나 비용', won(cost), '원', '시청 1명당 ' + (vw ? fmt(Math.round(cost / vw)) : '–') + '원') + '</div>';
+    h += '<div class="card"><h3>월별 신청 · 시청</h3><p class="desc">막대 위 숫자 = 그 달 운영 세미나 수 · 마우스를 올리면 참석률</p><ul class="legend" id="pvsLg1"></ul><div class="chart" id="pvsCh1"></div></div>';
+    // 제품별
+    var g = {};
+    done.forEach(function (o) { var k = (o.product || '(제품 미입력)') + '|' + (o.pharma || ''); var x = g[k] || (g[k] = { product: o.product || '(제품 미입력)', pharma: o.pharma, n: 0, ap: 0, vw: 0, post: 0, pos: 0, neg: 0, rpv: 0, cost: 0 });
+      x.n++; x.ap += o.n_apply || 0; x.vw += o.n_view || 0; x.post += o.n_postN || 0; x.pos += o.n_satPos || 0; x.neg += o.n_satNeg || 0; x.rpv += o.n_rpViews || 0; x.cost += o.n_cost || 0; });
+    var gl = Object.keys(g).map(function (k) { return g[k]; }).sort(function (a, b) { return b.n - a.n || b.vw - a.vw; });
+    h += '<div class="card mc-tw pvs-sec"><h3 class="pvs-h">제품별 운영 성과</h3><table class="mc-t"><thead><tr><th>제품</th><th class="l">제약사</th><th>세미나</th><th>신청</th><th>시청</th><th>참석률</th><th>사후설문 참여율</th><th>만족도 긍정률</th><th>다시보기 조회수</th><th>비용</th></tr></thead><tbody>' +
+      (gl.length ? gl.map(function (x) { return '<tr><td>' + esc(x.product) + '</td><td class="l">' + esc(x.pharma || '') + '</td><td>' + x.n + '건</td><td>' + fmt(x.ap) + '</td><td>' + fmt(x.vw) + '</td><td>' + pvsP(pvsPct(x.vw, x.ap)) + '</td><td>' + pvsP(pvsPct(x.post, x.vw)) + '</td><td>' + pvsP(pvsPct(x.pos, x.pos + x.neg)) + '</td><td>' + fmt(x.rpv) + '</td><td>' + won(x.cost) + '</td></tr>'; }).join('')
+        : '<tr><td colspan="10">운영 완료된 세미나가 없습니다.</td></tr>') + '</tbody></table></div>';
+    // 세미나 목록
+    var list = rows.slice().sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+    var stl = { done: '완료', plan: '예정', none: '집계 전' };
+    h += '<div class="card mc-tw pvs-sec"><h3 class="pvs-h">세미나별 지표 <small>' + list.length + '건</small></h3><table class="mc-t pvs-list"><thead><tr><th>송출일</th><th class="l">상태</th><th class="l">제약사 · 제품</th><th class="l">행사명</th><th class="l">연자</th><th>신청</th><th>시청</th><th>참석률</th><th>사후설문 (참여·정답)</th><th>만족도 긍정률</th><th>다시보기 조회수</th><th>포인트</th><th>비용</th></tr></thead><tbody>' +
+      list.map(function (o) {
+        return '<tr class="pvs-' + o.st + '"><td>' + esc(o.d) + '</td><td class="l"><span class="pvs-st ' + o.st + '">' + stl[o.st] + '</span></td><td class="l">' + esc(o.pharma) + '<br><small>' + esc(o.product) + '</small></td><td class="pvs-t">' + esc(o.title || '') + '</td><td class="l">' + esc(o.speaker || '') + (o.org ? '<br><small>' + esc(o.org) + '</small>' : '') + '</td>' +
+          '<td>' + pvsF(o.n_apply) + '</td><td>' + pvsF(o.n_view) + '</td><td>' + (o.n_apply && o.n_view != null ? pvsP(pvsPct(o.n_view, o.n_apply)) : '–') + '</td><td>' + (o.n_postN != null ? pvsF(o.n_postN) + ' · ' + pvsF(o.n_postOk) : '–') + '</td>' +
+          '<td>' + ((o.n_satPos || o.n_satNeg) ? pvsP(pvsPct(o.n_satPos || 0, (o.n_satPos || 0) + (o.n_satNeg || 0))) : '–') + '</td><td>' + pvsF(o.n_rpViews) + '</td><td>' + pvsF(o.n_pointTotal) + '</td><td>' + (o.n_cost ? won(o.n_cost) : '–') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    return h;
+  }
+  function pvsSemCharts(D) {
+    var R = pvsSemRows(D), months = [], lab = [];
+    for (var m = 1; m <= 12; m++) { months.push(PVS.year + '-' + ('0' + m).slice(-2)); lab.push(m + '월'); }
+    var by = function (f) { return months.map(function (k) { return pvsSum(R.rows.filter(function (o) { return o.done && o.m === k; }), f); }); };
+    var cnt = months.map(function (k) { return R.rows.filter(function (o) { return o.done && o.m === k; }).length; });
+    var sA = { name: '신청', color: css('--rest'), vals: by(function (o) { return o.n_apply; }) }, sV = { name: '시청', color: css('--s1'), vals: by(function (o) { return o.n_view; }) };
+    $('#pvsLg1').innerHTML = kxLegend([sA, sV]);
+    kxBars($('#pvsCh1'), lab, [sA, sV], { group: true, fmtV: function (v) { return fmt(v) + '명'; }, label: '월별 신청 시청', top: function (i) { return cnt[i] ? cnt[i] + '건' : ''; },
+      title: function (i) { return PVS.year + '년 ' + lab[i] + ' · 세미나 ' + cnt[i] + '건'; }, extra: function (i) { return [{ k: '참석률', v: pvsP(pvsPct(sV.vals[i], sA.vals[i])) }]; } });
+  }
+  function pvsShortsHtml(D) {
+    var all = D.shorts, ok = all.filter(function (o) { return o.ok; }), n = D.nViews;
+    var vt = pvsSum(ok, function (o) { return o.n_vTot; });
+    var full = ok.filter(function (o) { return o.v[0] > 0 && o.v[n - 1] != null; });
+    var keep = pvsPct(pvsSum(full, function (o) { return o.v[n - 1]; }), pvsSum(full, function (o) { return o.v[0]; }));
+    var cu = pvsSum(ok, function (o) { return o.n_cUniq; }), ct = pvsSum(ok, function (o) { return o.n_cTot; }), best = pvsSum(ok, function (o) { return o.n_best; });
+    var both = ok.filter(function (o) { return o.n_cUniq && o.n_complete != null; });
+    var comp = pvsSum(ok, function (o) { return o.n_complete; });
+    var compRate = pvsPct(pvsSum(both, function (o) { return o.n_complete; }), pvsSum(both, function (o) { return o.n_cUniq; }));
+    var qu = pvsSum(ok, function (o) { return o.n_qUniq; });
+    var qa = 0, qc = 0; ok.forEach(function (o) { o.q.forEach(function (p) { if (p[0]) { qa += p[0]; qc += p[1] || 0; } }); });
+    var cp = pvsSum(ok, function (o) { return o.n_cPoint; }), qp = pvsSum(ok, function (o) { return o.n_qPoint; }), cost = pvsSum(all, function (o) { return o.n_cost; });
+    var h = '<div class="pvs-ctl"><span class="mc-note">쇼츠정주행챌린지 ' + all.length + '건 (조회수가 입력된 ' + ok.length + '건 기준 집계) · 원본 <a href="' + PVS_SHEET + '" target="_blank" rel="noopener">팜빌 운영시트 › 쇼츠 탭</a></span></div>';
+    h += '<div class="kpis pvs-kpis">' +
+      pvsKpi('쇼츠 챌린지', fmt(ok.length), '건', '등록 ' + all.length + '건 · 챌린지당 ' + n + '편') +
+      pvsKpi('총 조회수', fmt(vt), '회', '챌린지당 평균 ' + (ok.length ? fmt(Math.round(vt / ok.length)) : '–') + ' · 편당 평균 ' + (ok.length ? fmt(Math.round(vt / ok.length / n)) : '–')) +
+      pvsKpi(n + '편까지 조회 유지율', keep || '–', '%', '1편 조회 대비 ' + n + '편 조회') +
+      pvsKpi('댓글 참여자', fmt(cu), '명', '중복 제외 · 총 댓글 ' + fmt(ct) + ' · 우수댓글 ' + fmt(best)) +
+      pvsKpi(n + '편 모두 댓글 (완주)', fmt(comp), '명', '댓글 참여자 대비 완주율 ' + pvsP(compRate)) +
+      pvsKpi('퀴즈 참여자', fmt(qu), '명', '중복 제외 · 정답률 ' + pvsP(pvsPct(qc, qa))) +
+      pvsKpi('지급 포인트', won(cp + qp), 'P', '댓글 ' + won(cp) + ' · 퀴즈 ' + won(qp)) +
+      pvsKpi('쇼츠 비용', won(cost), '원', '조회 1회당 ' + (vt ? fmt(Math.round(cost / vt)) : '–') + '원') + '</div>';
+    h += '<div class="pvs-grid"><div class="card"><h3>챌린지별 조회수 (편별)</h3><p class="desc">막대 = ' + n + '편 조회수 누적 · 마우스를 올리면 세미나명</p><ul class="legend" id="pvsLg2"></ul><div class="chart" id="pvsCh2"></div></div>' +
+      '<div class="card"><h3>편별 조회 유지율</h3><p class="desc">1편 조회 = 100% · 조회수가 모두 입력된 ' + full.length + '개 챌린지 합계 기준</p><div id="pvsKeep"></div></div></div>';
+    h += '<div class="card mc-tw pvs-sec"><h3 class="pvs-h">챌린지별 지표 <small>' + all.length + '건</small></h3><table class="mc-t pvs-list"><thead><tr><th>번호</th><th class="l">연계 세미나</th><th>이벤트 기간</th>' +
+      Array.from({ length: n }, function (_, i) { return '<th>' + (i + 1) + '편</th>'; }).join('') + '<th>총 조회수</th><th>유지율</th><th>댓글 (총·중복제외)</th><th>완주 (율)</th><th>퀴즈 참여 · 정답률</th><th>연계 세미나 시청</th><th>포인트 (댓글·퀴즈)</th><th>비용</th></tr></thead><tbody>' +
+      all.slice().sort(function (a, b) { return (+b.no || 0) - (+a.no || 0); }).map(function (o) {
+        var sm = D.sem.filter(function (s) { return s.d === o.d; })[0], qa1 = 0, qc1 = 0; o.q.forEach(function (p) { if (p[0]) { qa1 += p[0]; qc1 += p[1] || 0; } });
+        return '<tr class="' + (o.ok ? '' : 'pvs-none') + '"><td>' + esc(o.no) + '</td><td class="pvs-t">' + esc(o.semTitle || '') + '<br><small>' + esc(o.d) + '</small></td><td>' + esc(o.period || '') + '</td>' +
+          o.v.slice(0, n).map(function (v) { return '<td>' + pvsF(v) + '</td>'; }).join('') + Array.from({ length: Math.max(0, n - o.v.length) }, function () { return '<td>–</td>'; }).join('') +
+          '<td><b>' + (o.ok ? fmt(o.n_vTot) : '집계 없음') + '</b></td><td>' + (o.v[0] && o.v[n - 1] != null ? pvsP(pvsPct(o.v[n - 1], o.v[0])) : '–') + '</td>' +
+          '<td>' + pvsF(o.n_cTot) + ' · ' + pvsF(o.n_cUniq) + '</td><td>' + pvsF(o.n_complete) + (o.n_cUniq && o.n_complete != null ? ' (' + pvsPct(o.n_complete, o.n_cUniq) + '%)' : '') + '</td>' +
+          '<td>' + pvsF(o.n_qUniq) + (qa1 ? ' · ' + pvsPct(qc1, qa1) + '%' : '') + '</td><td>' + (sm && sm.n_view ? fmt(sm.n_view) + '명' : '–') + '</td>' +
+          '<td>' + (o.n_cPoint != null || o.n_qPoint != null ? won(o.n_cPoint || 0) + ' · ' + won(o.n_qPoint || 0) : '–') + '</td><td>' + (o.n_cost ? won(o.n_cost) + (o.taxYm ? '<br><small>' + esc(o.taxYm) + ' 발행</small>' : '') : '–') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    return h;
+  }
+  function pvsShortsCharts(D) {
+    var n = D.nViews, ok = D.shorts.filter(function (o) { return o.ok; }).sort(function (a, b) { return (+a.no || 0) - (+b.no || 0); });
+    var cols = ['--s1', '--s2', '--s3', '--s4', '--s5', '--s6'];
+    var st = Array.from({ length: n }, function (_, i) { return { name: (i + 1) + '편', color: css(cols[i % 6]), vals: ok.map(function (o) { return o.v[i] || 0; }) }; });
+    $('#pvsLg2').innerHTML = kxLegend(st);
+    kxBars($('#pvsCh2'), ok.map(function (o) { return '#' + o.no; }), st, { fmtV: function (v) { return fmt(v) + '회'; }, label: '챌린지별 조회수', top: function (i) { return fmt(ok[i].n_vTot); },
+      title: function (i) { return '#' + ok[i].no + ' ' + (ok[i].semTitle || '').slice(0, 40); } });
+    var full = ok.filter(function (o) { return o.v[0] > 0 && o.v[n - 1] != null; }), base = pvsSum(full, function (o) { return o.v[0]; });
+    $('#pvsKeep').innerHTML = base ? '<div class="pvs-keep">' + Array.from({ length: n }, function (_, i) {
+      var s = pvsSum(full, function (o) { return o.v[i]; }), p = s / base * 100;
+      return '<div class="pvs-kr"><span>' + (i + 1) + '편</span><div class="pvs-kb"><i style="width:' + Math.min(100, p).toFixed(1) + '%;background:' + css(cols[i % 6]) + '"></i></div><b>' + p.toFixed(1) + '%</b><small>' + fmt(s) + '회</small></div>';
+    }).join('') + '</div>' : '<p class="empty">조회수가 모두 입력된 챌린지가 없습니다.</p>';
+  }
+  $('#pvsTabs').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-pvstab]'); if (!b) return;
+    PVS.tab = b.dataset.pvstab; try { localStorage.setItem('mv-pvs-tab', PVS.tab); } catch (e) {}
+    renderPvSem();
+  });
+  $('#pvsBody').addEventListener('change', function (ev) {
+    if (ev.target.id === 'pvsYear') { PVS.year = ev.target.value; PVS.pharma = ''; renderPvSem(); }
+    if (ev.target.id === 'pvsPharma') { PVS.pharma = ev.target.value; renderPvSem(); }
+  });
   addEventListener('hashchange', function () { var v = viewFromHash(); if (v !== VIEW) setView(v, true); });
   setView(viewFromHash(), true);
 
@@ -8348,7 +8575,7 @@ body.ml-on #app > section, body.ml-on #memberFoot, body.ml-on .member-only, body
   // 현재 화면에 보이는 KPI·표 + 차트의 기간별 추이(호버 데이터)를 시트별로 담아 내려받음 · 내부 담당자만
   // 개인 단위 정보는 화면에 표시된 범위(마스킹 상태) 그대로이며 별도로 추가하지 않음
   var XL_FILE = { members: 'DoctorVille_Members', pharm: 'PharmVille_Members', points: 'DoctorVille_Points', ppoints: 'PharmVille_Points',
-    activity: 'DoctorVille_Activity', pactivity: 'PharmVille_Activity', sales: 'DoctorVille_Sales', seminar: 'DoctorVille_Seminar', ads: 'DoctorVille_Ads',
+    activity: 'DoctorVille_Activity', pactivity: 'PharmVille_Activity', sales: 'DoctorVille_Sales', seminar: 'DoctorVille_Seminar', pseminar: 'PharmVille_Seminar', ads: 'DoctorVille_Ads',
     sched: 'DoctorVille_Seminar_Schedule', conf: 'DoctorVille_Conference', wact: 'DoctorVille_Member_Work' };
   function xlOn() { return INTERNAL && !!XL_FILE[VIEW]; }
   function xlShown(e) { return !!e && e.getClientRects().length > 0 && !e.closest('.modal, #tip, header, nav, aside, #sideNav'); }
