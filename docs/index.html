@@ -6,6 +6,8 @@
 <meta name="robots" content="noindex, nofollow">
 <title>닥터빌 · 팜빌 운영 대시보드</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@nhost/nhost-js@4.9.0/dist/nhost-js.umd.js"></script>
 <style>
@@ -1469,6 +1471,96 @@ body.view-pseminar #memberMain, body.view-pseminar .member-only, body.view-psemi
 :root[data-theme="dark"] #smx .sum3 .n,:root[data-theme="dark"] #smx .sh0 .so[aria-pressed=true],:root[data-theme="dark"] #smx .rk.t{color:#0F1218}
 :root[data-theme="dark"] #smx .sum3 .dn b,:root[data-theme="dark"] #smx .chip{color:color-mix(in srgb,var(--down) 80%,#fff)}
 :root[data-theme="dark"] #smx .sum3 .dn .n{background:var(--down)}
+
+/* ===== 세미나 신청 사이트(doctorville-seminar) 디자인 적용 (2026-12-10) =====
+   네이비 바 #0F2A5C · 배경 #EEF2F8 · 흰 카드 1px #DCE3EE radius 12 · 포인트 #1D4ED8 · 서체 IBM Plex Sans KR (좌측 메뉴 구조는 유지) */
+:root {
+  --font: "IBM Plex Sans KR", "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --page: #EEF2F8; --surface: #FFFFFF; --surface-2: #F6F8FC; --surface-3: #E8EDF5;
+  --header: #0F2A5C; --header-ink: #FFFFFF; --header-sub: #C7D6F2; --bar-chip: #1E3F7A; --bar-line: #4B6AA3;
+  --ink: #0F1B33; --ink-2: #44536B; --muted: #5F6E86; --grid: #E8EDF5; --axis: #C9D3E2; --border: #DCE3EE;
+  --accent: #1D4ED8; --accent-soft: #E8EFFD; --marker: #1E3A8A; --point: #2563EB;
+  --up: #047857; --down: #BE123C; --alert: #E11D48;
+  --s1: #2563EB; --s3: #0E9F7E;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #0B1220; --surface: #121B2E; --surface-2: #172338; --surface-3: #1F2B42;
+    --header: #0A1A3A; --header-ink: #E6ECF7; --header-sub: #A9B9D6; --bar-chip: #1E3560; --bar-line: #34508A;
+    --ink: #E6ECF7; --ink-2: #B3C0D6; --muted: #93A2BC; --grid: #1F2B42; --axis: #2C3A55; --border: #26344F;
+    --accent: #60A5FA; --accent-soft: #16284A; --marker: #C7DBFF; --point: #60A5FA;
+    --up: #34D399; --down: #FB7185; --s1: #60A5FA; --s3: #2AD1A6;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #0B1220; --surface: #121B2E; --surface-2: #172338; --surface-3: #1F2B42;
+  --header: #0A1A3A; --header-ink: #E6ECF7; --header-sub: #A9B9D6; --bar-chip: #1E3560; --bar-line: #34508A;
+  --ink: #E6ECF7; --ink-2: #B3C0D6; --muted: #93A2BC; --grid: #1F2B42; --axis: #2C3A55; --border: #26344F;
+  --accent: #60A5FA; --accent-soft: #16284A; --marker: #C7DBFF; --point: #60A5FA;
+  --up: #34D399; --down: #FB7185; --s1: #60A5FA; --s3: #2AD1A6;
+}
+body { background: var(--page); font-family: var(--font); font-size: 14px; }
+/* 상단 페이지 헤더 = 네이비 바 */
+header.top { background: var(--header); color: var(--header-ink); border-bottom: 0; }
+.top h1 { color: var(--header-ink); font-size: 20px; }
+.top .sub, .top .src { color: var(--header-sub); }
+#userBadge { color: var(--header-ink); }
+.top select { background: var(--bar-chip); color: var(--header-ink); border: 1px solid var(--bar-line); border-radius: 8px; }
+.top select option { color: #0F1B33; background: #fff; }
+.top .btn { background: transparent; color: var(--header-ink); border: 1px solid var(--bar-line); border-radius: 8px; height: 36px; padding: 0 14px; font-size: 13.5px; }
+.top .btn:hover { background: var(--bar-chip); border-color: var(--bar-line); color: var(--header-ink); }
+.top .btn.primary, :root[data-theme="dark"] .top .btn.primary { background: #FFFFFF !important; color: #0F2A5C !important; border-color: #FFFFFF !important; font-weight: 700; }
+.top .seg { background: none; border: 0; }
+.top .seg button { background: transparent; color: var(--header-sub); border: 1px solid var(--bar-line); border-radius: 8px; }
+.top .seg button[aria-pressed="true"] { background: var(--bar-chip); color: var(--header-ink); border-color: var(--bar-line); }
+.top .db-badge { border-color: var(--bar-line); color: var(--header-sub); }
+/* 좌측 메뉴: 상단 로고 영역만 네이비, 선택 메뉴는 블루 칩 */
+.side { background: var(--surface); border-right: 1px solid var(--border); }
+.side-brand { background: var(--header); color: var(--header-ink); border-bottom: 0; }
+.side-brand small { color: var(--header-sub); }
+.nav-item, .nav-head, :root[data-theme="dark"] .nav-item, :root[data-theme="dark"] .nav-head { color: var(--ink-2); font-size: 14px; }
+.nav-item:hover, .nav-head:hover { background: var(--surface-2); color: var(--ink); }
+.nav-item[aria-current="page"] { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.nav-btn, :root[data-theme="dark"] .nav-btn { background: var(--header) !important; border-color: var(--header) !important; border-radius: 8px !important; }
+/* 카드·KPI·표 */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: none; }
+.kpi .label { color: var(--ink-2); font-size: 12px; font-weight: 500; }
+.kpi .value { font-variant-numeric: tabular-nums; }
+.sec-head h2 { font-size: 17px; font-weight: 700; color: var(--ink); }
+.mc-t th { background: var(--surface-2); color: var(--ink-2); font-weight: 700; font-size: 12px; border-bottom: 1px solid var(--border); }
+.mc-t th:first-child { background: var(--surface-2); }
+.mc-t td { border-bottom-color: var(--surface-3); }
+.mc-t .cur { background: var(--accent-soft); color: var(--accent); }
+.empty { background: var(--surface-2); color: var(--muted); border-radius: 10px; }
+/* 버튼·칩·입력 */
+.btn { border-radius: 8px; }
+.btn.accent, .btn.primary, .modal button.ok { background: var(--accent); border-color: var(--accent); color: #fff; }
+.seg button { border-radius: 8px; border-color: var(--border); color: var(--ink-2); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+select, .sl-search { border-radius: 8px; border-color: var(--border); }
+.sl-tabs { border-bottom-color: var(--border); }
+.sl-tabs button { color: var(--ink-2); font-size: 14px; }
+.sl-tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.svc { background: var(--accent-soft); color: var(--accent); border-radius: 4px; }
+a.hcard:hover { border-color: var(--accent); }
+/* 로그인 화면: 세미나 사이트 로그인과 같은 그라데이션 배경 */
+#gate { background: linear-gradient(160deg, #DFEBFA 0%, #DDF3EE 45%, #EEF2F8 100%); }
+:root[data-theme="dark"] #gate { background: var(--page); }
+.gate-card { border-radius: 14px; border: 1px solid var(--border); box-shadow: 0 8px 28px rgba(15, 42, 92, .08); }
+.gate-card .gh { background: var(--surface); border-bottom: 0; padding-bottom: 6px; }
+.gate-card .gh h1 { color: var(--ink); font-size: 20px; }
+.gate-card .gh p { color: var(--ink-2); }
+.gate-card input { border-color: var(--border); border-radius: 8px; }
+.gate-card button { border-radius: 10px; height: 46px; background: var(--accent); }
+.gate-card .otp-links button { background: none; height: auto; }
+/* 매출 탭(#slx)·닥터빌TF관리(#smx)도 같은 색·서체로 */
+#slx, #smx { font-family: var(--font); --ink: #0F1B33; --mute: #5F6E86; --line: #DCE3EE; --head: #E8EFFD; --tint: #F6F8FC; --brand: #1D4ED8; --brand2: #38BDF8; --rule: #0F2A5C; --up: #047857; --down: #BE123C; }
+#smx { --in: #1D4ED8; --ex: #0E9F7E; --gx1: #E6F6F1; --gx2: #C9EEE3; }
+#slx .slx-ban, #smx .ban { background: linear-gradient(120deg, #DFEBFA 0%, #DDF3EE 60%, #E6F4EE 100%); box-shadow: none; border: 1px solid var(--border); border-radius: 14px; }
+#smx .sh0 button, #smx .fb { border-radius: 8px; }
+:root[data-theme="dark"] #slx, :root[data-theme="dark"] #smx { --bg: #121B2E; --card: #121B2E; --ink: #E6ECF7; --mute: #93A2BC; --line: #26344F; --head: #16284A; --tint: #172338; --brand: #60A5FA; --brand2: #38BDF8; --rule: #60A5FA; --up: #34D399; --down: #FB7185; }
+:root[data-theme="dark"] #smx { --in: #60A5FA; --ex: #2AD1A6; --gx1: #0F2E2A; --gx2: #134238; }
+:root[data-theme="dark"] #slx .slx-ban, :root[data-theme="dark"] #smx .ban { background: linear-gradient(120deg, #13254A 0%, #102F3A 60%, #10302A 100%); border-color: var(--border); }
 </style>
 </head>
 <body class="locked">
