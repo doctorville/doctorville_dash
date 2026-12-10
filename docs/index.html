@@ -1570,6 +1570,65 @@ a.hcard:hover { border-color: var(--accent); }
 .gate-card .gh::before { content: ""; display: block; width: 132px; height: 35px; margin-bottom: 14px; background: var(--dv-logo-full) left center / contain no-repeat; }
 :root[data-theme="dark"] .side-brand::before, :root[data-theme="dark"] .gate-card .gh::before { width: 34px; height: 34px; background-image: var(--dv-logo-mark); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .side-brand::before, :root:not([data-theme="light"]) .gate-card .gh::before { width: 34px; height: 34px; background-image: var(--dv-logo-mark); } }
+
+/* ===== 현황 > 광고 (#sads, 광고 계약 연동 2026-12) ===== */
+#sadsApp { padding-bottom: 32px; }
+.sd-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 14px; }
+.sd-bar label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.sd-note { font-size: 12px; color: var(--muted); }
+.sd-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 12px; }
+.sd-ctl label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.sd-lbl { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+.sd-ck { cursor: pointer; }
+.sd-ck i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.sd-c { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.sd-c::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
+.sd-cat { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 11px; font-weight: 700; color: #fff; background: var(--c); white-space: nowrap; }
+.sd-run { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; border: 1px solid transparent; }
+.sd-r-on.sd-run { background: color-mix(in srgb, var(--up) 14%, var(--surface)); color: var(--up); }
+.sd-r-plan.sd-run { background: var(--accent-soft); color: var(--accent); }
+.sd-r-end.sd-run { background: var(--surface-2); color: var(--muted); border-color: var(--border); }
+.sd-r-tbd.sd-run { background: color-mix(in srgb, var(--s5) 18%, var(--surface)); color: color-mix(in srgb, var(--s5) 60%, var(--ink)); }
+.sd-r-cx.sd-run { background: color-mix(in srgb, var(--down) 12%, var(--surface)); color: var(--down); }
+.sd-t td.l, .sd-t th.l { text-align: left; }
+.sd-t td { vertical-align: top; }
+.sd-t tr.sd-loc1 td { border-top: 1px solid var(--axis); }
+.sd-t tr.cur-row td { background: var(--accent-soft); }
+.sd-t small { color: var(--muted); }
+.sd-empty-slot { color: var(--muted); font-style: italic; }
+.sd-list td { white-space: nowrap; }
+.sd-list td.sd-wrap { white-space: normal; min-width: 140px; max-width: 260px; }
+.sd-row { cursor: pointer; }
+.sd-row:hover td { background: var(--surface-2); }
+.sd-ended td { color: var(--muted); }
+/* 위치별 일정 (간트) */
+.sd-g { padding: 8px 12px 12px; overflow-x: auto; }
+.sd-gr { display: grid; grid-template-columns: 170px minmax(720px, 1fr); border-bottom: 1px solid var(--grid); }
+.sd-gr.first { border-top: 1px solid var(--axis); }
+.sd-gh { position: sticky; top: 0; background: var(--surface); z-index: 3; border-bottom: 1px solid var(--axis); }
+.sd-gk { display: flex; gap: 8px; align-items: flex-start; padding: 8px 8px 6px 2px; font-size: 12.5px; }
+.sd-gk b { min-width: 72px; font-weight: 700; color: var(--ink); }
+.sd-gk span { color: var(--ink-2); }
+.sd-gt { position: relative; min-height: 30px; overflow: hidden; }
+.sd-ghd { height: 32px; }
+.sd-gm { position: absolute; top: 9px; font-size: 11.5px; color: var(--muted); padding-left: 4px; border-left: 1px solid var(--axis); height: 22px; }
+.sd-gl { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed var(--grid); }
+.sd-today { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid var(--down); z-index: 2; }
+.sd-bar2 { position: absolute; height: 20px; border-radius: 5px; border: 1px solid var(--c); background: var(--c); color: #fff; font: inherit; font-size: 11px; font-weight: 600; padding: 0 6px; text-align: left; overflow: hidden; cursor: pointer; z-index: 1; min-width: 6px; }
+.sd-bar2 span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 18px; }
+.sd-bar2.sd-r-end { opacity: .45; }
+.sd-bar2.sd-r-plan { background: color-mix(in srgb, var(--c) 22%, var(--surface)); color: var(--ink); border-style: dashed; }
+.sd-bar2.sd-r-cx { background: var(--surface-2); color: var(--muted); border-color: var(--border); text-decoration: line-through; }
+.sd-bar2.nodate { background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.35) 0 4px, transparent 4px 8px); }
+.sd-bar2.sel { outline: 2px solid var(--ink); outline-offset: 1px; z-index: 4; }
+.sd-bar2:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* 상세 */
+.sd-det { margin-top: 12px; }
+.sd-det h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.sd-det dl { display: grid; grid-template-columns: 120px 1fr; gap: 6px 14px; margin: 0; font-size: 13px; }
+.sd-det dt { color: var(--muted); }
+.sd-det dd { margin: 0; white-space: pre-wrap; word-break: break-word; }
+@media (max-width: 700px) { .sd-gr { grid-template-columns: 110px minmax(640px, 1fr); } .sd-det dl { grid-template-columns: 96px 1fr; } }
 </style>
 </head>
 <body class="locked">
@@ -1605,7 +1664,7 @@ a.hcard:hover { border-color: var(--accent); }
       <a class="nav-item" href="#ads" data-view="ads">광고</a>
       <div class="nav-svc nav-cat"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17"/><path d="M8 3v4M16 3v4"/></svg><span>현황</span></div>
       <a class="nav-item" href="#sched" data-view="sched">세미나</a>
-      <a class="nav-item" href="#sads" data-view="sads">광고<span class="nav-soon">준비 중</span></a>
+      <a class="nav-item" href="#sads" data-view="sads">광고</a>
       <a class="nav-item" href="#conf" data-view="conf">컨퍼런스</a>
       <div class="nav-svc nav-cat"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.8c2 .6 3.2 2.3 3.5 5.2"/></svg><span>회원 지표</span></div>
       <a class="nav-item" href="#members" data-view="members">회원 정보</a>
@@ -1759,7 +1818,9 @@ a.hcard:hover { border-color: var(--accent); }
 </main>
 
 <main id="sadsMain">
-  <div class="wrap"><section><div class="card soon"><h2>광고 현황</h2><p>준비 중인 메뉴입니다.</p></div></section></div>
+  <div class="wrap"><div id="sadsApp"></div>
+    <footer>원본: 광고 배너 운영 플랫폼 계약관리 (읽기 전용 연동 · 중계 함수 ads-contracts). 업체·금액·담당자·이슈 메모가 포함된 내부용 자료로, 외부 공유 전 사전 승인이 필요합니다.</footer>
+  </div>
 </main>
 
 <main id="confMain">
@@ -2499,6 +2560,7 @@ a.hcard:hover { border-color: var(--accent); }
     if (v === 'wact') return !ROLE || ROLE === 'super' || (ROLE !== 'partner' && !!GRANTS.wact);
     if (v === 'mexport') return ROLE === 'super' || (!!ROLE && ROLE !== 'partner' && !!GRANTS.mexport);   // 회원 Raw 추출
     if (v === 'mlookup') return ROLE === 'super' || (!!ROLE && ROLE !== 'partner' && !!GRANTS.mlookup);   // 회원 조회 탭
+    if (v === 'sads') return ROLE === 'super' || (!!ROLE && ROLE !== 'partner' && !!GRANTS.sads);   // 현황 > 광고 (광고 계약 연동)
     if (!ROLE) return true;
     if (v === 'accounts') return ROLE === 'super' || ROLE === 'admin';
     if (ROLE === 'partner') return !!PARTNER_VIEWS[v];
@@ -2930,13 +2992,14 @@ a.hcard:hover { border-color: var(--accent); }
       var rows = d.slice().sort(function (a, b) { return ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role) || String(a.name).localeCompare(String(b.name), 'ko'); });
       var cnt = {}; rows.forEach(function (r) { cnt[r.role] = (cnt[r.role] || 0) + 1; });
       $('#accList').innerHTML = '<p class="acc-sum">' + ROLE_ORDER.map(function (r) { return ROLES[r] + ' <b>' + (cnt[r] || 0) + '</b>명'; }).join(' · ') + '</p>' +
-        '<div class="yoy-wrap"><table class="acctbl"><thead><tr><th>아이디</th><th>이름</th><th>소속</th><th>권한</th><th>등록일</th><th>최근 변경</th>' + (sup ? '<th title="최고 관리자가 지정한 사람만 열람">회원 활동 업무</th><th title="최고 관리자가 지정한 사람만 회원 원본을 Excel로 추출 (추출 기록 남음)">회원 Raw 추출</th><th title="최고 관리자가 지정한 사람만 회원 정보 > [회원 조회] 탭 사용 (이름 가림 · 조회 기록 남음)">회원 조회</th><th></th>' : '') + '</tr></thead><tbody>' +
+        '<div class="yoy-wrap"><table class="acctbl"><thead><tr><th>아이디</th><th>이름</th><th>소속</th><th>권한</th><th>등록일</th><th>최근 변경</th>' + (sup ? '<th title="최고 관리자가 지정한 사람만 열람">회원 활동 업무</th><th title="최고 관리자가 지정한 사람만 회원 원본을 Excel로 추출 (추출 기록 남음)">회원 Raw 추출</th><th title="최고 관리자가 지정한 사람만 회원 정보 > [회원 조회] 탭 사용 (이름 가림 · 조회 기록 남음)">회원 조회</th><th title="최고 관리자가 지정한 사람만 현황 > 광고 (광고 계약 연동 · 업체·금액·담당자 포함)">광고 현황</th><th></th>' : '') + '</tr></thead><tbody>' +
         rows.map(function (r) {
           var me = USER && r.uid === USER.uid;
           return '<tr><td>' + esc(r.id) + (me ? ' <span class="me">나</span>' : '') + (r.active === false ? ' <small>(사용 중지)</small>' : '') + '</td><td>' + esc(r.name || '') + '</td><td>' + esc(r.org || '') + '</td><td><span class="role role-' + r.role + '">' + (ROLES[r.role] || r.role) + '</span></td><td>' + fmtDate(r.createdAt) + '</td><td>' + fmtDate(r.updatedAt) + '</td>' +
             (sup ? '<td>' + (r.role === 'super' ? '<span class="acc-gr fixed">기본 열람</span>' : r.role === 'partner' ? '<span class="acc-gr fixed">–</span>' : '<label class="acc-gr"><input type="checkbox" data-grant="wact" data-id="' + esc(r.uid) + '"' + ((ACCV.grants || {})[r.uid + '|wact'] ? ' checked' : '') + (ACCV.gErr ? ' disabled' : '') + '> 열람</label>') + '</td>' : '') +
             (sup ? '<td>' + (r.role === 'super' ? '<span class="acc-gr fixed">기본 허용</span>' : r.role === 'partner' ? '<span class="acc-gr fixed">–</span>' : '<label class="acc-gr"><input type="checkbox" data-grant="mexport" data-id="' + esc(r.uid) + '"' + ((ACCV.grants || {})[r.uid + '|mexport'] ? ' checked' : '') + (ACCV.gErr ? ' disabled' : '') + '> 허용</label>') + '</td>' : '') +
             (sup ? '<td>' + (r.role === 'super' ? '<span class="acc-gr fixed">기본 허용</span>' : r.role === 'partner' ? '<span class="acc-gr fixed">–</span>' : '<label class="acc-gr"><input type="checkbox" data-grant="mlookup" data-id="' + esc(r.uid) + '"' + ((ACCV.grants || {})[r.uid + '|mlookup'] ? ' checked' : '') + (ACCV.gErr ? ' disabled' : '') + '> 허용</label>') + '</td>' : '') +
+            (sup ? '<td>' + (r.role === 'super' ? '<span class="acc-gr fixed">기본 열람</span>' : r.role === 'partner' ? '<span class="acc-gr fixed">–</span>' : '<label class="acc-gr"><input type="checkbox" data-grant="sads" data-id="' + esc(r.uid) + '"' + ((ACCV.grants || {})[r.uid + '|sads'] ? ' checked' : '') + (ACCV.gErr ? ' disabled' : '') + '> 열람</label>') + '</td>' : '') +
             (sup ? '<td class="acts">' + (me ? '' : '<button type="button" class="btn sm" data-act="edit" data-id="' + esc(r.uid) + '">수정</button><button type="button" class="btn sm danger" data-act="del" data-id="' + esc(r.uid) + '">삭제</button>') + '</td>' : '') + '</tr>';
         }).join('') + '</tbody></table></div>' + (sup && ACCV.gErr ? '<p class="anote warn">열람 지정 표(view_grants)를 읽지 못했습니다: ' + esc(ACCV.gErr) + ' — Supabase SQL Editor에서 view_grants.sql을 실행해 주세요.</p>' : '') + (sup ? mxLogsHtml() : '');
     }
@@ -2973,7 +3036,7 @@ a.hcard:hover { border-color: var(--accent); }
     p.then(function (x) {
       if (x.error) throw x.error;
       ACCV.grants = ACCV.grants || {}; if (on) ACCV.grants[uid + '|' + v] = 1; else delete ACCV.grants[uid + '|' + v];
-      toast((r ? r.name : '') + ' — ' + (v === 'mexport' ? '회원 Raw 추출 권한을 ' + (on ? '지정했습니다. 다음 로그인부터 회원 화면에 [회원 Raw] 버튼이 보입니다.' : '해제했습니다.') : v === 'mlookup' ? '회원 조회 권한을 ' + (on ? '지정했습니다. 다음 로그인부터 회원 정보 화면에 [회원 조회] 탭이 보입니다.' : '해제했습니다.') : '회원 활동 주간 업무 열람을 ' + (on ? '지정했습니다. 다음 로그인부터 메뉴가 보입니다.' : '해제했습니다.')));
+      toast((r ? r.name : '') + ' — ' + (v === 'sads' ? '광고 현황 열람을 ' + (on ? '지정했습니다. 다음 로그인부터 현황 > 광고 메뉴가 보입니다.' : '해제했습니다.') : v === 'mexport' ? '회원 Raw 추출 권한을 ' + (on ? '지정했습니다. 다음 로그인부터 회원 화면에 [회원 Raw] 버튼이 보입니다.' : '해제했습니다.') : v === 'mlookup' ? '회원 조회 권한을 ' + (on ? '지정했습니다. 다음 로그인부터 회원 정보 화면에 [회원 조회] 탭이 보입니다.' : '해제했습니다.') : '회원 활동 주간 업무 열람을 ' + (on ? '지정했습니다. 다음 로그인부터 메뉴가 보입니다.' : '해제했습니다.')));
     }).catch(function (e) { c.checked = !on; toast('열람 지정 저장 실패: ' + (e.message || e), true, 8000); })
       .then(function () { c.disabled = false; });
   });
@@ -3292,6 +3355,7 @@ a.hcard:hover { border-color: var(--accent); }
     }
     if (VIEW === 'accounts') loadDir();
     if (VIEW === 'wact') loadWact();
+    if (VIEW === 'sads') sdLoad(false);
     if (VIEW === 'sales') loadSales(false);
     if (VIEW === 'pseminar') loadPvSem(false);
     if (VIEW === 'ads') loadAds(false);
@@ -7192,6 +7256,7 @@ a.hcard:hover { border-color: var(--accent); }
       else if (VIEW === 'accounts') { renderAccounts(); if (started && !ACCV.dir && !ACCV.loading) loadDir(); }
       else if (VIEW === 'llm') renderLlm();
       else if (VIEW === 'wact') { renderWact(); if (started && !WA.data && !WA.loading) loadWact(); }
+      else if (VIEW === 'sads') { renderSads(); if (started) sdLoad(false); }
       else $('#subtitle').textContent = '준비 중인 메뉴입니다';
       return;
     }
@@ -8143,6 +8208,249 @@ a.hcard:hover { border-color: var(--accent); }
     if (ev.target.id === 'pvsPharma') { PVS.pharma = ev.target.value; renderPvSem(); }
     if (ev.target.id === 'pvsSYear') { PVS.syear = ev.target.value; renderPvSem(); }
   });
+  // =====================================================================
+  // 현황 > 광고 (#sads, 2026-12) — 광고 배너 운영 플랫폼 계약관리 연동 (중계 함수 ads-contracts → read_shared_contracts)
+  //   사용: 최고 관리자 + [계정 관리]에서 '광고 현황'을 지정한 사람 (view_grants 'sads')
+  //   계약 원문은 화면 메모리에만 보관 (DB·브라우저 저장소·파일에 저장하지 않음). 탭·단위 선택만 localStorage
+  // =====================================================================
+  var SD = { y: 0, data: {}, busy: false, err: '', tab: 'now', unit: 'month', metric: 'amt', f: { run: 'all', cat: 'all', loc: 'all', q: '' }, gEnd: true, gCat: { '내부': 1, '외부': 1, '자체': 1, '기타': 1 }, sel: '' };
+  try { SD.tab = localStorage.getItem('mv-sd-tab') || 'now'; SD.unit = localStorage.getItem('mv-sd-unit') || 'month'; } catch (e) {}
+  var SD_CATS = ['내부', '외부', '자체', '기타'];
+  function sdCan() { return AUTHED && canView('sads'); }
+  function sdColor(c) { return c === '내부' ? css('--s1') : c === '외부' ? css('--s3') : c === '자체' ? css('--s5') : css('--rest'); }
+  function sdCat(v) { v = String(v || ''); return /내부/.test(v) ? '내부' : /외부/.test(v) ? '외부' : /자체/.test(v) ? '자체' : '기타'; }
+  function sdToday() { return new Date(Date.now() + KST_MS).toISOString().slice(0, 10); }
+  function sdWon(v) { if (v == null) return '–'; var a = Math.abs(v); return a >= 1e8 ? (Math.round(v / 1e7) / 10).toLocaleString('ko-KR') + '억' : a >= 1e4 ? fmt(Math.round(v / 1e4)) + '만' : fmt(v) + '원'; }
+  function sdRun(o, t) {
+    if (/취소|해지|철회/.test(o.st)) return '취소';
+    if (!o.s && !o.e) return '미정';
+    if (o.s && t < o.s) return '예정';
+    if (o.e && t > o.e) return '종료';
+    return '진행 중';
+  }
+  function sdNorm(r) {
+    var o = { id: String(r.id || ''), row: r.source_row, y: +r.year || 0, m: +r.execution_month || 0, loc: String(r.location || '').trim() || '(위치 미기재)', slot: String(r.slot || '').trim(), cat: sdCat(r.category), catRaw: String(r.category || ''),
+      co: String(r.company || ''), ad: String(r.ad_content || ''), dw: String(r.dw || ''), cp: String(r.contact_person || ''), pn: String(r.proposal_number || ''),
+      s: /^\d{4}-\d{2}-\d{2}/.test(r.start_date || '') ? r.start_date.slice(0, 10) : '', e: /^\d{4}-\d{2}-\d{2}/.test(r.end_date || '') ? r.end_date.slice(0, 10) : '',
+      sm: r.settlement_month == null ? null : +r.settlement_month, amt: r.amount_krw == null || r.amount_krw === '' ? null : +r.amount_krw,
+      st: String(r.status || ''), cf: String(r.confirmation_status || ''), prog: String(r.contact_progress || ''), note: String(r.issue_notes || ''), up: r.updated_at || '' };
+    o.run = sdRun(o, sdToday());
+    return o;
+  }
+  function sdFn(body) {
+    return SB.functions.invoke('ads-contracts', { body: body }).then(function (r) {
+      if (r.error) {
+        var ctx = r.error.context;
+        return (ctx && ctx.json ? ctx.json().catch(function () { return null; }) : Promise.resolve(null)).then(function (j) {
+          throw new Error(j && j.error ? j.error : /Failed to send|fetch/i.test(r.error.message || '') ? '광고 계약 중계 함수(ads-contracts)에 연결하지 못했습니다. 서버 함수 배포 상태를 확인해 주세요.' : (r.error.message || '요청 실패'));
+        });
+      }
+      if (!r.data || !r.data.ok) throw new Error((r.data && r.data.error) || '요청 실패');
+      return r.data.contracts;
+    });
+  }
+  function sdLoad(fresh, btn) {
+    if (!sdCan() || !SB) return Promise.resolve();
+    if (!SD.y) SD.y = +sdToday().slice(0, 4);
+    var y = SD.y;
+    if (SD.busy || (SD.data[y] && !fresh)) { renderSads(); return Promise.resolve(); }
+    SD.busy = true; SD.err = ''; if (btn) { btn.disabled = true; btn.textContent = '불러오는 중…'; }
+    renderSads();
+    return sdFn({ year: y }).then(function (c) {
+      SD.data[y] = { meta: { fetched: c.fetched_at, sync: c.synchronized_at, rev: c.revision, count: c.count }, rows: (c.data || []).map(sdNorm) };   // 성공 응답으로 그 해 범위를 통째로 교체
+      if (fresh) toast(y + '년 광고 계약 ' + fmt((c.data || []).length) + '건을 불러왔습니다.');
+    }, function (e) { SD.err = e.message || String(e); })
+      .then(function () { SD.busy = false; if (btn) { btn.disabled = false; btn.textContent = '갱신'; } renderSads(); });
+  }
+  function sdIsoMon(d) { var t = new Date(d + 'T00:00:00Z'), w = (t.getUTCDay() + 6) % 7; t.setUTCDate(t.getUTCDate() - w); return t.toISOString().slice(0, 10); }
+  function sdAddDays(d, n) { var t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
+  function sdPeriods(y, unit) {   // [{k, label, from, to}]
+    var out = [];
+    if (unit === 'month') { for (var m = 1; m <= 12; m++) { var mm = ('0' + m).slice(-2), last = new Date(Date.UTC(y, m, 0)).getUTCDate(); out.push({ k: y + '-' + mm, label: m + '월', title: y + '년 ' + m + '월', from: y + '-' + mm + '-01', to: y + '-' + mm + '-' + last }); } return out; }
+    var d = sdIsoMon(y + '-01-01');   // 1월 1일이 속한 주의 월요일부터
+    while (d <= y + '-12-31') {
+      var to = sdAddDays(d, 6);
+      out.push({ k: d, label: (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)), title: d.replace(/-/g, '.') + ' ~ ' + to.slice(5).replace('-', '.') + ' 주', from: d, to: to });
+      d = sdAddDays(d, 7);
+    }
+    return out;
+  }
+  function sdPeriodOf(o, ps, unit) {   // 월 = 집행월(없으면 시작월) · 주 = 시작일이 속한 주(없으면 집행월 1일)
+    var key;
+    if (unit === 'month') key = o.m ? o.y + '-' + ('0' + o.m).slice(-2) : o.s ? o.s.slice(0, 7) : '';
+    else { var d = o.s || (o.m ? o.y + '-' + ('0' + o.m).slice(-2) + '-01' : ''); key = d ? sdIsoMon(d) : ''; }
+    for (var i = 0; i < ps.length; i++) if (ps[i].k === key) return i;
+    return -1;
+  }
+
+  function renderSads() {
+    var box = $('#sadsApp'); if (!box) return;
+    if (!sdCan()) { box.innerHTML = '<div class="card soon"><h2>광고 현황</h2><p>최고 관리자가 [계정 관리]에서 지정한 사람만 볼 수 있습니다.</p></div>'; return; }
+    if (!SD.y) SD.y = +sdToday().slice(0, 4);
+    var D = SD.data[SD.y], cy = +sdToday().slice(0, 4), yrs = [];
+    for (var yy = cy + 1; yy >= 2024; yy--) yrs.push(yy);
+    var meta = D ? D.meta : null;
+    $('#subtitle').textContent = '광고 배너 운영 플랫폼 계약관리 연동' + (meta && meta.sync ? ' · 계약 사본 갱신 ' + new Date(meta.sync).toLocaleString('ko-KR', { hour12: false }) : '');
+    var head = '<div class="sd-bar"><label>집행 연도 <select id="sdYear">' + yrs.map(function (v) { return '<option value="' + v + '"' + (v === SD.y ? ' selected' : '') + '>' + v + '년</option>'; }).join('') + '</select></label>' +
+      '<button type="button" class="btn accent" id="sdRefresh"' + (SD.busy ? ' disabled' : '') + '>' + (SD.busy ? '불러오는 중…' : '갱신') + '</button>' +
+      '<span class="sd-note">' + (meta ? '조회 ' + fmt(D.rows.length) + '건 · 사본 번호 ' + esc(String(meta.rev == null ? '–' : meta.rev)) + (meta.fetched ? ' · 불러온 시각 ' + new Date(meta.fetched).toLocaleTimeString('ko-KR', { hour12: false }) : '') + ' · ' : '') + '계약 원문은 저장하지 않고 이 화면에서만 보여줍니다 · 계약 추가·수정은 광고 배너 운영 플랫폼에서</span></div>' +
+      '<div class="sl-tabs" role="tablist" aria-label="광고 현황 탭">' + [['now', '현황'], ['gantt', '위치별 일정'], ['acc', '주·월 누적'], ['list', '계약 목록']].map(function (t) { return '<button type="button" role="tab" data-sdtab="' + t[0] + '" aria-selected="' + (SD.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
+    var body;
+    if (!D) body = '<p class="empty">' + esc(SD.err || (SD.busy ? '광고 계약을 불러오는 중…' : '[갱신]을 눌러 계약을 불러와 주세요.')) + '</p>';
+    else if (!D.rows.length) body = '<p class="empty">' + SD.y + '년 계약이 없습니다.</p>';
+    else body = '<div id="sdBody"></div>';
+    box.innerHTML = head + (SD.err && D ? '<p class="anote warn">' + esc(SD.err) + ' (이전에 불러온 값을 보여줍니다)</p>' : '') + body;
+    $('#sdYear').onchange = function () { SD.y = +this.value; SD.sel = ''; sdLoad(false); };
+    $('#sdRefresh').onclick = function () { sdLoad(true, this); };
+    box.querySelectorAll('[data-sdtab]').forEach(function (b) { b.onclick = function () { SD.tab = b.dataset.sdtab; try { localStorage.setItem('mv-sd-tab', SD.tab); } catch (e) {} renderSads(); }; });
+    if (!D || !D.rows.length) return;
+    var el2 = $('#sdBody');
+    try { if (SD.tab === 'gantt') sdGantt(el2, D.rows); else if (SD.tab === 'acc') sdAcc(el2, D.rows); else if (SD.tab === 'list') sdList(el2, D.rows); else sdNow(el2, D.rows); }
+    catch (e) { el2.innerHTML = '<p class="empty">화면을 그리지 못했습니다: ' + esc(e.message || String(e)) + '</p>'; console.error(e); }
+  }
+  function sdSum(rows, f) { return rows.reduce(function (s, o) { return s + (f ? f(o) : (o.amt || 0)); }, 0); }
+  function sdCatLine(rows, money) { return SD_CATS.filter(function (c) { return c !== '기타' || rows.some(function (o) { return o.cat === '기타'; }); }).map(function (c) { var rs = rows.filter(function (o) { return o.cat === c; }); return '<span class="sd-c" style="--c:' + sdColor(c) + '">' + c + ' ' + (money ? sdWon(sdSum(rs)) : fmt(rs.length) + '건') + '</span>'; }).join(' '); }
+  function sdChip(o) { return '<span class="sd-cat" style="--c:' + sdColor(o.cat) + '">' + esc(o.catRaw || o.cat) + '</span>'; }
+  function sdRunChip(r) { return '<span class="sd-run sd-r-' + ({ '진행 중': 'on', '예정': 'plan', '종료': 'end', '미정': 'tbd', '취소': 'cx' })[r] + '">' + r + '</span>'; }
+  function sdPeriodTxt(o) { return o.s || o.e ? (o.s ? o.s.slice(5).replace('-', '.') : '?') + ' ~ ' + (o.e ? o.e.slice(5).replace('-', '.') : '?') : '일정 미정'; }
+
+  // ---- 1) 현황: KPI + 위치·슬롯별 현재 상태 + 월별 구분 금액
+  function sdNow(box, rows) {
+    var by = function (r) { return rows.filter(function (o) { return o.run === r; }); };
+    var on = by('진행 중'), pl = by('예정'), en = by('종료'), live = rows.filter(function (o) { return o.run !== '취소'; });
+    var kp = [
+      kxCard('진행 중', fmt(on.length), '건', sdCatLine(on) + '<br>금액 ' + sdWon(sdSum(on))),
+      kxCard('예정', fmt(pl.length), '건', sdCatLine(pl) + '<br>금액 ' + sdWon(sdSum(pl))),
+      kxCard('종료', fmt(en.length), '건', sdCatLine(en) + '<br>금액 ' + sdWon(sdSum(en))),
+      kxCard(SD.y + '년 계약 금액', sdWon(sdSum(live)), '', sdCatLine(live, true) + (rows.length - live.length ? '<br>취소 ' + (rows.length - live.length) + '건 제외' : ''))
+    ].join('');
+    var locs = {}; rows.forEach(function (o) { var k = o.loc + '\u0001' + o.slot; (locs[k] = locs[k] || []).push(o); });
+    var keys = Object.keys(locs).sort(function (a, b) { return a.localeCompare(b, 'ko', { numeric: true }); }), t = sdToday();
+    var lastLoc = '', trs = keys.map(function (k) {
+      var rs = locs[k], p = k.split('\u0001'), cur = rs.filter(function (o) { return o.run === '진행 중'; }), nxt = rs.filter(function (o) { return o.run === '예정'; }).sort(function (a, b) { return a.s < b.s ? -1 : 1; })[0];
+      var nowTxt = cur.length ? cur.map(function (o) { return sdChip(o) + ' ' + esc(o.co || '(업체 미기재)') + ' <small>~' + esc(o.e ? o.e.slice(5).replace('-', '.') : '?') + '</small>'; }).join('<br>') : '<span class="sd-empty-slot">비어 있음</span>';
+      var amt = function (c) { var v = sdSum(rs.filter(function (o) { return o.cat === c && o.run !== '취소'; })); return v ? sdWon(v) : '–'; };
+      var first = p[0] !== lastLoc; lastLoc = p[0];
+      return '<tr' + (first ? ' class="sd-loc1"' : '') + '><td class="l">' + (first ? '<b>' + esc(p[0]) + '</b>' : '') + '</td><td class="l">' + esc(p[1] || '–') + '</td><td class="l">' + nowTxt + '</td><td class="l">' + (nxt ? sdChip(nxt) + ' ' + esc(nxt.co || '') + ' <small>' + esc(nxt.s.slice(5).replace('-', '.')) + '~</small>' : '–') + '</td>' +
+        '<td>' + cur.length + '</td><td>' + rs.filter(function (o) { return o.run === '예정'; }).length + '</td><td>' + rs.filter(function (o) { return o.run === '종료'; }).length + '</td>' +
+        '<td>' + amt('내부') + '</td><td>' + amt('외부') + '</td><td>' + amt('자체') + '</td><td><b>' + sdWon(sdSum(rs.filter(function (o) { return o.run !== '취소'; }))) + '</b></td></tr>';
+    }).join('');
+    box.innerHTML = '<section><div class="kpis">' + kp + '</div><p class="mc-note">진행 상태는 오늘(' + t + ') 기준 시작일·종료일로 판단 · 계약 상태에 「취소·해지」가 있으면 취소 · 금액 = 계약 금액(원), 미입력은 합계에서 빠짐</p></section>' +
+      '<section><div class="sec-head"><div><h2>위치·슬롯별 현황</h2><p>진행 중 = 오늘 게재 중인 계약 · 다음 예정 = 가장 가까운 시작일 · 건수·금액은 ' + SD.y + '년 집행 계약 전체</p></div></div>' +
+        '<div class="card mc-tw"><table class="mc-t sd-t"><thead><tr><th>위치</th><th>슬롯</th><th>진행 중</th><th>다음 예정</th><th>진행</th><th>예정</th><th>종료</th><th>내부</th><th>외부</th><th>자체</th><th>합계</th></tr></thead><tbody>' + trs + '</tbody></table></div></section>' +
+      '<section><div class="card"><h3>월별 계약 금액 (구분별)</h3><p class="desc">집행월 기준 · 막대 위 = 계약 건수</p><ul class="legend" id="sdLg1"></ul><div class="chart" id="sdCh1"></div></div></section>';
+    var ps = sdPeriods(SD.y, 'month'), st = SD_CATS.map(function (c) { return { name: c, color: sdColor(c), vals: ps.map(function () { return 0; }) }; }), cnt = ps.map(function () { return 0; });
+    live.forEach(function (o) { var i = sdPeriodOf(o, ps, 'month'); if (i < 0) return; st[SD_CATS.indexOf(o.cat)].vals[i] += o.amt || 0; cnt[i]++; });
+    var st2 = st.filter(function (s) { return s.vals.some(function (v) { return v; }) || s.name !== '기타'; });
+    $('#sdLg1').innerHTML = kxLegend(st2);
+    kxBars($('#sdCh1'), ps.map(function (p) { return p.label; }), st2, { title: function (i) { return ps[i].title; }, fmtV: sdWon, fmtY: function (v) { return sdWon(v); }, top: function (i) { return cnt[i] ? cnt[i] + '건' : ''; }, label: '월별 계약 금액' });
+  }
+
+  // ---- 2) 위치별 일정: 위치·슬롯 행 × 1~12월 막대 (종료 포함)
+  function sdGantt(box, rows) {
+    var y = SD.y, y0 = Date.UTC(y, 0, 1), y1 = Date.UTC(y + 1, 0, 1), span = y1 - y0, t = sdToday();
+    var pct = function (d) { var v = (Date.parse(d + 'T00:00:00Z') - y0) / span * 100; return Math.max(0, Math.min(100, v)); };
+    var vis = rows.filter(function (o) { return SD.gCat[o.cat] && (SD.gEnd || o.run !== '종료'); });
+    var locs = {}; vis.forEach(function (o) { var k = o.loc + '\u0001' + o.slot; (locs[k] = locs[k] || []).push(o); });
+    var keys = Object.keys(locs).sort(function (a, b) { return a.localeCompare(b, 'ko', { numeric: true }); });
+    var months = ''; for (var m = 0; m < 12; m++) { var l = pct(y + '-' + ('0' + (m + 1)).slice(-2) + '-01'); months += '<span class="sd-gm" style="left:' + l + '%">' + (m + 1) + '월</span>'; }
+    var grid = ''; for (m = 1; m < 12; m++) grid += '<i class="sd-gl" style="left:' + pct(y + '-' + ('0' + (m + 1)).slice(-2) + '-01') + '%"></i>';
+    var todayLine = t.slice(0, 4) === String(y) ? '<i class="sd-today" style="left:' + pct(t) + '%" title="오늘 ' + t + '"></i>' : '';
+    var lastLoc = '', body = keys.map(function (k) {
+      var p = k.split('\u0001'), rs = locs[k].slice().sort(function (a, b) { return (a.s || a.e || '') < (b.s || b.e || '') ? -1 : 1; });
+      var lanes = [];   // 겹치는 계약은 줄을 나눔
+      rs.forEach(function (o) { var s = o.s || (o.m ? y + '-' + ('0' + o.m).slice(-2) + '-01' : y + '-01-01'), e = o.e || s; o._gs = s; o._ge = e; for (var i = 0; i < lanes.length; i++) if (lanes[i] < s) { lanes[i] = e; o._lane = i; return; } o._lane = lanes.length; lanes.push(e); });
+      var bars = rs.map(function (o) {
+        var l = pct(o._gs), r = pct(sdAddDays(o._ge, 1)), w = Math.max(0.6, r - l);
+        if (o._ge.slice(0, 4) < String(y) || o._gs.slice(0, 4) > String(y)) return '';
+        var tip = (o.catRaw || o.cat) + ' · ' + (o.co || '(업체 미기재)') + (o.ad ? ' · ' + o.ad : '') + '\n' + sdPeriodTxt(o) + ' · ' + sdWon(o.amt) + ' · ' + o.run + (o.st ? ' (' + o.st + ')' : '');
+        return '<button type="button" class="sd-bar2 sd-r-' + ({ '진행 중': 'on', '예정': 'plan', '종료': 'end', '미정': 'tbd', '취소': 'cx' })[o.run] + (SD.sel === o.id ? ' sel' : '') + (o.s && o.e ? '' : ' nodate') + '" data-sdid="' + esc(o.id) + '" style="left:' + l + '%;width:' + w + '%;top:' + (4 + o._lane * 24) + 'px;--c:' + sdColor(o.cat) + '" title="' + esc(tip) + '"><span>' + esc(o.co || o.ad || '–') + '</span></button>';
+      }).join('');
+      var first = p[0] !== lastLoc; lastLoc = p[0];
+      return '<div class="sd-gr' + (first ? ' first' : '') + '"><div class="sd-gk"><b>' + (first ? esc(p[0]) : '') + '</b><span>' + esc(p[1] || '–') + '</span></div><div class="sd-gt" style="height:' + (8 + lanes.length * 24) + 'px">' + grid + todayLine + bars + '</div></div>';
+    }).join('');
+    var sel = SD.sel && rows.filter(function (o) { return o.id === SD.sel; })[0];
+    box.innerHTML = '<div class="mc-ctl sd-ctl"><span class="sd-lbl">구분</span>' + SD_CATS.map(function (c) { return '<label class="sd-ck"><input type="checkbox" data-sdgc="' + c + '"' + (SD.gCat[c] ? ' checked' : '') + '><i style="background:' + sdColor(c) + '"></i>' + c + '</label>'; }).join('') +
+      '<label class="sd-ck"><input type="checkbox" id="sdGEnd"' + (SD.gEnd ? ' checked' : '') + '>종료된 계약 포함</label><span class="mc-note">막대 = 시작일~종료일 · 흐린 막대 = 종료 · 점선 테두리 = 예정 · 빗금 = 날짜 미입력(집행월로 표시) · 빨간 선 = 오늘 · 막대를 누르면 아래에 상세</span></div>' +
+      '<div class="card sd-g"><div class="sd-gr sd-gh"><div class="sd-gk"><b>위치</b><span>슬롯</span></div><div class="sd-gt sd-ghd">' + months + '</div></div>' + (body || '<p class="empty">조건에 맞는 계약이 없습니다.</p>') + '</div>' +
+      '<div id="sdSel">' + (sel ? sdDetail(sel) : '') + '</div>';
+    box.querySelectorAll('[data-sdgc]').forEach(function (c) { c.onchange = function () { SD.gCat[c.dataset.sdgc] = c.checked ? 1 : 0; sdGantt(box, rows); }; });
+    $('#sdGEnd').onchange = function () { SD.gEnd = this.checked; sdGantt(box, rows); };
+    box.querySelectorAll('[data-sdid]').forEach(function (b) { b.onclick = function () { SD.sel = SD.sel === b.dataset.sdid ? '' : b.dataset.sdid; sdGantt(box, rows); var s = $('#sdSel'); if (s && SD.sel) s.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }; });
+  }
+  function sdDetail(o) {
+    var f = [['위치 · 슬롯', o.loc + (o.slot ? ' · ' + o.slot : '')], ['구분', o.catRaw || o.cat], ['업체', o.co], ['광고 내용', o.ad], ['기간', sdPeriodTxt(o) + (o.s ? ' (' + o.s.slice(0, 4) + ')' : '')], ['집행월 · 정산월', (o.m ? o.y + '년 ' + o.m + '월' : '–') + ' · ' + (o.sm ? o.sm + '월' : '–')],
+      ['금액', o.amt == null ? '미입력' : fmt(o.amt) + '원'], ['진행 상태', o.run], ['계약 상태 · 확정', (o.st || '–') + ' · ' + (o.cf || '–')], ['연결자', o.dw], ['컨택 담당자', o.cp], ['기안서 번호', o.pn], ['컨택 진행', o.prog], ['이슈 메모', o.note], ['수정 시각', o.up ? new Date(o.up).toLocaleString('ko-KR', { hour12: false }) : '']];
+    return '<div class="card sd-det"><h3>' + esc(o.co || '(업체 미기재)') + ' ' + sdRunChip(o.run) + '</h3><dl>' + f.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + (x[1] ? esc(String(x[1])) : '–') + '</dd>'; }).join('') + '</dl></div>';
+  }
+
+  // ---- 3) 주·월 누적: 기간별 신규(금액·건수) + 누적 + 진행·종료
+  function sdAcc(box, rows) {
+    var unit = SD.unit, metric = SD.metric, ps = sdPeriods(SD.y, unit), live = rows.filter(function (o) { return o.run !== '취소'; });
+    var nP = ps.length, z = function () { return ps.map(function () { return 0; }); };
+    var A = {}, C = {}; SD_CATS.forEach(function (c) { A[c] = z(); C[c] = z(); });
+    var none = 0;
+    live.forEach(function (o) { var i = sdPeriodOf(o, ps, unit); if (i < 0) { none++; return; } A[o.cat][i] += o.amt || 0; C[o.cat][i]++; });
+    var act = z(), endN = z(), act3 = {}; SD_CATS.forEach(function (c) { act3[c] = z(); });
+    ps.forEach(function (p, i) { live.forEach(function (o) { if (!o.s && !o.e) return; var s = o.s || o.e, e = o.e || o.s; if (s <= p.to && e >= p.from) { act[i]++; act3[o.cat][i]++; } if (o.e && o.e >= p.from && o.e <= p.to) endN[i]++; }); });
+    var cum = function (a) { var t = 0; return a.map(function (v) { t += v; return t; }); };
+    var src = metric === 'amt' ? A : C, cats = SD_CATS.filter(function (c) { return c !== '기타' || src[c].some(function (v) { return v; }); });
+    var fv = metric === 'amt' ? sdWon : function (v) { return fmt(v) + '건'; };
+    var tIdx = -1, td = sdToday(); ps.forEach(function (p, i) { if (td >= p.from && td <= p.to) tIdx = i; });
+    var rowsH = ps.map(function (p, i) {
+      var tot = cats.reduce(function (s, c) { return s + src[c][i]; }, 0);
+      return { i: i, html: '<tr' + (i === tIdx ? ' class="cur-row"' : '') + '><td class="l">' + esc(p.title) + '</td>' + cats.map(function (c) { return '<td>' + (C[c][i] ? fmt(C[c][i]) + '건 · ' + sdWon(A[c][i]) : '–') + '</td>'; }).join('') +
+        '<td><b>' + fv(tot) + '</b></td><td>' + fv(cats.reduce(function (s, c) { return s + cum(src[c])[i]; }, 0)) + '</td><td>' + fmt(act[i]) + '</td><td>' + fmt(endN[i]) + '</td></tr>' };
+    });
+    var tblRows = rowsH.slice().reverse().map(function (r) { return r.html; }).join('');
+    box.innerHTML = '<div class="mc-ctl sd-ctl"><div class="seg" role="group" aria-label="단위">' + [['month', '월별'], ['week', '주별']].map(function (u) { return '<button type="button" data-sdunit="' + u[0] + '" aria-pressed="' + (unit === u[0]) + '">' + u[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="seg" role="group" aria-label="지표">' + [['amt', '금액'], ['cnt', '건수']].map(function (u) { return '<button type="button" data-sdmet="' + u[0] + '" aria-pressed="' + (metric === u[0]) + '">' + u[1] + '</button>'; }).join('') + '</div>' +
+      '<span class="mc-note">' + (unit === 'month' ? '월 = 집행월 기준' : '주 = 시작일이 속한 주(월요일 시작) 기준, 시작일이 없으면 집행월 1일') + ' · 진행 = 그 기간에 게재 중인 계약 · 종료 = 그 기간에 끝난 계약 · 취소 제외' + (none ? ' · 기간을 알 수 없는 ' + none + '건 제외' : '') + '</span></div>' +
+      '<section><div class="grid2"><div class="card"><h3>' + (unit === 'month' ? '월별' : '주별') + ' 신규 계약 ' + (metric === 'amt' ? '금액' : '건수') + '</h3><p class="desc">구분별 누적 막대</p><ul class="legend" id="sdLgA"></ul><div class="chart" id="sdChA"></div></div>' +
+        '<div class="card"><h3>누적 ' + (metric === 'amt' ? '금액' : '건수') + ' (1월부터)</h3><p class="desc">구분별 누적 막대 · 기간마다 1월부터 더한 값</p><ul class="legend" id="sdLgB"></ul><div class="chart" id="sdChB"></div></div></div></section>' +
+      '<section><div class="card"><h3>' + (unit === 'month' ? '월별' : '주별') + ' 진행 중 · 종료 계약 수</h3><p class="desc">막대 = 그 기간에 게재 중인 계약(구분별) · 점선 = 그 기간에 종료된 계약</p><ul class="legend" id="sdLgC"></ul><div class="chart" id="sdChC"></div></div></section>' +
+      '<section><div class="sec-head"><div><h2>' + (unit === 'month' ? '월별' : '주별') + ' 진행사항 누적표</h2><p>최신 기간이 위 · 구분 칸 = 신규 계약 건수 · 금액</p></div></div><div class="card mc-tw"><table class="mc-t sd-t"><thead><tr><th>기간</th>' + cats.map(function (c) { return '<th><span class="sd-c" style="--c:' + sdColor(c) + '">' + c + '</span></th>'; }).join('') + '<th>' + (metric === 'amt' ? '금액' : '건수') + ' 합계</th><th>누적</th><th>진행 중</th><th>종료</th></tr></thead><tbody>' + tblRows + '</tbody></table></div></section>';
+    box.querySelectorAll('[data-sdunit]').forEach(function (b) { b.onclick = function () { SD.unit = b.dataset.sdunit; try { localStorage.setItem('mv-sd-unit', SD.unit); } catch (e) {} sdAcc(box, rows); }; });
+    box.querySelectorAll('[data-sdmet]').forEach(function (b) { b.onclick = function () { SD.metric = b.dataset.sdmet; sdAcc(box, rows); }; });
+    var lab = ps.map(function (p) { return p.label; }), ttl = function (i) { return ps[i].title; };
+    var stA = cats.map(function (c) { return { name: c, color: sdColor(c), vals: src[c] }; }), stB = cats.map(function (c) { return { name: c, color: sdColor(c), vals: cum(src[c]) }; });
+    $('#sdLgA').innerHTML = kxLegend(stA); $('#sdLgB').innerHTML = kxLegend(stB);
+    kxBars($('#sdChA'), lab, stA, { title: ttl, fmtV: fv, fmtY: fv, label: '기간별 신규' });
+    kxBars($('#sdChB'), lab, stB, { title: ttl, fmtV: fv, fmtY: fv, label: '누적' });
+    var stC = SD_CATS.filter(function (c) { return c !== '기타' || act3[c].some(function (v) { return v; }); }).map(function (c) { return { name: c + ' 진행 중', color: sdColor(c), vals: act3[c] }; });
+    $('#sdLgC').innerHTML = kxLegend(stC.concat([{ name: '종료', color: css('--down'), line: true }]));
+    kxBars($('#sdChC'), lab, stC, { title: ttl, fmtV: function (v) { return fmt(v) + '건'; }, fmtY: function (v) { return fmt(Math.round(v)); }, label: '진행 중 · 종료', line: { name: '종료', color: css('--down'), vals: endN } });
+  }
+
+  // ---- 4) 계약 목록 (종료 포함 · 필터 · 상세 항목)
+  function sdList(box, rows) {
+    var F = SD.f, q = F.q.trim().toLowerCase();
+    var locs = {}; rows.forEach(function (o) { locs[o.loc] = (locs[o.loc] || 0) + 1; });
+    var list = rows.filter(function (o) {
+      if (F.run !== 'all' && o.run !== F.run) return false;
+      if (F.cat !== 'all' && o.cat !== F.cat) return false;
+      if (F.loc !== 'all' && o.loc !== F.loc) return false;
+      if (q && [o.co, o.ad, o.loc, o.slot, o.dw, o.cp, o.pn, o.prog, o.note, o.st].join(' ').toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    }).sort(function (a, b) { return (b.s || b.e || '') < (a.s || a.e || '') ? -1 : (b.s || b.e || '') > (a.s || a.e || '') ? 1 : a.loc.localeCompare(b.loc, 'ko'); });
+    var runs = ['all', '진행 중', '예정', '종료', '미정', '취소'];
+    var trs = list.map(function (o) {
+      return '<tr class="sd-row' + (o.run === '종료' || o.run === '취소' ? ' sd-ended' : '') + '" data-sdid="' + esc(o.id) + '"><td>' + (o.m ? o.m + '월' : '–') + '</td><td class="l">' + esc(o.loc) + '</td><td class="l">' + esc(o.slot || '–') + '</td><td>' + sdChip(o) + '</td><td class="l">' + esc(o.co || '–') + '</td><td class="l sd-wrap">' + esc(o.ad || '') + '</td>' +
+        '<td>' + esc(sdPeriodTxt(o)) + '</td><td>' + (o.amt == null ? '<small>미입력</small>' : fmt(o.amt)) + '</td><td>' + (o.sm ? o.sm + '월' : '–') + '</td><td>' + sdRunChip(o.run) + '</td><td class="l">' + esc(o.st || '–') + '</td><td class="l">' + esc(o.cf || '–') + '</td>' +
+        '<td class="l">' + esc(o.dw || '') + '</td><td class="l">' + esc(o.cp || '') + '</td><td class="l">' + esc(o.pn || '') + '</td><td class="l sd-wrap">' + esc(o.prog || '') + '</td><td class="l sd-wrap">' + esc(o.note || '') + '</td></tr>';
+    }).join('');
+    box.innerHTML = '<div class="mc-ctl sd-ctl"><div class="seg" role="group" aria-label="진행 상태">' + runs.map(function (r) { var n = r === 'all' ? rows.length : rows.filter(function (o) { return o.run === r; }).length; return r !== 'all' && !n ? '' : '<button type="button" data-sdrun="' + r + '" aria-pressed="' + (F.run === r) + '">' + (r === 'all' ? '전체' : r) + ' ' + n + '</button>'; }).join('') + '</div>' +
+      '<div class="seg" role="group" aria-label="구분">' + ['all'].concat(SD_CATS).map(function (c) { var n = c === 'all' ? rows.length : rows.filter(function (o) { return o.cat === c; }).length; return c !== 'all' && !n ? '' : '<button type="button" data-sdcat="' + c + '" aria-pressed="' + (F.cat === c) + '">' + (c === 'all' ? '전체 구분' : c) + ' ' + n + '</button>'; }).join('') + '</div>' +
+      '<label>위치 <select id="sdLoc"><option value="all">전체</option>' + Object.keys(locs).sort(function (a, b) { return a.localeCompare(b, 'ko'); }).map(function (l) { return '<option' + (F.loc === l ? ' selected' : '') + ' value="' + esc(l) + '">' + esc(l) + ' (' + locs[l] + ')</option>'; }).join('') + '</select></label>' +
+      '<input type="search" class="sl-search" id="sdQ" placeholder="업체 · 광고 내용 · 메모 검색" value="' + esc(F.q) + '"><span class="mc-note">' + fmt(list.length) + '건 · 금액 합계 ' + sdWon(sdSum(list.filter(function (o) { return o.run !== '취소'; }))) + ' · 행을 누르면 상세</span></div>' +
+      '<div class="card mc-tw sd-lw"><table class="mc-t sd-t sd-list"><thead><tr><th>집행월</th><th>위치</th><th>슬롯</th><th>구분</th><th>업체</th><th>광고 내용</th><th>기간</th><th>금액(원)</th><th>정산월</th><th>진행</th><th>계약 상태</th><th>확정</th><th>연결자</th><th>컨택 담당자</th><th>기안서 번호</th><th>컨택 진행</th><th>이슈 메모</th></tr></thead><tbody>' + (trs || '<tr><td colspan="17" class="l" style="color:var(--muted)">조건에 맞는 계약이 없습니다.</td></tr>') + '</tbody></table></div>' +
+      '<div id="sdSel2">' + (SD.sel ? (function () { var o = rows.filter(function (x) { return x.id === SD.sel; })[0]; return o ? sdDetail(o) : ''; })() : '') + '</div>';
+    box.querySelectorAll('[data-sdrun]').forEach(function (b) { b.onclick = function () { F.run = b.dataset.sdrun; sdList(box, rows); }; });
+    box.querySelectorAll('[data-sdcat]').forEach(function (b) { b.onclick = function () { F.cat = b.dataset.sdcat; sdList(box, rows); }; });
+    $('#sdLoc').onchange = function () { F.loc = this.value; sdList(box, rows); };
+    var qi = $('#sdQ'), tm = 0; qi.oninput = function () { clearTimeout(tm); tm = setTimeout(function () { F.q = qi.value; sdList(box, rows); var n = $('#sdQ'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); };
+    box.querySelectorAll('tr[data-sdid]').forEach(function (tr) { tr.onclick = function () { SD.sel = SD.sel === tr.dataset.sdid ? '' : tr.dataset.sdid; sdList(box, rows); var s = $('#sdSel2'); if (s && SD.sel) s.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }; });
+  }
   addEventListener('hashchange', function () { var v = viewFromHash(); if (v !== VIEW) setView(v, true); });
   setView(viewFromHash(), true);
 
