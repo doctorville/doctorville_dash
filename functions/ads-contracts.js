@@ -4,6 +4,7 @@
 // 환경 변수 (최고 관리자가 Nhost 설정에 직접 입력, 저장소·화면에는 넣지 않음 — 등록·변경 후 함수 재배포 필요):
 //   DOCTORVILLE_CONTRACTS_GATEWAY_KEY → apikey 헤더 · DOCTORVILLE_CONTRACTS_KEY → X-Contract-Key 헤더 · DOCTORVILLE_CONTRACTS_URL (없으면 정의서 주소)
 // 계약 원문은 저장하지 않고 그대로 전달만 함 (Cache-Control: private, no-store)
+// 2026-12-10 환경 변수 등록 후 재배포
 import { cors, adminDb, whoami, readBody } from './_lib/common.js';
 
 const DEF_URL = 'https://ehuwrtpzsnyyybimnaxh.supabase.co/rest/v1/rpc/read_shared_contracts';
