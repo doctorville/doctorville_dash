@@ -6579,13 +6579,13 @@ a.hcard:hover { border-color: var(--accent); }
   var KX_VIEWS = { points: { name: '포인트 KPI', app: '#pointApp' }, seminar: { name: '웨비나 KPI', app: '#semApp' }, conf: { name: '컨퍼런스빌 KPI', app: '#confApp' }, ads: { name: '광고 KPI', app: '#adsApp' } };
   var KX_MAIN = { points: '포인트 현황', seminar: '세미나 편성', conf: '일정 달력', ads: '광고 현황판' };
   try { var kt = JSON.parse(localStorage.getItem('mv-kx-tab') || '{}'); if (kt && typeof kt === 'object') KX.tab = kt; } catch (e) {}
-  function kxOn() { return !!KX_VIEWS[VIEW] && (KX.tab[VIEW] === 'kpi' || (VIEW === 'seminar' && KX.tab[VIEW] === 'tf')) && INTERNAL; }
+  function kxOn() { return !!KX_VIEWS[VIEW] && (KX.tab[VIEW] === 'kpi' || (VIEW === 'seminar' && KX.tab[VIEW] === 'tf') || (VIEW === 'ads' && KX.tab[VIEW] === 'banner')) && INTERNAL; }
   function kxSync() {
     Object.keys(KX_VIEWS).forEach(function (v) {
       var bar = $('#kxTabs_' + v); if (!bar) return;
       bar.hidden = !(VIEW === v && INTERNAL);
       if (VIEW !== v) return;
-      bar.innerHTML = [['main', KX_MAIN[v]], ['kpi', KX_VIEWS[v].name]].concat(v === 'seminar' ? [['tf', '닥터빌TF관리']] : []).map(function (t) { return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + ((KX.tab[v] || 'main') === t[0]) + '">' + t[1] + '</button>'; }).join('');
+      bar.innerHTML = [['main', KX_MAIN[v]], ['kpi', KX_VIEWS[v].name]].concat(v === 'seminar' ? [['tf', '닥터빌TF관리']] : v === 'ads' ? [['banner', '배너 일정']] : []).map(function (t) { return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + ((KX.tab[v] || 'main') === t[0]) + '">' + t[1] + '</button>'; }).join('');
       bar.querySelectorAll('button').forEach(function (b) {
         b.onclick = function () { KX.tab[v] = b.dataset.tab; try { localStorage.setItem('mv-kx-tab', JSON.stringify(KX.tab)); } catch (e) {} kxSync(); };
       });
@@ -6617,6 +6617,7 @@ a.hcard:hover { border-color: var(--accent); }
       .then(function () { KX.webBusy = false; kxAfter(); });
   }
   function kxRefresh(btn) {
+    if (VIEW === 'ads' && KX.tab.ads === 'banner') { btn.disabled = true; btn.textContent = '갱신 중…'; return sdLoad(true).then(function () { btn.disabled = false; btn.textContent = '갱신'; }); }   // 매출 > 광고 > [배너 일정]
     btn.disabled = true; btn.textContent = '갱신 중…';
     var jobs = [kxLoadSales(true)];
     if (VIEW === 'seminar') { jobs.push(kxLoadWeb(true)); jobs.push(kxLoadEnt(true)); KX.na = null; jobs.push(kxLoadNa()); if (KX.tab.seminar === 'tf') jobs.push(tfLoad(true)); }
@@ -6695,7 +6696,7 @@ a.hcard:hover { border-color: var(--accent); }
       if (VIEW === 'points') renderKxPoints(box);
       else if (VIEW === 'seminar') { if (KX.tab.seminar === 'tf') renderKxTf(box); else renderKxWeb(box); }
       else if (VIEW === 'conf') renderKxConf(box);
-      else if (VIEW === 'ads') renderKxAds(box);
+      else if (VIEW === 'ads') { if (KX.tab.ads === 'banner') renderSads(); else renderKxAds(box); }
     } catch (e) { box.innerHTML = '<p class="empty">화면을 그리지 못했습니다: ' + esc(e.message || String(e)) + '</p>'; console.error(e); }
     kxBindRev(box);
   }
@@ -8300,13 +8301,17 @@ a.hcard:hover { border-color: var(--accent); }
   function sdPlName(p) { return p ? p.pageName + ' · ' + p.areaName : '(영역 정보 없음)'; }
   function sdCatLine(rows) { return SD_CATS.filter(function (c) { return c !== '미분류' || rows.some(function (o) { return o.cat === c; }); }).map(function (c) { return '<span class="sd-c" style="--c:' + sdColor(c) + '">' + c + ' ' + fmt(rows.filter(function (o) { return o.cat === c; }).length) + '</span>'; }).join(' '); }
 
+  function sdHost() { return VIEW === 'ads' ? $('#kxp_ads') : $('#sadsApp'); }   // 현황 > 광고 또는 매출 > 광고 > [배너 일정] 탭
   function renderSads() {
-    var box = $('#sadsApp'); if (!box) return;
+    if (VIEW === 'ads' ? !(kxOn() && KX.tab.ads === 'banner') : VIEW !== 'sads') return;
+    var box = sdHost(); if (!box) return;
+    var other = box.id === 'sadsApp' ? $('#kxp_ads') : $('#sadsApp'); if (other && other.querySelector('.sd-bar')) other.innerHTML = '';   // 같은 화면 id가 두 곳에 생기지 않게
+    if (VIEW === 'ads' && sdCan() && !SD.data[SD.y || +sdToday().slice(0, 4)] && !SD.busy && !SD.err) { setTimeout(function () { sdLoad(false); }, 0); }
     if (!sdCan()) { box.innerHTML = '<div class="card soon"><h2>광고 현황</h2><p>최고 관리자가 [계정 관리]에서 지정한 사람만 볼 수 있습니다.</p></div>'; return; }
     if (!SD.y) SD.y = +sdToday().slice(0, 4);
     var D = SD.data[SD.y], cy = +sdToday().slice(0, 4), yrs = [];
     for (var yy = cy + 1; yy >= 2024; yy--) yrs.push(yy);
-    $('#subtitle').textContent = '닥터빌 배너운영일정 연동 (OAS 배너 · 운영 팝업)' + (D && D.fetched ? ' · 조회 ' + new Date(D.fetched).toLocaleString('ko-KR', { hour12: false }) : '');
+    if (VIEW === 'sads') $('#subtitle').textContent = '닥터빌 배너운영일정 연동 (OAS 배너 · 운영 팝업)' + (D && D.fetched ? ' · 조회 ' + new Date(D.fetched).toLocaleString('ko-KR', { hour12: false }) : '');
     var head = '<div class="sd-bar"><label>연도 <select id="sdYear">' + yrs.map(function (v) { return '<option value="' + v + '"' + (v === SD.y ? ' selected' : '') + '>' + v + '년</option>'; }).join('') + '</select></label>' +
       '<button type="button" class="btn accent" id="sdRefresh"' + (SD.busy ? ' disabled' : '') + '>' + (SD.busy ? '불러오는 중… ' + esc(SD.prog) : '갱신') + '</button>' +
       '<span class="sd-note">' + (D ? '일정 ' + fmt(D.items.length) + '건 · 게재 영역 ' + fmt(D.pls.length) + '곳 · ' : '') + '1년을 분기별로 나눠 조회 · 일정은 저장하지 않고 이 화면에서만 보여줍니다 · 배너 등록·수정은 OAS·운영 팝업 관리에서</span></div>' +
