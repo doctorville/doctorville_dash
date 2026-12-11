@@ -5,6 +5,7 @@
 //   DOCTORVILLE_SCHEDULE_GATEWAY_KEY → apikey 헤더 · DOCTORVILLE_SCHEDULE_KEY → X-Schedule-Key 헤더 · DOCTORVILLE_SCHEDULE_URL (없으면 정의서 주소)
 // 요청 body { from: 'YYYY-MM-DD', to: 'YYYY-MM-DD', page_key?: 'main' } — 시작·종료일 포함, 최대 93일
 // 일정은 저장하지 않고 그대로 전달만 함 (Cache-Control: private, no-store). 키는 로그에 남기지 않음
+// 2026-12-11 환경 변수 등록 후 재배포
 import { cors, adminDb, whoami, readBody } from './_lib/common.js';
 
 const DEF_URL = 'https://ehuwrtpzsnyyybimnaxh.supabase.co/rest/v1/rpc/read_doctorville_banner_schedule';
