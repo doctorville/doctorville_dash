@@ -3,9 +3,11 @@
 --   실행 위치: 세미나 신청 사이트의 Supabase 프로젝트(lzwbqgexdgtsoihsifke) → SQL Editor → New query → 전체 붙여넣기 → Run
 --   (대시보드 Nhost가 아니라 '세미나 신청' Supabase 입니다. 재실행 가능)
 --
+--   대시보드 현황 > 세미나 화면이 브라우저에서 이 DB를 직접 읽습니다 (공개 anon 키 + 전용 조회 키).
+--   전용 조회 키 평문은 대시보드 DB(app_secrets, 내부 계정만 열람)에 'seminar_read_key' 로 보관 — 대시보드 [계정 관리 → 보안 키 설정]에서 등록
 --   대시보드 현황 > 세미나 화면이 쓰는 일정 항목만 돌려줍니다.
 --   돌려주지 않는 것: 금액·정산(단가·기본/최종 금액·심화설문 지급/청구), 신청자 계정·이름, 업체 담당자, 개인정보 동의, 질문 내용
---   열쇠: 전용 조회 키(평문은 Nhost 환경 변수 SEMINAR_READ_KEY 에만 보관, 여기에는 SHA-256 해시만 저장)
+--   열쇠: 전용 조회 키(여기에는 SHA-256 해시만 저장)
 -- =====================================================================
 
 -- 1) 조회 키 보관 표 (API로는 아무도 읽을 수 없음 — RLS 켬, 정책 없음)
@@ -29,8 +31,9 @@ begin
 end $$;
 revoke all on function public.make_dashboard_read_key(text, int) from public, anon, authenticated;
 
--- 3) 대시보드용 일정 조회 (요청 헤더 x-dashboard-key 확인, 최대 93일)
-create or replace function public.read_dashboard_seminars(p_from date, p_to date)
+-- 3) 대시보드용 일정 조회 (조회 키 p_key 확인, 최대 93일)
+drop function if exists public.read_dashboard_seminars(date, date);
+create or replace function public.read_dashboard_seminars(p_from date, p_to date, p_key text default null)
 returns table (
   id uuid, slot_key text, event_date date, meal text, slot smallint,
   start_time text, end_time text, time_text text,
@@ -42,8 +45,7 @@ returns table (
 )
 language plpgsql stable security definer set search_path = public as $$
 declare
-  hdr json := nullif(current_setting('request.headers', true), '')::json;
-  k text := coalesce(hdr ->> 'x-dashboard-key', '');
+  k text := coalesce(p_key, '');
 begin
   if k = '' or not exists (
     select 1 from dashboard_read_keys d
@@ -72,9 +74,9 @@ begin
   where a.event_date between p_from and p_to
   order by a.event_date, a.meal, coalesce(nullif(a.start_time, ''), '99'), a.slot;
 end $$;
-revoke all on function public.read_dashboard_seminars(date, date) from public, authenticated;
-grant execute on function public.read_dashboard_seminars(date, date) to anon;
+revoke all on function public.read_dashboard_seminars(date, date, text) from public, authenticated;
+grant execute on function public.read_dashboard_seminars(date, date, text) to anon, authenticated;
 
--- 4) 키 만들기 (아래 한 줄을 따로 실행 → 나온 값을 복사해 Nhost 환경 변수 SEMINAR_READ_KEY 에 붙여넣기)
+-- 4) 키 만들기 (아래 한 줄을 따로 실행 → 나온 값을 복사해 대시보드 [계정 관리 → 보안 키 설정]의 '세미나 신청 DB 조회 키'에 붙여넣기)
 -- select public.make_dashboard_read_key('doctorville_dash', 365);
 -- 키 폐기: delete from public.dashboard_read_keys where label = 'doctorville_dash';
