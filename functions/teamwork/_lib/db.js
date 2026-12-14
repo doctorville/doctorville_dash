@@ -28,6 +28,7 @@ export const RPCS={
  generate_summary_report_document:{args:{document_kind:'text',document_period:'text',metric_summary:'jsonb'},returns:'row'},
  save_report_advisory:{args:{document_id:'uuid',advisory_text:'text'},returns:'row'},
  save_report_edits:{args:{document_id:'uuid',edits:'jsonb',advisory_text:'text'},returns:'row'},
+ attach_report_details:{args:{document_id:'uuid',details:'jsonb'},returns:'row'},
  admin_member_accounts:{args:{},returns:'rows'},
  dashboard_profile:{args:{},returns:'rows'},
  dashboard_datasets:{args:{dataset_keys:'text[]'},returns:'rows'},
