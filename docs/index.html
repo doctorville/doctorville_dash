@@ -864,7 +864,6 @@ body.view-conf #memberMain, body.view-conf .member-only, body.view-conf #pdfBtn 
 .schtbl tr.click { cursor: pointer; }
 .schtbl tr.click:hover td { background: rgba(47,128,255,.06); }
 .schtbl tr.hid td { color: var(--muted); }
-#schAddDay { align-self: flex-end; }
 .modal textarea { font: inherit; font-size: 14px; padding: 9px 11px; border: 1px solid var(--axis); border-radius: 8px; background: var(--surface); color: var(--ink); resize: vertical; }
 .modal .xr input, .modal .xr select { width: 100%; }
 .modal button.danger-btn { color: var(--down); border-color: color-mix(in srgb, var(--down) 40%, transparent); }
@@ -1807,15 +1806,15 @@ a.hcard:hover { border-color: var(--accent); }
   <div class="wrap" id="schedApp">
     <section>
       <div class="sec-head">
-        <div class="cal-head"><button type="button" class="btn" id="schPrev" aria-label="이전 달">‹</button><h2 id="schMonth"></h2><button type="button" class="btn" id="schNext" aria-label="다음 달">›</button><button type="button" class="btn" id="schToday">오늘</button><button type="button" class="btn accent" id="schAdd">+ 세미나 등록</button></div>
+        <div class="cal-head"><button type="button" class="btn" id="schPrev" aria-label="이전 달">‹</button><h2 id="schMonth"></h2><button type="button" class="btn" id="schNext" aria-label="다음 달">›</button><button type="button" class="btn" id="schToday">오늘</button></div>
         <ul class="legend cal-legend" id="schLegend"></ul>
       </div>
       <p class="anote warn" id="schEntErr" hidden></p>
       <div class="cal" id="schCal" aria-label="세미나 편성 달력"></div>
-      <p class="anote">하루를 점심 이전(15시 전)·점심 이후(15시부터) 5칸씩 나눠 편성표의 세미나를 시간순으로 표시합니다. 5건을 넘으면 '+n건'으로 줄여 보여 주며, 날짜를 누르면 아래에 전체 상세가 나옵니다. 점선 칸은 예측·가예약 건, 파란 테두리 칸은 대시보드에서 등록·수정한 건입니다. [+ 세미나 등록]이나 일별 상세의 행을 눌러 DB에 직접 등록·수정할 수 있습니다.</p>
+      <p class="anote">세미나 신청 사이트(doctorville-seminar) DB의 일정을 점심·저녁 5칸씩 시간순으로 표시합니다. 5건을 넘으면 '+n건'으로 줄여 보여 주며, 날짜를 누르면 아래에 전체 상세가 나옵니다. 점선 칸은 아직 확정 전(신청·검토중·조정)인 건입니다. 취소된 일정은 달력에서 빼고 일별 상세에만 줄을 그어 표시합니다. 일정 등록·수정은 세미나 신청 사이트에서 합니다.</p>
     </section>
     <section id="schDetailSec">
-      <div class="sec-head"><div><h2 id="schDetailTitle">일별 상세</h2><p>편성표 (2026) RAW 탭 + 대시보드 등록·수정(DB) · 행을 누르면 수정 · 업체 담당자 정보는 가져오지 않습니다</p></div><button type="button" class="btn" id="schAddDay" hidden>+ 이 날짜에 등록</button></div>
+      <div class="sec-head"><div><h2 id="schDetailTitle">일별 상세</h2><p>세미나 신청 DB 직접 조회 · 보기 전용 · 금액·정산, 신청자 계정, 업체 담당자 정보는 가져오지 않습니다</p></div></div>
       <div class="card"><div id="schDetail"></div></div>
     </section>
   </div>
@@ -2394,27 +2393,10 @@ a.hcard:hover { border-color: var(--accent); }
       <li>협력사 계정에는 세미나 요약 파일 키만 열립니다</li>
     </ul>
     <input id="ghTok" type="password" placeholder="시스템 비밀번호" autocomplete="off">
+    <p style="margin-top:12px"><b>세미나 신청 DB 조회 키</b> (현황 &gt; 세미나) — 세미나 Supabase SQL Editor에서 <code>select public.make_dashboard_read_key('doctorville_dash', 365);</code> 로 만든 값. 이 키만 바꿀 때는 위 시스템 비밀번호를 비워 두고 저장합니다.</p>
+    <input id="ghSemKey" type="password" placeholder="세미나 신청 DB 조회 키 (선택)" autocomplete="off">
     <div class="err" id="ghErr"></div>
     <div class="row"><button type="button" id="ghCancel">취소</button><button type="submit" class="ok" id="ghOk">저장</button></div>
-  </form>
-</div>
-<div class="modal-bg" id="seModal">
-  <form class="modal wide cfm sem" id="seForm" autocomplete="off">
-    <h3 id="seTitle">세미나 등록</h3>
-    <p id="seDesc"></p>
-    <div class="xr"><label>날짜 *<input id="seDate" type="date"></label><label>시간<input id="seTime" type="time"></label></div>
-    <div class="xr"><label>상태<select id="se_status"><option value="">–</option><option>확정</option><option>예측</option><option>가예약</option><option>취소</option><option>완료</option></select></label><label>유형<select id="se_type"><option value="">–</option><option>웹심포지엄</option><option>라이브세미나</option><option>심포지엄</option><option>아카데미</option><option>기타</option></select></label></div>
-    <div class="xr"><label>송출형태<input id="se_tx" type="text" maxlength="40" placeholder="예: 라이브, 사전녹화"></label><label>구분<select id="se_io"><option value="">–</option><option>내부</option><option>외부</option></select></label></div>
-    <div class="xr"><label>회사<input id="se_company" type="text" maxlength="80"></label><label>카테고리<input id="se_cat" type="text" maxlength="60"></label></div>
-    <label class="fl">품목<input id="se_product" type="text" maxlength="120"></label>
-    <label class="fl">행사명 *<input id="se_title" type="text" maxlength="200"></label>
-    <label class="fl">연제<input id="se_topic" type="text" maxlength="300"></label>
-    <div class="xr"><label>강사명(소속)<input id="se_speaker" type="text" maxlength="200"></label><label>장소<input id="se_place" type="text" maxlength="120"></label></div>
-    <div class="xr"><label>채널<input id="se_channel" type="text" maxlength="40"></label><label>PM<input id="se_pm" type="text" maxlength="40"></label></div>
-    <div class="xr"><label>PM(내부)<input id="se_pmIn" type="text" maxlength="40"></label><label>신청자수<input id="se_apply" type="text" maxlength="20"></label></div>
-    <div class="xr"><label>참석자수<input id="se_attend" type="text" maxlength="20"></label><span></span></div>
-    <div class="err" id="seErr"></div>
-    <div class="row"><button type="button" id="seDel" class="danger-btn" hidden>삭제</button><button type="button" id="seRevert" hidden>시트 값으로 되돌리기</button><span style="flex:1"></span><button type="button" id="seCancel">취소</button><button type="submit" class="ok" id="seOk">저장</button></div>
   </form>
 </div>
 <div class="modal-bg" id="cfModal">
@@ -3087,11 +3069,20 @@ a.hcard:hover { border-color: var(--accent); }
   }
   // ---- 보안 키 설정 (최고 관리자): 시스템 비밀번호 → 저장소 파일 키 확인 → app_secrets 저장 ----
   function keyForm() {
-    var m = $('#ghModal'); $('#ghTok').value = ''; $('#ghErr').textContent = ''; m.classList.add('show'); $('#ghTok').focus();
+    var m = $('#ghModal'); $('#ghTok').value = ''; $('#ghSemKey').value = ''; $('#ghErr').textContent = ''; m.classList.add('show'); $('#ghTok').focus();
     $('#ghCancel').onclick = function () { m.classList.remove('show'); };
     $('#ghForm').onsubmit = function (ev) {
       ev.preventDefault();
-      var pw = $('#ghTok').value, ok = $('#ghOk'), main, part = null;
+      var pw = $('#ghTok').value, ok = $('#ghOk'), main, part = null, sem = $('#ghSemKey').value.trim();
+      if (!pw && sem) {   // 세미나 신청 DB 조회 키만 저장
+        if (!/^[0-9a-f]{32,128}$/i.test(sem)) { $('#ghErr').textContent = '세미나 신청 DB 조회 키 형식이 아닙니다 (영문·숫자 48자).'; return; }
+        ok.disabled = true; ok.textContent = '저장 중…';
+        SB.from('app_secrets').upsert([{ key: 'seminar_read_key', value: sem, scope: 'internal' }]).then(function (r) { if (r.error) throw r.error; })
+          .then(loadSecrets).then(function () { m.classList.remove('show'); toast('세미나 신청 DB 조회 키를 저장했습니다.'); SCH.data = {}; if (VIEW === 'sched') loadSchedule(true); })
+          .catch(function (e) { $('#ghErr').textContent = '저장하지 못했습니다: ' + (e.message || e); })
+          .then(function () { ok.disabled = false; ok.textContent = '저장'; });
+        return;
+      }
       if (!pw) { $('#ghErr').textContent = '시스템 비밀번호를 입력해 주세요.'; return; }
       if (!META) { $('#ghErr').textContent = '저장소 정보(meta.json)를 불러오지 못했습니다. 새로고침 해주세요.'; return; }
       ok.disabled = true; ok.textContent = '확인 중…'; $('#ghErr').textContent = '';
@@ -3106,6 +3097,7 @@ a.hcard:hover { border-color: var(--accent); }
       }).then(function () {
         var rows = [{ key: 'sys_password', value: pw, scope: 'internal' }, { key: 'main_key', value: main, scope: 'internal' }];
         if (part) rows.push({ key: 'part_key', value: part, scope: 'partner' });
+        if (sem) rows.push({ key: 'seminar_read_key', value: sem, scope: 'internal' });
         return SB.from('app_secrets').upsert(rows).then(function (r) { if (r.error) throw r.error; });
       }).then(loadSecrets).then(function () {
         m.classList.remove('show'); renderAccounts();
@@ -5562,121 +5554,125 @@ a.hcard:hover { border-color: var(--accent); }
   var DBPW = '\u0000db';   // 비밀번호 없이 DB 저장본만 읽는 경우의 표시값
   function needPw(msg, fresh) { if (PW) return Promise.resolve(PW); if (DB.on && !fresh) return Promise.resolve(DBPW); return askPw(msg).then(function (pw) { if (pw) PW = pw; return pw; }); }
 
-  // ===== 세미나 달력 =====
-  // 편성표(구글시트) 월별 조회 + DB(seminar_entries) 직접 등록·수정을 합쳐서 표시
-  //   kind new: 대시보드에서 새로 등록 / edit: 시트 건을 대시보드에서 수정(시트 [갱신] 후에도 수정값 유지) / hidden: 시트 건을 대시보드에서 숨김(삭제)
-  //   시트 건 식별: CID가 있으면 CID, 없으면 날짜|시간|행사명(원래 시트 값)
-  var SCH = { month: null, sel: null, data: {}, ent: {}, entErr: '', loading: false, err: '', view: {} };
-  var SCH_SPLIT = '15:00';   // 점심 이전 / 점심 이후 구분 기준 시각 (이 시각부터 점심 이후)
-  var SCH_TYPE = [['웹심포지엄', '--s1'], ['라이브세미나', '--s3'], ['심포지엄', '--s4'], ['아카데미', '--s5']];
-  var SE_FIELDS = ['status', 'type', 'tx', 'io', 'company', 'cat', 'product', 'title', 'topic', 'speaker', 'place', 'channel', 'pm', 'pmIn', 'apply', 'attend'];
-  function schColor(t) { t = t || ''; for (var i = 0; i < SCH_TYPE.length; i++) if (t.indexOf(SCH_TYPE[i][0]) >= 0) return 'var(' + SCH_TYPE[i][1] + ')'; return 'var(--muted)'; }
-  function schPlanned(r) { return /예측|가예약|미정/.test(r.status || ''); }
-  function schKey(r) { return r.cid ? 'cid:' + String(r.cid).trim() : 'r:' + r.date + '|' + (r.time || '') + '|' + String(r.title || r.company || '').trim(); }
-  function loadSchEntries(m) {
-    if (!SB || !INTERNAL) return Promise.resolve();
-    var from = m + '-01', to = monthAdd(m, 1) + '-01';
-    return sbq(SB.from('seminar_entries').select('*').or('and(date.gte.' + from + ',date.lt.' + to + '),sheet_month.eq.' + m))
-      .then(function (rows) { SCH.ent[m] = rows || []; SCH.entErr = ''; })
-      .catch(function (e) {
-        SCH.entErr = /seminar_entries|does not exist|schema cache/i.test(e.message || '') ? 'DB에 세미나 등록 표(seminar_entries)가 아직 없습니다. supabase/schema.sql 의 세미나 부분을 실행해 주세요.' : 'DB 등록 세미나를 불러오지 못했습니다: ' + (e.message || e);
-        SCH.ent[m] = SCH.ent[m] || [];
+  // ===== 세미나 현황 달력 (2026-12-14~) =====
+  // 원본: 세미나 신청 DB(doctorville-seminar Supabase)를 브라우저에서 직접 조회 — RPC read_dashboard_seminars(공개 anon 키 + 전용 조회 키)
+  //   조회 키는 대시보드 DB app_secrets 'seminar_read_key'(내부 계정만 열람, [계정 관리 → 보안 키 설정]에서 등록). 월 단위, 대시보드 DB에 저장하지 않음
+  //   세미나 DB 쪽 설정: 저장소 supabase/seminar_dashboard_read.sql
+  //   점심(L)·저녁(D) 끼니별 칸, 취소 건은 달력에서 제외(세미나 신청 사이트와 같은 규칙), 확정 전(신청·검토중·조정)은 점선
+  //   대시보드에서 세미나를 등록·수정하는 기능은 제거됨 (예전 등록분 seminar_entries 는 DB에 보존, 화면에는 표시 안 함)
+  var SCH = { month: null, sel: null, data: {}, loading: false, err: '', view: {} };
+  var SCH_TYPE = [['웹심포지움', '--s1'], ['라이브세미나', '--s3']];
+  var SCH_ST = { req: '신청', rev: '검토중', adj: '조정', ok: '확정' };
+  function schColor(t) { t = String(t || '').replace('웹심포지엄', '웹심포지움'); for (var i = 0; i < SCH_TYPE.length; i++) if (t.indexOf(SCH_TYPE[i][0]) >= 0) return 'var(' + SCH_TYPE[i][1] + ')'; return 'var(--muted)'; }
+  function schPlanned(r) { return r.st !== 'ok'; }
+  function schSpk(a) {
+    var all = (Array.isArray(a) ? a : []).filter(function (x) { return x && (x.spk || x.aff); });
+    var nm = function (x) { return (x.spk || '') + (x.aff ? ' (' + x.aff + ')' : ''); };
+    var ch = all.filter(function (x) { return x.role === 'chair'; })[0], out = [];
+    if (ch) out.push('[좌장] ' + nm(ch));
+    all.filter(function (x) { return x.role !== 'chair'; }).forEach(function (x) { out.push((x.chair === true ? '[좌장 겸 연자] ' : '') + nm(x)); });
+    return out.join(', ');
+  }
+  function schMap(x) {
+    var tm = x.start_time ? x.start_time + (x.end_time ? '~' + x.end_time : '') : '';
+    return {
+      id: x.id, date: x.event_date, meal: x.meal, slot: x.slot, time: x.start_time || '', timeText: tm || x.time_text || '',
+      st: x.status, status: (SCH_ST[x.status] || x.status || '') + (x.progress && x.progress !== '진행예정' ? ' · ' + x.progress : ''), progress: x.progress || '',
+      type: x.type || '', tx: x.mode || '', acad: x.acad || '', company: x.company || '', cat: x.category || '', product: [x.lead_item, x.item].filter(Boolean).join(' · '),
+      title: x.title || '', topic: x.topic || '', speaker: schSpk(x.speakers), place: x.place || '',
+      channel: x.platform ? x.platform + (x.platform_dv ? '' : ' (외부 단독)') : (x.channel || ''), vendor: x.vendor || '',
+      pm: x.pm || '', pmIn: x.pm_internal || '', apply: x.applicants != null ? String(x.applicants) : (x.recruit != null ? '모집 ' + x.recruit : ''), attend: x.attendees != null ? '참석 ' + x.attendees : '',
+      admin: !!x.admin_registered
+    };
+  }
+  var SEM_SB_URL = 'https://lzwbqgexdgtsoihsifke.supabase.co';
+  var SEM_SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6d2JxZ2V4ZGd0c29paHNpZmtlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMwODAwOTgsImV4cCI6MjEwODY1NjA5OH0.kQb3Z28ZvAXysWdqlX4Y8qX01QFgH3oXpIi5nsrmgx4';   // 세미나 신청 사이트(assets/config.js)에 공개된 anon 키
+  function schFetch(m) {
+    var last = new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate(), key = SECRETS.seminar_read_key;
+    if (!key) return Promise.reject(new Error(ROLE === 'super' ? '세미나 신청 DB 조회 키가 아직 없습니다. [계정 관리 → 보안 키 설정]에서 「세미나 신청 DB 조회 키」를 등록해 주세요.' : '세미나 신청 DB 조회 키가 아직 등록되지 않았습니다. 최고 관리자에게 문의해 주세요.'));
+    var url = (CONFIG.seminarSbUrl || SEM_SB_URL).replace(/\/+$/, '') + '/rest/v1/rpc/read_dashboard_seminars', anon = CONFIG.seminarSbAnon || SEM_SB_ANON;
+    return fetch(url, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json', apikey: anon, Authorization: 'Bearer ' + anon },
+      body: JSON.stringify({ p_from: m + '-01', p_to: m + '-' + (last < 10 ? '0' : '') + last, p_key: key }) })
+      .catch(function () { throw new Error('세미나 신청 DB(Supabase)에 연결하지 못했습니다. 네트워크를 확인해 주세요.'); })
+      .then(function (r) {
+        return r.json().catch(function () { return null; }).then(function (j) {
+          if (r.ok) return { fetchedAt: new Date().toISOString(), rows: Array.isArray(j) ? j : [] };
+          var msg = (j && (j.message || j.error)) || ('HTTP ' + r.status), code = j && j.code;
+          if (code === 'PGRST202' || /read_dashboard_seminars|Could not find the function/i.test(msg)) throw new Error('세미나 신청 DB에 대시보드 조회 함수가 아직 없습니다. 저장소 supabase/seminar_dashboard_read.sql 을 세미나 Supabase SQL Editor에서 실행해 주세요.');
+          if (code === '28000') throw new Error('세미나 신청 DB 조회 키가 맞지 않거나 만료되었습니다. 세미나 Supabase에서 키를 새로 만들어 [보안 키 설정]에 다시 등록해 주세요.');
+          throw new Error(msg);
+        });
       });
   }
   function loadSchedule(fresh, btn) {
-    if (!INTERNAL) return Promise.resolve();
+    if (!INTERNAL || !SB) return Promise.resolve();
     if (!SCH.month) SCH.month = todayYmd().slice(0, 7);
     var m = SCH.month;
-    if (!fresh && SCH.data[m] && SCH.ent[m]) { renderSchedule(); return Promise.resolve(); }
-    var sheet = function () {
-      if (!fresh && SCH.data[m]) return Promise.resolve();
-      if (!CONFIG.appsScriptUrl) { SCH.err = '구글시트 연동 주소(docs/data/config.json)가 설정되지 않았습니다.'; return Promise.resolve(); }
-      return needPw('편성표를 불러오려면 구글시트 연동 비밀번호를 입력해 주세요.', fresh).then(function (pw) {
-        if (!pw) return;
-        return api('schedule', { month: m, fresh: !!fresh }).then(function (res) {
-          if (!res.schedule) throw new Error('old_gs_status');
-          SCH.data[m] = res.schedule;
-          if (fresh) toast(monthLabel(m) + ' 편성표를 다시 불러왔습니다. 대시보드에서 수정한 건은 수정값을 유지합니다.');
-        }).catch(function (e) { if (e.code === 'unauthorized') PW = null; SCH.err = statusApiErr(e, '편성표를 불러오지 못했습니다'); if (VIEW === 'sched') toast(SCH.err, true, 12000); });
-      });
-    };
+    if (!fresh && SCH.data[m]) { renderSchedule(); return Promise.resolve(); }
     SCH.loading = true; SCH.err = ''; renderSchedule();
     if (btn) { btn.disabled = true; btn.textContent = '불러오는 중…'; }
-    return Promise.all([sheet(), loadSchEntries(m)]).then(function () {
-      SCH.loading = false; if (btn) { btn.disabled = false; btn.textContent = '갱신'; } renderSchedule();
-    });
+    return schFetch(m).then(function (d) {
+      SCH.data[m] = { fetchedAt: d.fetchedAt, rows: (d.rows || []).map(schMap) };
+      if (fresh) toast(monthLabel(m) + ' 세미나 일정을 세미나 신청 DB에서 다시 불러왔습니다.');
+    }).catch(function (e) { SCH.err = '세미나 일정을 불러오지 못했습니다: ' + (e.message || e); if (VIEW === 'sched') toast(SCH.err, true, 12000); })
+      .then(function () { SCH.loading = false; if (btn) { btn.disabled = false; btn.textContent = '갱신'; } renderSchedule(); });
   }
-  // 시트 행 + DB 등록·수정을 합친 이 달 목록
+  // 이 달 목록 (취소 건은 따로)
   function schRows(m) {
-    var sheet = (SCH.data[m] && SCH.data[m].rows) || [], ents = SCH.ent[m] || [], ov = {}, out = [], hidden = [];
-    ents.forEach(function (e) { if (e.sheet_key) ov[e.sheet_key] = e; });
-    sheet.forEach(function (r) {
-      var o = ov[schKey(r)];
-      if (o) { if (o.kind === 'hidden') hidden.push({ r: r, e: o }); return; }
-      out.push(Object.assign({}, r, { _src: 'sheet' }));
-    });
-    ents.forEach(function (e) {
-      if (e.kind === 'hidden' || !e.date || e.date.slice(0, 7) !== m) return;
-      out.push(Object.assign({}, e.fields || {}, { date: e.date, time: e.time || '', _src: e.kind, _ent: e }));
-    });
-    return { rows: out, hidden: hidden };
+    var all = (SCH.data[m] && SCH.data[m].rows) || [];
+    return { rows: all.filter(function (r) { return r.progress !== '취소'; }), canceled: all.filter(function (r) { return r.progress === '취소'; }) };
   }
   function renderSchedule() {
     if (VIEW !== 'sched') return;
     if (!SCH.month) SCH.month = todayYmd().slice(0, 7);
-    var m = SCH.month, d = SCH.data[m], mg = schRows(m), rows = mg.rows, by = {}, nDb = rows.filter(function (r) { return r._src !== 'sheet'; }).length;
-    SCH.view = { by: by, hidden: mg.hidden };
+    var m = SCH.month, d = SCH.data[m], mg = schRows(m), rows = mg.rows, by = {}, nOk = rows.filter(function (r) { return r.st === 'ok'; }).length;
+    SCH.view = { by: by };
     rows.forEach(function (r) { (by[r.date] || (by[r.date] = [])).push(r); });
-    Object.keys(by).forEach(function (k) { by[k].sort(function (a, b) { return (a.time || '99') < (b.time || '99') ? -1 : (a.time || '99') > (b.time || '99') ? 1 : 0; }); });
+    Object.keys(by).forEach(function (k) { by[k].sort(function (a, b) { var x = (a.meal === 'D' ? '1' : '0') + (a.time || '99') + a.slot, y = (b.meal === 'D' ? '1' : '0') + (b.time || '99') + b.slot; return x < y ? -1 : x > y ? 1 : 0; }); });
     $('#schMonth').textContent = monthLabel(m);
-    $('#subtitle').textContent = (d || SCH.ent[m]) ? '편성표 · ' + monthLabel(m) + ' 세미나 ' + rows.length + '건' + (nDb ? ' (대시보드 등록·수정 ' + nDb + '건)' : '') + (d ? ' · 시트 조회 ' + new Date(d.fetchedAt).toLocaleString('ko-KR', { hour12: false }) : '') : (SCH.loading ? '편성표를 불러오는 중…' : (SCH.err || '편성표'));
-    $('#srcLabel').textContent = d ? '데이터: 편성표 + DB 등록' : (SCH.ent[m] ? '데이터: DB 등록' : '');
-    $('#schEntErr').textContent = SCH.entErr; $('#schEntErr').hidden = !SCH.entErr;
+    $('#subtitle').textContent = d ? '세미나 신청 DB · ' + monthLabel(m) + ' 세미나 ' + rows.length + '건 (확정 ' + nOk + '건' + (mg.canceled.length ? ' · 취소 ' + mg.canceled.length + '건 제외' : '') + ') · 조회 ' + new Date(d.fetchedAt).toLocaleString('ko-KR', { hour12: false }) : (SCH.loading ? '세미나 일정을 불러오는 중…' : (SCH.err || '세미나 현황'));
+    $('#srcLabel').textContent = d ? '데이터: 세미나 신청 DB' : '';
+    $('#schEntErr').textContent = SCH.err; $('#schEntErr').hidden = !SCH.err;
     var t = todayYmd(), html = WD.map(function (w, i) { return '<div class="cal-wd' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + w + '</div>'; }).join('');
     calDays(m).forEach(function (day) {
       var list = by[day] || [], am = [], pm = [];
-      list.forEach(function (r) { ((r.time && r.time < SCH_SPLIT) ? am : pm).push(r); });   // 시간 없는 건은 점심 이후로
+      list.forEach(function (r) { (r.meal === 'D' ? pm : am).push(r); });
       var slots = function (arr) {
         var h = '';
         for (var i = 0; i < 5; i++) {
           if (i === 4 && arr.length > 5) { h += '<span class="slot more">+' + (arr.length - 4) + '건</span>'; break; }
           var r = arr[i];
-          h += r ? '<span class="slot' + (schPlanned(r) ? ' plan' : '') + (r._src !== 'sheet' ? ' db' : '') + '" style="--c:' + schColor(r.type) + '" title="' + esc((r.time || '') + ' ' + (r.company || '') + ' · ' + (r.title || '') + (r._src === 'new' ? ' (대시보드 등록)' : r._src === 'edit' ? ' (대시보드 수정)' : '')) + '"><b>' + esc(r.time || '–') + '</b>' + esc(r.company || r.title || '') + '</span>' : '<span class="slot empty"></span>';
+          h += r ? '<span class="slot' + (schPlanned(r) ? ' plan' : '') + '" style="--c:' + schColor(r.type) + '" title="' + esc((r.timeText || '') + ' ' + (r.company || '') + ' · ' + (r.title || r.topic || '') + ' · ' + r.status) + '"><b>' + esc(r.time || '–') + '</b>' + esc(r.company || r.title || '') + '</span>' : '<span class="slot empty"></span>';
         }
         return h;
       };
       var out = day.slice(0, 7) !== m, dow = new Date(day + 'T00:00:00').getDay();
       html += '<button type="button" class="cal-day' + (out ? ' out' : '') + (day === t ? ' today' : '') + (day === SCH.sel ? ' sel' : '') + (dow === 0 ? ' sun' : dow === 6 ? ' sat' : '') + '" data-day="' + day + '">' +
         '<span class="cal-dn">' + (+day.slice(8)) + (list.length ? '<em>' + list.length + '건</em>' : '') + '</span>' +
-        (out ? '' : '<span class="cal-ampm"><span class="col"><i>점심 이전</i>' + slots(am) + '</span><span class="col"><i>점심 이후</i>' + slots(pm) + '</span></span>') + '</button>';
+        (out ? '' : '<span class="cal-ampm"><span class="col"><i>점심</i>' + slots(am) + '</span><span class="col"><i>저녁</i>' + slots(pm) + '</span></span>') + '</button>';
     });
     $('#schCal').innerHTML = html;
     $('#schCal').classList.toggle('loading', SCH.loading);
-    // 유형 범례
-    $('#schLegend').innerHTML = SCH_TYPE.map(function (x) { return '<li><i style="background:var(' + x[1] + ')"></i>' + x[0] + '</li>'; }).join('') + '<li><i class="dash"></i>예측·가예약</li><li><i class="dbm"></i>대시보드 등록·수정</li>';
-    renderSchDetail(by, mg.hidden);
+    $('#schLegend').innerHTML = SCH_TYPE.map(function (x) { return '<li><i style="background:var(' + x[1] + ')"></i>' + x[0] + '</li>'; }).join('') + '<li><i class="dash"></i>확정 전 (신청·검토중·조정)</li>';
+    renderSchDetail(by, mg.canceled);
   }
-  function renderSchDetail(by, hidden) {
+  function renderSchDetail(by, canceled) {
     var day = SCH.sel, host = $('#schDetail');
-    $('#schAddDay').hidden = !(day && day.slice(0, 7) === SCH.month);
-    if (!day || day.slice(0, 7) !== SCH.month) { host.innerHTML = '<div class="empty">달력에서 날짜를 누르면 그날 편성된 세미나의 상세 내용이 여기에 표시됩니다. 행을 누르면 수정할 수 있습니다.</div>'; $('#schDetailTitle').textContent = '일별 상세'; return; }
-    var list = (by || {})[day] || [], hid = (hidden || []).filter(function (h) { return h.r.date === day; });
-    $('#schDetailTitle').textContent = dayLabel(day) + ' · 세미나 ' + list.length + '건';
-    if (!list.length && !hid.length) { host.innerHTML = '<div class="empty">이 날짜에 편성된 세미나가 없습니다. [이 날짜에 등록]으로 추가할 수 있습니다.</div>'; return; }
+    if (!day || day.slice(0, 7) !== SCH.month) { host.innerHTML = '<div class="empty">달력에서 날짜를 누르면 그날 세미나의 상세 내용이 여기에 표시됩니다.</div>'; $('#schDetailTitle').textContent = '일별 상세'; return; }
+    var list = (by || {})[day] || [], cx = (canceled || []).filter(function (r) { return r.date === day; });
+    $('#schDetailTitle').textContent = dayLabel(day) + ' · 세미나 ' + list.length + '건' + (cx.length ? ' (취소 ' + cx.length + '건)' : '');
+    if (!list.length && !cx.length) { host.innerHTML = '<div class="empty">이 날짜에 신청·편성된 세미나가 없습니다.</div>'; return; }
+    var row = function (r, c) {
+      return '<tr' + (c ? ' class="hid"' : '') + '><td class="tm">' + esc(r.timeText || '–') + '<small>' + (r.meal === 'D' ? '저녁' : '점심') + ' ' + r.slot + '번</small></td><td><span class="st' + (schPlanned(r) ? ' plan' : '') + '">' + esc(r.status || '–') + '</span></td>' +
+        '<td><span class="tp" style="--c:' + schColor(r.type) + '">' + esc(r.type || '–') + '</span><small>' + esc(r.tx || '') + '</small></td>' +
+        '<td>' + esc(r.acad || '–') + '</td>' +
+        '<td><b>' + esc(r.company || '–') + '</b><small>' + esc([r.cat, r.product].filter(Boolean).join(' · ')) + '</small></td>' +
+        '<td class="ttl">' + (c ? '<s>' : '') + '<b>' + esc(r.title || r.topic || '–') + '</b>' + (r.title && r.topic ? '<small>' + esc(r.topic) + '</small>' : '') + (c ? '</s>' : '') + '</td>' +
+        '<td class="wrapc">' + esc(r.speaker || '–') + '</td><td class="wrapc">' + esc(r.place || '–') + '</td><td>' + esc(r.channel || '–') + (r.vendor ? '<small>외주 ' + esc(r.vendor) + '</small>' : '') + '</td>' +
+        '<td>' + esc(r.pm || '–') + (r.pmIn ? '<small>내부 ' + esc(r.pmIn) + '</small>' : '') + '</td><td class="num">' + esc(r.apply || '–') + '<small>' + esc(r.attend || '') + '</small></td></tr>';
+    };
     host.innerHTML = '<div class="yoy-wrap"><table class="schtbl"><thead><tr><th>시간</th><th>상태</th><th>유형 · 송출</th><th>구분</th><th>회사 · 품목</th><th>행사명 · 연제</th><th>강사</th><th>장소</th><th>채널</th><th>PM</th><th>신청 / 참석</th></tr></thead><tbody>' +
-      list.map(function (r, i) {
-        return '<tr class="click" data-i="' + i + '" title="눌러서 수정"><td class="tm">' + esc(r.time || r.timeText || '–') + (r._src === 'new' ? '<small class="dbtag">DB 등록</small>' : r._src === 'edit' ? '<small class="dbtag">DB 수정</small>' : '') + '</td><td><span class="st' + (schPlanned(r) ? ' plan' : '') + '">' + esc(r.status || '–') + '</span></td>' +
-          '<td><span class="tp" style="--c:' + schColor(r.type) + '">' + esc(r.type || '–') + '</span><small>' + esc(r.tx || '') + '</small></td>' +
-          '<td>' + (r.io ? '<span class="io-chip io-' + (r.io === '내부' ? 'in' : 'out') + '">' + esc(r.io) + '</span>' : '–') + '</td>' +
-          '<td><b>' + esc(r.company || '–') + '</b><small>' + esc([r.cat, r.product || r.lead].filter(Boolean).join(' · ')) + '</small></td>' +
-          '<td class="ttl"><b>' + esc(r.title || '–') + '</b>' + (r.topic && r.topic !== '-' ? '<small>' + esc(r.topic) + '</small>' : '') + '</td>' +
-          '<td class="wrapc">' + esc(r.speaker || '–') + '</td><td class="wrapc">' + esc(r.place || '–') + '</td><td>' + esc(r.channel || '–') + '</td>' +
-          '<td>' + esc(r.pm || '–') + (r.pmIn ? '<small>내부 ' + esc(r.pmIn) + '</small>' : '') + '</td><td class="num">' + esc(r.apply || '–') + '<small>' + esc(r.attend || '') + '</small></td></tr>';
-      }).join('') +
-      hid.map(function (h, i) {
-        return '<tr class="hid"><td class="tm">' + esc(h.r.time || '–') + '<small class="dbtag">숨김</small></td><td colspan="9"><s>' + esc((h.r.company ? h.r.company + ' · ' : '') + (h.r.title || '')) + '</s> <small>대시보드에서 삭제한 시트 건</small></td><td><button type="button" class="btn sm" data-restore="' + i + '">복원</button></td></tr>';
-      }).join('') + '</tbody></table></div>';
-    SCH.view.dayList = list; SCH.view.dayHidden = hid;
+      list.map(function (r) { return row(r, false); }).join('') + cx.map(function (r) { return row(r, true); }).join('') + '</tbody></table></div>';
   }
   $('#schCal').addEventListener('click', function (ev) {
     var b = ev.target.closest('.cal-day'); if (!b) return;
@@ -5685,88 +5681,9 @@ a.hcard:hover { border-color: var(--accent); }
     SCH.sel = day; renderSchedule();
     $('#schDetailSec').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
-  $('#schDetail').addEventListener('click', function (ev) {
-    var rb = ev.target.closest('button[data-restore]');
-    if (rb) { var h = SCH.view.dayHidden[+rb.dataset.restore]; if (h) seRestore(h.e, rb); return; }
-    var tr = ev.target.closest('tr[data-i]'); if (!tr) return;
-    var r = SCH.view.dayList[+tr.dataset.i]; if (r) seForm(r);
-  });
   $('#schPrev').addEventListener('click', function () { SCH.month = monthAdd(SCH.month, -1); SCH.sel = null; renderSchedule(); loadSchedule(false); });
   $('#schNext').addEventListener('click', function () { SCH.month = monthAdd(SCH.month, 1); SCH.sel = null; renderSchedule(); loadSchedule(false); });
   $('#schToday').addEventListener('click', function () { SCH.month = todayYmd().slice(0, 7); SCH.sel = todayYmd(); renderSchedule(); loadSchedule(false); });
-  $('#schAdd').addEventListener('click', function () { seForm(null, SCH.sel && SCH.sel.slice(0, 7) === SCH.month ? SCH.sel : (SCH.month === todayYmd().slice(0, 7) ? todayYmd() : SCH.month + '-01')); });
-  $('#schAddDay').addEventListener('click', function () { if (SCH.sel) seForm(null, SCH.sel); });
-
-  // ---- 세미나 등록·수정 (DB seminar_entries) ----
-  function seUser() { return USER ? USER.name + '(' + USER.id + ')' : ''; }
-  function seReload(months) {
-    var u = {}; months.forEach(function (x) { if (x) u[x] = 1; });
-    return Promise.all(Object.keys(u).map(loadSchEntries)).then(renderSchedule);
-  }
-  function seRestore(e, btn) {
-    if (!window.confirm('숨긴 시트 건을 다시 표시할까요?')) return;
-    if (btn) btn.disabled = true;
-    sbq(SB.from('seminar_entries').delete().eq('id', e.id)).then(function () { toast('시트 건을 다시 표시합니다.'); return seReload([e.sheet_month, e.date && e.date.slice(0, 7)]); })
-      .catch(function (er) { toast('복원하지 못했습니다: ' + (er.message || er), true); if (btn) btn.disabled = false; });
-  }
-  function seSetSelect(sel, v) {
-    if (v && ![].some.call(sel.options, function (o) { return o.value === v; })) { var o = document.createElement('option'); o.value = v; o.textContent = v; o.dataset.extra = '1'; sel.appendChild(o); }
-    sel.value = v || '';
-  }
-  function seForm(r, day) {
-    var m = $('#seModal'), src = r ? r._src : 'add', ent = r && r._ent;
-    m.querySelectorAll('option[data-extra]').forEach(function (o) { o.remove(); });
-    $('#seTitle').textContent = !r ? '세미나 등록' : '세미나 수정';
-    $('#seDesc').textContent = !r ? '대시보드에서 직접 등록한 세미나는 DB에만 저장되며 구글시트 편성표에는 쓰지 않습니다.'
-      : src === 'sheet' ? '편성표(구글시트)에서 불러온 건입니다. 여기서 수정하면 DB에 저장되고, 시트를 [갱신]해도 수정한 값이 유지됩니다.'
-      : src === 'edit' ? '편성표 건을 대시보드에서 수정한 상태입니다.' + (ent && ent.updated_by ? ' 최근 수정 ' + ent.updated_by + ' ' + new Date(ent.updated_at).toLocaleString('ko-KR', { hour12: false }) : '')
-      : '대시보드에서 등록한 건입니다.' + (ent && ent.created_by ? ' 등록 ' + ent.created_by : '') + (ent && ent.updated_by && ent.updated_at ? ' · 최근 수정 ' + ent.updated_by + ' ' + new Date(ent.updated_at).toLocaleString('ko-KR', { hour12: false }) : '');
-    $('#seDate').value = r ? r.date : (day || ''); $('#seTime').value = r ? (r.time || '') : '';
-    SE_FIELDS.forEach(function (f) { var el = $('#se_' + f); if (!el) return; if (el.tagName === 'SELECT') seSetSelect(el, r ? r[f] || '' : (f === 'status' ? '확정' : '')); else el.value = r ? r[f] || '' : ''; });
-    $('#seErr').textContent = '';
-    $('#seDel').hidden = !r; $('#seDel').textContent = src === 'new' ? '삭제' : '삭제(숨김)';
-    $('#seRevert').hidden = src !== 'edit';
-    m.classList.add('show'); (r ? $('#se_title') : $('#seDate')).focus();
-    var busy = function (on, txt) { ['#seOk', '#seDel', '#seRevert'].forEach(function (q) { $(q).disabled = on; }); $('#seOk').textContent = on && txt ? txt : '저장'; };
-    var done = function (msg, months) { m.classList.remove('show'); toast(msg); return seReload(months); };
-    var oldMonth = r ? (ent ? ent.sheet_month || (ent.date || '').slice(0, 7) : r.date.slice(0, 7)) : null;
-    $('#seCancel').onclick = function () { m.classList.remove('show'); };
-    $('#seRevert').onclick = function () {
-      if (!window.confirm('대시보드에서 수정한 내용을 지우고 편성표(시트) 값으로 되돌릴까요?')) return;
-      busy(true, '처리 중…');
-      sbq(SB.from('seminar_entries').delete().eq('id', ent.id)).then(function () { return done('시트 값으로 되돌렸습니다.', [ent.sheet_month, ent.date.slice(0, 7)]); })
-        .catch(function (er) { $('#seErr').textContent = '되돌리지 못했습니다: ' + (er.message || er); }).then(function () { busy(false); });
-    };
-    $('#seDel').onclick = function () {
-      var name = (r.company ? r.company + ' · ' : '') + (r.title || '');
-      if (!window.confirm(src === 'new' ? '「' + name + '」 세미나를 삭제할까요?' : '「' + name + '」 건을 달력에서 숨길까요? (편성표 원본은 그대로이며, 일별 상세에서 다시 복원할 수 있습니다)')) return;
-      busy(true, '삭제 중…');
-      var p = src === 'new' ? sbq(SB.from('seminar_entries').delete().eq('id', ent.id))
-        : src === 'edit' ? sbq(SB.from('seminar_entries').update({ kind: 'hidden', updated_by: seUser() }).eq('id', ent.id))
-        : sbq(SB.from('seminar_entries').insert({ kind: 'hidden', sheet_key: schKey(r), sheet_month: r.date.slice(0, 7), date: r.date, time: r.time || '', fields: seFieldsOf(r), created_by: seUser(), updated_by: seUser() }));
-      p.then(function () { return done(src === 'new' ? '세미나를 삭제했습니다.' : '달력에서 숨겼습니다. 일별 상세에서 복원할 수 있습니다.', [oldMonth, r.date.slice(0, 7)]); })
-        .catch(function (er) { $('#seErr').textContent = '삭제하지 못했습니다: ' + (er.message || er); }).then(function () { busy(false); });
-    };
-    $('#seForm').onsubmit = function (ev) {
-      ev.preventDefault();
-      var date = $('#seDate').value, time = $('#seTime').value, f = {};
-      SE_FIELDS.forEach(function (k) { var el = $('#se_' + k); if (el) f[k] = String(el.value || '').trim(); });
-      var err = !date ? '날짜를 입력해 주세요.' : !f.title && !f.company ? '행사명 또는 회사를 입력해 주세요.' : '';
-      $('#seErr').textContent = err; if (err) return;
-      busy(true, '저장 중…');
-      var row = { date: date, time: time || '', fields: f, updated_by: seUser() }, p;
-      if (src === 'add') { row.kind = 'new'; row.created_by = seUser(); p = sbq(SB.from('seminar_entries').insert(row)); }
-      else if (src === 'sheet') {
-        var keep = {}; ['cid', 'no', 'vendor', 'lead', 'survey', 'surveyN', 'timeText'].forEach(function (k) { if (r[k]) keep[k] = r[k]; });
-        row.fields = Object.assign(keep, f); row.kind = 'edit'; row.sheet_key = schKey(r); row.sheet_month = r.date.slice(0, 7); row.created_by = seUser();
-        p = sbq(SB.from('seminar_entries').upsert(row, { onConflict: 'sheet_key' }));
-      } else { row.fields = Object.assign({}, ent.fields || {}, f); p = sbq(SB.from('seminar_entries').update(row).eq('id', ent.id)); }
-      p.then(function () { SCH.sel = date; return done(src === 'add' ? '세미나를 등록했습니다.' : '세미나를 수정했습니다.', [oldMonth, date.slice(0, 7)]); })
-        .then(function () { if (date.slice(0, 7) !== SCH.month) { SCH.month = date.slice(0, 7); loadSchedule(false); } })
-        .catch(function (er) { $('#seErr').textContent = '저장하지 못했습니다: ' + (er.message || er); }).then(function () { busy(false); });
-    };
-  }
-  function seFieldsOf(r) { var f = {}; SE_FIELDS.concat(['cid', 'no']).forEach(function (k) { if (r[k]) f[k] = r[k]; }); return f; }
 
   // ===== 컨퍼런스 달력 =====
   var CF = { month: null, events: null, loading: false, err: '', src: 'all', gc: {}, gcErr: {}, gcLoading: {}, view: [] };
@@ -9346,7 +9263,7 @@ a.hcard:hover { border-color: var(--accent); }
       { k: 'act', n: '닥터빌 활동성', run: raLoader(function () { return loadActivity(true); }, function () { return A_ERR(); }) },
       { k: 'sales', n: '닥터빌 매출', run: raLoader(function () { return loadSales(true); }, function () { return SL.err; }) },
       { k: 'ads', n: '닥터빌 광고', run: raLoader(function () { return loadAds(true); }, function () { return AD.err; }, function () { return AD.data ? 'Raw ' + fmt(AD.data.rows) + '행' : ''; }) },
-      { k: 'sched', n: '세미나 현황 (' + monthLabel(SCH.month || m) + ' 편성표)', run: raLoader(function () { return loadSchedule(true); }, function () { return SCH.err; }) },
+      { k: 'sched', n: '세미나 현황 (' + monthLabel(SCH.month || m) + ' 세미나 신청 DB)', run: raLoader(function () { return loadSchedule(true); }, function () { return SCH.err; }) },
       { k: 'conf', n: '컨퍼런스 · 마케팅팀 캘린더', run: raLoader(function () { return loadConf(true); }, function () { return CF.err || (CF.gcErr && CF.gcErr[CF.month]) || ''; }) }
     ];
     var LB = [
@@ -9507,9 +9424,9 @@ a.hcard:hover { border-color: var(--accent); }
   // 화면 밖 데이터가 필요한 메뉴 (달력·카드형 목록)
   var XL_EXTRA = {
     sched: function () {
-      var m = SCH.month, rows = (schRows(m).rows || []).slice().sort(function (a, b) { return (a.date + (a.time || '99')) < (b.date + (b.time || '99')) ? -1 : 1; });
-      return [{ name: monthLabel(m) + ' 세미나 목록', rows: [xlRow(['날짜', '시간', '상태', '유형', '송출', '구분', '회사', '카테고리', '품목·리드', '행사명', '연제', '강사', '장소', '채널', 'PM', '신청', '참석', '출처'], 1)].concat(rows.map(function (r) {
-        return xlRow([r.date || '', r.time || r.timeText || '', r.status || '', r.type || '', r.tx || '', r.io || '', r.company || '', r.cat || '', r.product || r.lead || '', r.title || '', r.topic && r.topic !== '-' ? r.topic : '', r.speaker || '', r.place || '', r.channel || '', r.pm || '', r.apply || '', r.attend || '', r._src === 'new' ? '대시보드 등록' : r._src === 'edit' ? '대시보드 수정' : '편성표']);
+      var m = SCH.month, mg = schRows(m), rows = (mg.rows || []).concat(mg.canceled || []).sort(function (a, b) { return (a.date + (a.meal === 'D' ? '1' : '0') + (a.time || '99')) < (b.date + (b.meal === 'D' ? '1' : '0') + (b.time || '99')) ? -1 : 1; });
+      return [{ name: monthLabel(m) + ' 세미나 목록', rows: [xlRow(['날짜', '끼니', '슬롯', '시간', '상태', '유형', '송출', '학술 구분', '회사', '카테고리', '리드 품목·품목', '행사명', '연제', '강사', '장소', '채널', '외주사', 'PM', '내부 PM', '신청', '참석'], 1)].concat(rows.map(function (r) {
+        return xlRow([r.date || '', r.meal === 'D' ? '저녁' : '점심', r.slot || '', r.timeText || '', r.status || '', r.type || '', r.tx || '', r.acad || '', r.company || '', r.cat || '', r.product || '', r.title || '', r.topic || '', r.speaker || '', r.place || '', r.channel || '', r.vendor || '', r.pm || '', r.pmIn || '', r.apply || '', (r.attend || '').replace('참석 ', '')]);
       })) }];
     },
     wact: function () {
