@@ -33,7 +33,6 @@ export const RPCS={
  dashboard_profile:{args:{},returns:'rows'},
  dashboard_datasets:{args:{dataset_keys:'text[]'},returns:'rows'},
  dashboard_latest_report:{args:{svc:'text'},returns:'rows'},
- dashboard_sheet_secret:{args:{},returns:'rows'},
  dashboard_save_datasets:{args:{entries:'jsonb'},returns:'rows'}
 };
 // 서버 함수(report-ai)만 쓰는 함수
