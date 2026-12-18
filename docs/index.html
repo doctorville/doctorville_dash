@@ -390,6 +390,11 @@ a.hcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* 계정·권한 */
 #sideNav [hidden] { display: none !important; }
 .modal-bg { z-index: 60; }
+#x2Modal { z-index: 90; }
+#x2Modal .x2code { font: inherit; font-size: 22px; letter-spacing: 6px; text-align: center; padding: 10px; border: 1px solid var(--axis); border-radius: 8px; background: var(--surface); color: var(--ink); width: 100%; }
+#x2Modal .x2row { display: flex; gap: 8px; align-items: center; }
+#x2Modal .x2row .x2code { flex: 1; }
+#x2Modal .x2msg { font-size: 12.5px; color: var(--ink-2); min-height: 18px; }
 #adsMain, #accMain { display: none; }
 body.view-ads #memberMain, body.view-ads .member-only, body.view-ads #pdfBtn { display: none !important; }
 /* 매출 > 닥터빌 > 광고 */
@@ -1685,7 +1690,7 @@ a.hcard:hover { border-color: var(--accent); }
     </div>
     <div class="nav-sep" role="separator"></div>
     <a class="nav-item" href="#report" data-view="report"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M9 12h6"/><path d="M9 16h6"/></svg><span>분석 리포트</span></a>
-    <a class="nav-item" href="#llm" data-view="llm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>LLM</span></a>
+    <a class="nav-item" href="#llm" data-view="llm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>간단 분석 LLM</span></a>
     <a class="nav-item" href="#accounts" data-view="accounts"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.6 3.2-5.5 6.5-5.5 1.2 0 2.3.2 3.2.7"/><path d="M18 14v6M15 17h6"/></svg><span>계정 관리</span></a>
   </nav>
   <div class="side-foot">닥터빌사업부 내부용 · 대외비</div>
@@ -2328,6 +2333,16 @@ a.hcard:hover { border-color: var(--accent); }
 </div>
 <div id="tip" role="tooltip"></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div class="modal-bg" id="x2Modal">
+  <form class="modal" id="x2Form" autocomplete="off">
+    <h3>파일 추출 2차 인증</h3>
+    <p id="x2Desc">파일을 내려받으려면 로그인 이메일로 받은 인증번호를 입력해 주세요. 인증 후 10분 동안은 다시 묻지 않습니다.</p>
+    <div class="x2row"><input class="x2code" id="x2Code" inputmode="numeric" maxlength="10" placeholder="인증번호" disabled><button type="button" class="btn" id="x2Send">인증번호 받기</button></div>
+    <div class="x2msg" id="x2Msg"></div>
+    <div class="err" id="x2Err"></div>
+    <div class="row"><button type="button" id="x2Cancel">취소</button><button type="submit" class="ok" id="x2Ok" disabled>확인</button></div>
+  </form>
+</div>
 <div class="modal-bg" id="xModal">
   <form class="modal wide" id="xForm">
     <h3>포인트 Excel 추출</h3>
@@ -6302,7 +6317,7 @@ a.hcard:hover { border-color: var(--accent); }
     $('#llmEx').hidden = LLM.turns.length > 0;
     $('#llmLog').innerHTML = !LLM.turns.length ? '<div class="empty">데이터에 대해 궁금한 점을 물어보세요. 예: 「이번 달 광고 확정 매출과 목표 대비 달성률」</div>' : LLM.turns.map(function (t) {
       if (t.role === 'user') return '<div class="llm-q"><span>' + esc(t.text) + '</span></div>';
-      if (t.pending) return '<div class="llm-a pending"><div class="llm-meta">' + LLM_NAME[t.model] + ' · 데이터를 조회하며 분석하는 중…</div><div class="llm-dots"><i></i><i></i><i></i></div></div>';
+      if (t.pending) return '<div class="llm-a pending"><div class="llm-meta">' + LLM_NAME[t.model] + ' · 데이터를 조회하며 분석하는 중…' + (t.phase ? ' (' + esc(t.phase) + ')' : '') + '</div><div class="llm-dots"><i></i><i></i><i></i></div></div>';
       if (t.error) return '<div class="llm-a err"><div class="llm-meta">' + LLM_NAME[t.model] + ' · 오류</div><p>' + esc(t.error) + '</p></div>';
       return '<div class="llm-a"><div class="llm-body">' + llmMd(t.text) + '</div><div class="llm-meta">' + esc(LLM_NAME[t.modelKey] || t.model) + ' · ' + (t.ms / 1000).toFixed(1) + '초 · 토큰 입력 ' + fmt(t.usage.input) + ' / 출력 ' + fmt(t.usage.output) +
         (t.used && t.used.length ? ' · 조회한 데이터: ' + t.used.map(function (u) { return esc(u.key); }).join(', ') : '') + '</div></div>';
@@ -6314,23 +6329,39 @@ a.hcard:hover { border-color: var(--accent); }
   function llmAsk(q) {
     q = String(q || '').trim();
     if (!q || LLM.busy) return;
-    if (!SB || !INTERNAL) { toast('LLM 메뉴는 내부 담당자만 사용할 수 있습니다.', true); return; }
+    if (!SB || !INTERNAL) { toast('간단 분석 LLM은 내부 담당자만 사용할 수 있습니다.', true); return; }
     var history = LLM.turns.filter(function (t) { return !t.pending && !t.error; }).slice(-6).map(function (t) { return { role: t.role, text: t.text }; });
     LLM.turns.push({ role: 'user', text: q });
     var pend = { role: 'assistant', pending: true, model: LLM.model }; LLM.turns.push(pend);
     LLM.busy = true; $('#llmQ').value = ''; renderLlm();
-    SB.functions.invoke('llm-ask', { body: { question: q, model: LLM.model, history: history } }).then(function (r) {
-      if (r.error) {
-        var ctx = r.error.context;
-        return (ctx && ctx.json ? ctx.json().catch(function () { return null; }) : Promise.resolve(null)).then(function (j) {
-          throw new Error(j && j.error ? j.error : /Failed to send|fetch|not found|404/i.test(r.error.message || '') ? 'LLM 함수(llm-ask)에 연결하지 못했습니다. 서버 함수 배포 상태를 확인해 주세요.' : (r.error.message || '요청 실패'));
-        });
-      }
-      if (!r.data || !r.data.ok) throw new Error((r.data && r.data.error) || '요청 실패');
-      var d = r.data, i = LLM.turns.indexOf(pend);
-      LLM.turns[i] = { role: 'assistant', text: d.answer, model: d.model, modelKey: d.modelKey, usage: d.usage || { input: 0, output: 0 }, used: d.used || [], ms: d.ms || 0 };
-    }).catch(function (e) {
-      var i = LLM.turns.indexOf(pend); LLM.turns[i] = { role: 'assistant', error: e.message || String(e), model: LLM.model };
+    // 서버 함수 실행 제한(10초) 때문에 llm-ask는 한 번에 약 8초씩 진행하고 state를 돌려줌 → done이 될 때까지 이어서 호출
+    var MAXCALL = 14, n = 0;
+    function step(state) {
+      n++;
+      return SB.functions.invoke('llm-ask', { body: { question: q, model: pend.model, history: history, state: state || null } }).then(function (r) {
+        if (r.error) {
+          var ctx = r.error.context;
+          return (ctx && ctx.json ? ctx.json().catch(function () { return null; }) : Promise.resolve(null)).then(function (j) {
+            if (j && j.error) throw new Error(j.error);
+            var m = r.error.message || '', st = r.error.status;
+            if (st === 504 || /timeout|timed out/i.test(m)) throw new Error('LLM 함수 처리 시간이 서버 제한(10초)을 넘었습니다. 잠시 후 다시 시도하거나 질문 범위를 좁혀 주세요.');
+            throw new Error(/Failed to send|fetch|not found|404/i.test(m) ? 'LLM 함수(llm-ask)에 연결하지 못했습니다 (' + (st ? 'HTTP ' + st : m || '네트워크') + '). 잠시 후 다시 시도해 주세요.' : (m || '요청 실패'));
+          });
+        }
+        var d = r.data;
+        if (!d || !d.ok) throw new Error((d && d.error) || '요청 실패');
+        if (!d.done) {
+          if (n >= MAXCALL) throw new Error('분석이 너무 길어져 중단했습니다. 질문을 나눠서 다시 해 주세요.');
+          pend.phase = (d.phase || '분석') + ' ' + n + '단계 · 조회 ' + ((d.steps || []).length) + '회';
+          if (LLM.turns.indexOf(pend) >= 0) renderLlm();
+          return step(d.state);
+        }
+        var i = LLM.turns.indexOf(pend);
+        LLM.turns[i] = { role: 'assistant', text: d.answer, model: d.model, modelKey: d.modelKey, usage: d.usage || { input: 0, output: 0 }, used: d.used || [], ms: d.ms || 0 };
+      });
+    }
+    step(null).catch(function (e) {
+      var i = LLM.turns.indexOf(pend); if (i >= 0) LLM.turns[i] = { role: 'assistant', error: e.message || String(e), model: LLM.model };
     }).then(function () { LLM.busy = false; renderLlm(); $('#llmQ').focus(); });
   }
   document.querySelectorAll('#llmModel button').forEach(function (b) { b.addEventListener('click', function () { LLM.model = b.dataset.m; renderLlm(); }); });
@@ -7135,7 +7166,7 @@ a.hcard:hover { border-color: var(--accent); }
   // 홈 / 매출(닥터빌·팜빌 포인트) / 회원 지표(닥터빌·팜빌 회원 정보·활동성) / 분석 리포트·LLM(준비 중)
   var VIEWS = ['home', 'members', 'pharm', 'sales', 'points', 'ppoints', 'pseminar', 'seminar', 'ads', 'sched', 'sads', 'conf', 'activity', 'wact', 'pactivity', 'report', 'llm', 'accounts'];
   var STATIC_VIEWS = { home: 1, report: 1, llm: 1, sads: 1, accounts: 1, wact: 1 };
-  var VIEW_TITLE = { home: '닥터빌 · 팜빌 운영 대시보드', report: '분석 리포트', llm: 'LLM', ads: '닥터빌 광고 대시보드', accounts: '계정 관리', sched: '세미나 현황', sads: '광고 현황', conf: '컨퍼런스 현황',
+  var VIEW_TITLE = { home: '닥터빌 · 팜빌 운영 대시보드', report: '분석 리포트', llm: '간단 분석 LLM', ads: '닥터빌 광고 대시보드', accounts: '계정 관리', sched: '세미나 현황', sads: '광고 현황', conf: '컨퍼런스 현황',
     points: '닥터빌 포인트 대시보드', seminar: '닥터빌 세미나 대시보드', sales: '닥터빌 매출 대시보드', ppoints: '팜빌 포인트 대시보드', pseminar: '팜빌 세미나 대시보드', activity: '닥터빌 활동성 대시보드', wact: '닥터빌 회원 활동 주간 업무', pactivity: '팜빌 활동성 대시보드' };
   function setNav(open) {
     document.body.classList.toggle('nav-open', open);
@@ -10073,6 +10104,88 @@ a.hcard:hover { border-color: var(--accent); }
       }).join('') + '</tbody></table>' +
       '<div class="pnote">누적 거래 ' + fmt(P.data.range.tx) + '건 · 회원 ' + fmt(P.data.range.members) + '명 · 같은 거래(회원·일시·금액·내용)가 여러 파일에 있으면 한 번만 집계합니다.</div>';
   }
+
+  // ===== 파일 추출 2차 인증 (2026-12-18) =====
+  //   대상: [PDF] · [Excel] · 포인트 [Excel 추출](포인트 갱신 서버) · 포인트 상세 Excel · [회원 Raw] 추출
+  //   로그인 이메일로 Nhost 인증코드 발송 → 입력 → 서버 함수 member-export(otp-send/otp-verify)가 확인하고 인증 시각 기록(10분 유효)
+  //   회원 Raw(ticket)는 서버에서도 10분 안 인증을 다시 확인함
+  var X2 = { until: 0, pass: false, wait: null, resend: 0, timer: null };
+  var X2_CLICK = '#pdfBtn, #xlBtn, #dExport, #mxOk';
+  function x2Call(action, extra) {
+    if (!SB) return Promise.reject(new Error('로그인이 필요합니다.'));
+    return SB.functions.invoke('member-export', { body: Object.assign({ action: action }, extra || {}) }).then(function (r) {
+      if (r.error) {
+        var ctx = r.error.context;
+        return (ctx && ctx.json ? ctx.json().catch(function () { return null; }) : Promise.resolve(null)).then(function (j) {
+          throw new Error(j && j.error ? j.error : /Failed to send|fetch/i.test(r.error.message || '') ? '인증 서버(member-export)에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.' : (r.error.message || '요청 실패'));
+        });
+      }
+      if (!r.data || !r.data.ok) throw new Error((r.data && r.data.error) || '요청 실패');
+      return r.data;
+    });
+  }
+  function x2Ok() { return Date.now() < X2.until - 5000; }
+  function x2Tick() {
+    clearInterval(X2.timer);
+    var b = $('#x2Send');
+    X2.timer = setInterval(function () {
+      var left = Math.ceil((X2.resend - Date.now()) / 1000);
+      if (left > 0) { b.disabled = true; b.textContent = '다시 받기 (' + left + '초)'; }
+      else { b.disabled = false; b.textContent = '다시 받기'; clearInterval(X2.timer); }
+    }, 500);
+  }
+  // 인증되면 true, 취소하면 false
+  function x2Open() {
+    if (x2Ok()) return Promise.resolve(true);
+    if (X2.wait) return X2.wait;
+    X2.wait = x2Call('otp-status').catch(function () { return {}; }).then(function (st) {
+      if (st.verified) { X2.until = Date.now() + st.leftSec * 1000; return true; }
+      return new Promise(function (resolve) {
+        var m = $('#x2Modal'), code = $('#x2Code');
+        code.value = ''; $('#x2Err').textContent = ''; $('#x2Msg').textContent = '[인증번호 받기]를 누르면 로그인 이메일로 인증번호가 발송됩니다.';
+        code.disabled = !X2.resend; $('#x2Ok').disabled = !X2.resend;
+        if (X2.resend > Date.now()) x2Tick(); else { $('#x2Send').disabled = false; $('#x2Send').textContent = X2.resend ? '다시 받기' : '인증번호 받기'; }
+        m.classList.add('show');
+        var done = function (v) { m.classList.remove('show'); clearInterval(X2.timer); $('#x2Form').onsubmit = null; resolve(v); };
+        $('#x2Cancel').onclick = function () { done(false); };
+        $('#x2Send').onclick = function () {
+          var b = this; b.disabled = true; b.textContent = '보내는 중…'; $('#x2Err').textContent = '';
+          x2Call('otp-send').then(function (r) {
+            X2.resend = Date.now() + (r.resendSec || 60) * 1000; x2Tick();
+            $('#x2Msg').textContent = r.to + ' 으로 인증번호를 보냈습니다. 메일(로그인 인증 메일과 같은 양식)을 확인해 주세요.';
+            code.disabled = false; $('#x2Ok').disabled = false; code.focus();
+          }).catch(function (e) { $('#x2Err').textContent = e.message || String(e); b.disabled = false; b.textContent = '인증번호 받기'; });
+        };
+        $('#x2Form').onsubmit = function (ev) {
+          ev.preventDefault();
+          var v = code.value.replace(/\s/g, ''), ok = $('#x2Ok');
+          if (!/^\d{4,10}$/.test(v)) { $('#x2Err').textContent = '메일로 받은 인증번호(숫자)를 입력해 주세요.'; return; }
+          ok.disabled = true; ok.textContent = '확인 중…'; $('#x2Err').textContent = '';
+          x2Call('otp-verify', { code: v }).then(function (r) {
+            X2.until = Date.now() + (r.leftSec || 600) * 1000; X2.resend = 0;
+            toast('2차 인증이 완료되었습니다. 10분 동안 파일을 추출할 수 있습니다.');
+            done(true);
+          }).catch(function (e) { $('#x2Err').textContent = e.message || String(e); code.select(); })
+            .then(function () { ok.disabled = false; ok.textContent = '확인'; });
+        };
+        (code.disabled ? $('#x2Send') : code).focus();
+      });
+    }).then(function (v) { X2.wait = null; return v; }, function (e) { X2.wait = null; throw e; });
+    return X2.wait;
+  }
+  // 파일 추출 버튼·폼을 가로채서 인증 후 다시 실행
+  document.addEventListener('click', function (ev) {
+    if (X2.pass || x2Ok()) return;
+    var b = ev.target && ev.target.closest && ev.target.closest(X2_CLICK);
+    if (!b || b.disabled) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    x2Open().then(function (ok) { if (!ok) return; X2.pass = true; try { b.click(); } finally { X2.pass = false; } }, function (e) { toast(e.message || String(e), true); });
+  }, true);
+  document.addEventListener('submit', function (ev) {
+    var f = ev.target; if (!f || f.id !== 'xForm' || X2.pass || x2Ok()) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    x2Open().then(function (ok) { if (!ok) return; X2.pass = true; try { f.requestSubmit(); } finally { X2.pass = false; } }, function (e) { toast(e.message || String(e), true); });
+  }, true);
 })();
 </script>
 </body>
