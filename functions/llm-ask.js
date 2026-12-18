@@ -4,11 +4,18 @@
 // 환경 변수(필수, Nhost 대시보드 → Settings → Secrets 에 값, Environment Variables 에서 연결): 코드·저장소에는 절대 넣지 않음
 //   ANTHROPIC_API_KEY = Claude Console에서 발급한 API 키
 // 선택: LLM_MODEL_HAIKU (기본 claude-haiku-5-5), LLM_MODEL_SONNET (기본 claude-sonnet-5-5)
+// 2026-12-15: Nhost Starter 함수 실행 제한(10초) 대응 — 한 번 호출에 약 8초까지만 일하고 진행 상태(state)를 돌려줌.
+//   화면이 state를 붙여 다시 호출하면 이어서 진행(done:true가 될 때까지). Claude 응답은 스트리밍으로 받아
+//   시간 안에 끝나지 않은 답변은 받은 부분까지 저장하고 다음 호출에서 이어 쓰게 함.
 import { cors, whoami, userDb, readBody } from './_lib/common.js';
 const INTERNAL_ROLES = ['super', 'admin', 'dv'];
 const MAX_ROUNDS = 8; // 도구 호출 왕복 최대 횟수
 const MAX_TOOL_CHARS = 24000; // 도구 결과 1회 최대 글자 수
 const MAX_Q = 2000; // 질문 최대 글자 수
+const BUDGET_MS = 7800; // 호출 1회에서 쓸 최대 시간 (Nhost Starter 제한 10초)
+const MAX_TOKENS = 2048; // Claude 호출 1회 출력 한도 (넘으면 다음 호출에서 이어 씀)
+const MAX_PARTS = 6; // 답변 이어쓰기 최대 횟수
+const MAX_STATE = 600000; // 진행 상태 최대 크기(글자)
 // ---- 데이터 목록 설명 (저장본 키 → 무엇인지) ---------------------------------
 function describeKey(key) {
     const rules = [
@@ -161,11 +168,70 @@ function system(today) {
         "7. 닥터빌 회원의 가입경로 '웨비나'는 '컨퍼런스빌 회원 가입 이벤트'로 부릅니다. 원본에 '웨비나'가 보여도 답변에는 '컨퍼런스빌 회원 가입 이벤트'로 씁니다 (팜빌은 해당 없음).",
     ].join('\n');
 }
+// ---- Claude 스트리밍 호출: 시간 안에 받은 만큼 content 블록으로 정리 ----------------
+async function claudeStream({ apiKey, model, system: sys, messages, noTools, deadline }) {
+    const ctl = new AbortController();
+    const left = deadline - Date.now();
+    if (left < 1500) return { aborted: true, content: [], usage: {} };
+    const timer = setTimeout(() => ctl.abort(), left);
+    const blocks = [], usage = { input: 0, output: 0 };
+    let stop = null, aborted = false;
+    try {
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+            method: 'POST', signal: ctl.signal,
+            headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+            body: JSON.stringify({ model, max_tokens: MAX_TOKENS, system: sys, messages, stream: true, tools: TOOLS, ...(noTools ? { tool_choice: { type: 'none' } } : {}) }),
+        });
+        if (!res.ok) {
+            const j = await res.json().catch(() => ({}));
+            const e = new Error(j?.error?.message || res.statusText); e.status = res.status; throw e;
+        }
+        const reader = res.body.getReader(), dec = new TextDecoder();
+        let buf = '';
+        for (;;) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buf += dec.decode(value, { stream: true });
+            let i;
+            while ((i = buf.indexOf('\n\n')) >= 0) {
+                const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
+                const line = chunk.split('\n').find((l) => l.startsWith('data:'));
+                if (!line) continue;
+                let ev; try { ev = JSON.parse(line.slice(5)); } catch { continue; }
+                if (ev.type === 'message_start') usage.input = ev.message?.usage?.input_tokens || 0;
+                else if (ev.type === 'content_block_start') blocks[ev.index] = ev.content_block.type === 'tool_use'
+                    ? { type: 'tool_use', id: ev.content_block.id, name: ev.content_block.name, _json: '' } : { type: 'text', text: '' };
+                else if (ev.type === 'content_block_delta') {
+                    const b = blocks[ev.index]; if (!b) continue;
+                    if (ev.delta.type === 'text_delta') b.text += ev.delta.text;
+                    else if (ev.delta.type === 'input_json_delta') b._json += ev.delta.partial_json;
+                } else if (ev.type === 'content_block_stop') { const b = blocks[ev.index]; if (b && b.type === 'tool_use') b._done = true; }
+                else if (ev.type === 'message_delta') { stop = ev.delta?.stop_reason || stop; usage.output = ev.usage?.output_tokens || usage.output; }
+                else if (ev.type === 'error') { const e = new Error(ev.error?.message || 'stream error'); e.status = 529; throw e; }
+            }
+        }
+    } catch (e) {
+        if (e.name === 'AbortError') aborted = true; else throw e;
+    } finally { clearTimeout(timer); }
+    const content = [];
+    for (const b of blocks.filter(Boolean)) {
+        if (b.type === 'text') { if (b.text) content.push({ type: 'text', text: b.text }); continue; }
+        if (!b._done) { aborted = true; continue; }
+        let input = {}; try { input = b._json ? JSON.parse(b._json) : {}; } catch { aborted = true; continue; }
+        content.push({ type: 'tool_use', id: b.id, name: b.name, input });
+    }
+    return { content, stop, usage, aborted };
+}
+function apiErr(e, model) {
+    const s = e.status || 0;
+    const hint = s === 401 ? ' (API 키를 확인해 주세요 — Claude Console에서 발급한 sk-ant-api… 형식의 키가 필요합니다)' : s === 404 ? ' (모델 ID를 확인해 주세요: ' + model + ')' : s === 429 || s === 529 ? ' (요청이 많습니다. 잠시 후 다시 시도해 주세요)' : '';
+    return 'Claude API 오류' + (s ? ' ' + s : '') + ': ' + (e.message || e) + hint;
+}
 export default async (req, res) => {
     if (cors(req, res))
         return;
     const out = (_r, body, status = 200) => res.status(status).json(body);
-    const t0 = Date.now();
+    const t0 = Date.now(), deadline = t0 + BUDGET_MS;
     try {
         const apiKey = process.env.ANTHROPIC_API_KEY;
         if (!apiKey)
@@ -174,8 +240,7 @@ export default async (req, res) => {
         if (!me)
             return out(req, { ok: false, error: '로그인이 필요합니다.' }, 401);
         if (!me.active || !INTERNAL_ROLES.includes(me.role))
-            return out(req, { ok: false, error: 'LLM 메뉴는 내부 담당자만 사용할 수 있습니다.' }, 403);
-        // 데이터 조회는 호출한 사람 권한(Hasura 권한)으로
+            return out(req, { ok: false, error: '간단 분석 LLM은 내부 담당자만 사용할 수 있습니다.' }, 403);
         const db = userDb(me.authz);
         const b = await readBody(req);
         const q = String(b.question || '').trim().slice(0, MAX_Q);
@@ -187,7 +252,12 @@ export default async (req, res) => {
             .filter((h) => h && (h.role === 'user' || h.role === 'assistant') && typeof h.text === 'string')
             .map((h) => ({ role: h.role, content: h.text.slice(0, 6000) }));
         const cache = new Map();
-        const used = new Map();
+        // ---- 진행 상태: 처음이면 새로, 아니면 화면이 돌려준 state 이어받기 ----
+        let st = b.state && typeof b.state === 'object' ? b.state : null;
+        if (st && (JSON.stringify(st).length > MAX_STATE || !Array.isArray(st.messages))) st = null;
+        if (!st) st = { messages: [...history, { role: 'user', content: q }], steps: [], usage: { input: 0, output: 0 }, used: {}, parts: [], round: 0, calls: 0, ms: 0 };
+        st.calls = (st.calls || 0) + 1;
+        const used = new Map(Object.entries(st.used || {}));
         async function load(key) {
             if (cache.has(key))
                 return cache.get(key);
@@ -240,42 +310,47 @@ export default async (req, res) => {
             }
         }
         const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-        const messages = [...history, { role: 'user', content: q }];
-        const steps = [];
-        const usage = { input: 0, output: 0 };
-        let answer = '';
-        for (let round = 0; round <= MAX_ROUNDS; round++) {
-            const last = round === MAX_ROUNDS;
-            const res = await fetch('https://api.anthropic.com/v1/messages', {
-                method: 'POST',
-                headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-                body: JSON.stringify({ model, max_tokens: 4096, system: system(today), messages, ...(last ? {} : { tools: TOOLS }) }),
-            });
-            const j = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                const msg = j?.error?.message || res.statusText;
-                const hint = res.status === 401 ? ' (API 키를 확인해 주세요 — Claude Console에서 발급한 sk-ant-api… 형식의 키가 필요합니다)' : res.status === 404 ? ' (모델 ID를 확인해 주세요: ' + model + ')' : res.status === 429 ? ' (요청이 많습니다. 잠시 후 다시 시도해 주세요)' : '';
-                return out(req, { ok: false, error: 'Claude API 오류 ' + res.status + ': ' + msg + hint }, 502);
+        const pack = (extra) => ({ ok: true, done: false, model, modelKey, usage: st.usage, steps: st.steps, ...extra, state: { ...st, used: Object.fromEntries(used), ms: (st.ms || 0) + Date.now() - t0 } });
+        const finish = (answer) => out(req, { ok: true, done: true, answer: answer || '답변을 만들지 못했습니다. 질문을 조금 더 구체적으로 해 주세요.', model, modelKey, usage: st.usage, steps: st.steps,
+            used: [...used.entries()].map(([k, at]) => ({ key: k, at })), ms: (st.ms || 0) + Date.now() - t0, calls: st.calls });
+        // ---- 이번 호출에서 할 수 있는 만큼 진행 ----
+        while (Date.now() < deadline - 1500) {
+            const last = st.round >= MAX_ROUNDS || st.parts.length > 0;   // 답변 쓰는 중이면 도구 없이
+            let r;
+            try { r = await claudeStream({ apiKey, model, system: system(today), messages: st.messages, noTools: last, deadline }); }
+            catch (e) { return out(req, { ok: false, error: apiErr(e, model) }, 502); }
+            st.usage.input += r.usage.input || 0; st.usage.output += r.usage.output || 0;
+            const calls = r.content.filter((c) => c.type === 'tool_use');
+            const text = r.content.filter((c) => c.type === 'text').map((c) => c.text).join('');
+            if (r.aborted) {
+                // 도구 호출을 만들던 중이면 버리고 다음 호출에서 다시, 답변을 쓰던 중이면 받은 부분까지 저장하고 이어쓰기
+                if (!calls.length && text.trim() && st.parts.length < MAX_PARTS) {
+                    st.parts.push(text);
+                    st.messages.push({ role: 'assistant', content: text }, { role: 'user', content: '(시간 제한으로 끊겼습니다) 바로 앞 답변의 끊긴 지점부터 이어서 쓰세요. 이미 쓴 내용은 반복하지 말고, 인사·설명 없이 이어지는 내용만 출력하세요.' });
+                }
+                return out(req, pack({ phase: st.parts.length ? '답변 작성' : '데이터 조회' }));
             }
-            usage.input += j.usage?.input_tokens || 0;
-            usage.output += j.usage?.output_tokens || 0;
-            const content = j.content || [];
-            messages.push({ role: 'assistant', content });
-            const calls = content.filter((c) => c.type === 'tool_use');
-            if (!calls.length || j.stop_reason !== 'tool_use') {
-                answer = content.filter((c) => c.type === 'text').map((c) => c.text).join('\n').trim();
-                break;
+            if (calls.length && r.stop === 'tool_use') {
+                st.messages.push({ role: 'assistant', content: r.content });
+                const results = [];
+                for (const c of calls) {
+                    st.steps.push({ tool: c.name, key: c.input?.key, path: c.input?.path });
+                    results.push({ type: 'tool_result', tool_use_id: c.id, content: await runTool(c.name, c.input) });
+                }
+                st.messages.push({ role: 'user', content: results });
+                st.round++;
+                continue;
             }
-            const results = [];
-            for (const c of calls) {
-                steps.push({ tool: c.name, key: c.input?.key, path: c.input?.path });
-                results.push({ type: 'tool_result', tool_use_id: c.id, content: await runTool(c.name, c.input) });
+            // 답변 (출력 한도에 걸렸으면 이어쓰기)
+            if (r.stop === 'max_tokens' && st.parts.length < MAX_PARTS) {
+                st.parts.push(text);
+                st.messages.push({ role: 'assistant', content: text || '…' }, { role: 'user', content: '바로 앞 답변의 끊긴 지점부터 이어서 쓰세요. 이미 쓴 내용은 반복하지 말고 이어지는 내용만 출력하세요.' });
+                continue;
             }
-            messages.push({ role: 'user', content: results });
+            st.parts.push(text);
+            return finish(st.parts.join('').trim());
         }
-        if (!answer)
-            answer = '답변을 만들지 못했습니다. 질문을 조금 더 구체적으로 해 주세요.';
-        return out(req, { ok: true, answer, model, modelKey, usage, steps, used: [...used.entries()].map(([k, at]) => ({ key: k, at })), ms: Date.now() - t0 });
+        return out(req, pack({ phase: st.parts.length ? '답변 작성' : '데이터 조회' }));
     }
     catch (e) {
         return out(req, { ok: false, error: '처리 중 오류: ' + (e.message || e) }, 500);
