@@ -1566,6 +1566,129 @@ a.hcard:hover { border-color: var(--accent); }
 :root[data-theme="dark"] #slx, :root[data-theme="dark"] #smx { --bg: #121B2E; --card: #121B2E; --ink: #E6ECF7; --mute: #93A2BC; --line: #26344F; --head: #16284A; --tint: #172338; --brand: #60A5FA; --brand2: #38BDF8; --rule: #60A5FA; --up: #34D399; --down: #FB7185; }
 :root[data-theme="dark"] #smx { --in: #60A5FA; --ex: #2AD1A6; --gx1: #0F2E2A; --gx2: #134238; }
 :root[data-theme="dark"] #slx .slx-ban, :root[data-theme="dark"] #smx .ban { background: linear-gradient(120deg, #13254A 0%, #102F3A 60%, #10302A 100%); border-color: var(--border); }
+/* ===== 닥터빌 > 회원 지표 > 회원분석 (#mbx, 회원보고_디자인시안_261216 그대로 · 2026-12-18) ===== */
+#manalMain { display: none; }
+body.view-manal #manalMain { display: block; }
+#mbx{--card:#fff;--ink:#0f2438;--mute:#5b7289;--line:#dbe7f2;--head:#eaf3fb;--tint:#f1f8fd;--brand:#1e66b2;--brand2:#01c8ff;--rule:#1e66b2;--up:#0b9a72;--down:#e5484d;--in:#1e66b2;--ex:#14c99b;--edge:color-mix(in srgb,var(--mute) 30%,var(--card));--gx1:#e3f9f3;--gx2:#c7f2e7;--ac:#6a4fb3;--ac2:#b9add9;--ac3:#8d7cc4;--cv:#c2410c;color:var(--ink);font-size:13px;line-height:1.5;font-family:"Pretendard Variable","Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;padding:4px 0 24px}
+#mbx *{box-sizing:border-box}
+#mbx h2,#mbx h3,#mbx p{margin:0}
+#mbx .ban{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 22px;margin-bottom:22px;padding:14px 24px;border-radius:18px;background:linear-gradient(120deg,#eaf6ff 0%,#e3f7fb 55%,#dcf8ee 100%);box-shadow:0 4px 18px rgba(30,102,178,.08)}
+#mbx .ban h2{font-size:20px;font-weight:700;letter-spacing:-.2px}
+#mbx .ban p{color:var(--mute);font-size:12px;margin-top:2px}
+#mbx .ban .bctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#mbx .ban label{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--mute)}
+#mbx .ban select{font:600 13px var(--font,inherit);font-family:inherit;color:var(--ink);padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+#mbx .ban .rbtn{font:600 12.5px inherit;font-family:inherit;color:var(--brand);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+#mbx .ban .rbtn:disabled{opacity:.6;cursor:default}
+#mbx .sum3{list-style:none;margin:0 0 38px;padding:0}
+#mbx .sum3 li{display:flex;gap:14px;align-items:baseline;padding:4px 6px;font-size:13.5px;line-height:1.6}
+#mbx .sum3 .n{flex:0 0 22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-style:normal;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;align-self:center}
+#mbx .sum3 b{flex:0 0 148px;font-weight:700;text-align:center;padding:3px 0;border-radius:999px;align-self:center;background:color-mix(in srgb,var(--brand) 13%,var(--card));color:var(--brand)}
+#mbx .sum3 em{font-style:normal;font-weight:700}
+#mbx .sum3.inb{margin:18px 0 0;padding:16px 4px 0;border-top:1px solid var(--line)}
+#mbx .sum3 .ac .n{background:var(--ac)}#mbx .sum3 .ac b{background:color-mix(in srgb,var(--ac) 13%,var(--card));color:var(--ac)}
+#mbx .sum3 .cv .n{background:var(--cv)}#mbx .sum3 .cv b{background:color-mix(in srgb,var(--cv) 12%,var(--card));color:var(--cv)}
+#mbx .sum3 .mb .n{background:var(--brand)}
+#mbx .sec{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 4px;margin-bottom:48px}
+#mbx .sec.acs{border-top:3px solid var(--ac)}
+#mbx .sec.cvs{border-top:3px solid var(--cv)}
+#mbx .sh0{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+#mbx .sh0 h3{font-size:16px;font-weight:700}
+#mbx .sh0 h3 small{font-size:12px;font-weight:400;color:var(--mute);margin-left:8px}
+#mbx .est{display:inline-block;font-size:11px;font-weight:700;color:var(--cv);border:1px solid color-mix(in srgb,var(--cv) 45%,transparent);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+#mbx button:focus-visible,#mbx select:focus-visible{outline:2px solid var(--brand2);outline-offset:1px}
+#mbx .scroll{overflow-x:auto;overflow-y:visible;max-height:none;height:auto}
+#mbx .legend{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 18px;font-size:12px;color:var(--mute)}
+#mbx .legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
+#mbx .hint{font-size:11.5px;color:var(--mute);text-align:right;margin:4px 0}
+#mbx .note{font-size:11.5px;color:var(--mute);margin:8px 2px 0}
+#mbx .empty{padding:40px 8px;text-align:center;color:var(--mute)}
+#mbx svg{display:block;min-width:760px}
+#mbx svg text{font-family:inherit;text-anchor:middle}
+#mbx .hit{fill:transparent;cursor:pointer}
+#mbx .hit:hover{fill:color-mix(in srgb,var(--brand2) 9%,transparent)}
+#mbx .hit:focus{outline:none}
+#mbx .hit:focus-visible{stroke:var(--brand2);stroke-width:2}
+#mbx .band{fill:color-mix(in srgb,var(--brand2) 13%,transparent)}
+#mbx .lab text{paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}
+#mbx table{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#mbx th,#mbx td{padding:10px 8px;text-align:right}
+#mbx thead th{background:var(--card);color:var(--mute);font-weight:500;font-size:11.5px;padding:6px 8px}
+#mbx .lb{position:sticky;left:0;z-index:2;text-align:left;min-width:170px;border-left:1px solid var(--edge)}
+#mbx thead .lb{border-left:0}
+#mbx .gs{border-left:1px solid var(--edge)}
+#mbx table{border-right:1px solid var(--edge)}
+#mbx tbody tr:first-child td{border-top:1px solid var(--edge)}
+#mbx tbody tr:last-child td{border-bottom:1px solid var(--edge)}
+#mbx td.sel{background-image:linear-gradient(color-mix(in srgb,var(--brand2) 12%,transparent),color-mix(in srgb,var(--brand2) 12%,transparent))}
+#mbx th.sel{color:var(--brand);font-weight:700}
+#mbx tr.rt td{background-color:var(--head);font-weight:700}
+#mbx tr.rt td.lb{padding-left:14px;font-size:14px}
+#mbx tr.r1 td{background-color:var(--tint);font-weight:700}
+#mbx tr.r1 td.lb{padding-left:30px;background:linear-gradient(90deg,var(--head) 0 18px,var(--tint) 18px)}
+#mbx tr.r1.gx td{background-color:var(--gx1)}
+#mbx tr.r1.gx td.lb{background:linear-gradient(90deg,var(--gx2) 0 18px,var(--gx1) 18px)}
+#mbx tr.r2 td{background-color:var(--card);color:var(--mute)}
+#mbx tr.r2 td.lb{padding-left:46px;background:linear-gradient(90deg,var(--head) 0 18px,var(--tint) 18px 36px,var(--card) 36px)}
+#mbx tr.r2.gx td.lb{background:linear-gradient(90deg,var(--gx2) 0 18px,var(--gx1) 18px 36px,var(--card) 36px)}
+#mbx tr.r3 td{background-color:var(--card)}
+#mbx tr.r3 td.lb{padding-left:30px;background:linear-gradient(90deg,var(--head) 0 18px,var(--card) 18px)}
+#mbx td.pos{color:var(--brand)}
+#mbx tr.r2 td.pos{color:var(--mute)}
+#mbx td.neg{color:var(--down)}
+#mbx td.key{display:table-cell;border:0;border-radius:0;background:none;margin:0;gap:0;color:var(--brand);font-weight:700;font-size:15px}
+#mbx tr.gx td.key{color:var(--up)}
+#mbx td.lb small{margin-left:6px;font-size:11px;font-weight:400;color:var(--mute)}
+#mbx .wk th.cur,#mbx .wk td.cur{background-image:linear-gradient(color-mix(in srgb,var(--brand2) 12%,transparent),color-mix(in srgb,var(--brand2) 12%,transparent))}
+#mbx .wk th small{display:block;font-size:10px;font-weight:400;color:var(--mute)}
+#mbx .board{margin:0 0 38px;padding:18px 20px 20px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 22px rgba(15,36,56,.07)}
+#mbx .bh{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+#mbx .bh b{font-size:17px;font-weight:800}
+#mbx .bh span{font-size:12px;color:var(--mute)}
+#mbx .goal{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-4px 0 14px;font-size:12.5px}
+#mbx .goal b{font-weight:800;color:var(--ac)}
+#mbx .goal span{background:color-mix(in srgb,var(--ac) 10%,var(--card));color:color-mix(in srgb,var(--ac) 75%,#000);border-radius:999px;padding:3px 12px;font-weight:600}
+#mbx .bg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#mbx .bg3.b4{grid-template-columns:repeat(4,minmax(0,1fr))}
+#mbx .bt1{padding:16px 18px;border-radius:12px;background:linear-gradient(180deg,color-mix(in srgb,var(--brand2) 8%,var(--card)),var(--card));border:1px solid var(--line);border-top:3px solid var(--brand)}
+#mbx .bt1 p{margin:0}
+#mbx .bl{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700}
+#mbx .bn{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+#mbx .bt1 .bv{font-size:40px;font-weight:800;letter-spacing:-1px;color:var(--brand);line-height:1.15;margin:6px 0 2px}
+#mbx .bv small{font-size:16px;font-weight:700;color:var(--ink)}
+#mbx .bs{font-size:12.5px;color:var(--mute)}
+#mbx .bs b{color:var(--ink)}
+#mbx .bs2{font-size:12px;color:var(--mute)}
+#mbx .tbar{height:8px;border-radius:4px;background:#e9eef4;margin:8px 0 6px;overflow:hidden}
+#mbx .tbar i{display:block;height:100%;border-radius:4px;background:var(--brand)}
+#mbx .bt1.ac{border-top-color:var(--ac);background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 7%,var(--card)),var(--card))}
+#mbx .bt1.ac .bv{color:var(--ac)}
+#mbx .ac .bn{background:var(--ac)}
+#mbx .tbar.ac i{background:var(--ac)}
+#mbx .bt1.cv{border-top-color:var(--cv);background:linear-gradient(180deg,color-mix(in srgb,var(--cv) 6%,var(--card)),var(--card))}
+#mbx .bt1.cv .bv{color:var(--cv)}#mbx .cv .bn{background:var(--cv)}#mbx .tbar.cv i{background:var(--cv);min-width:3px}
+#mbx .cvt{display:inline-block;font-size:10.5px;font-weight:800;color:#fff;background:var(--cv);border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+@media(max-width:900px){#mbx .bg3,#mbx .bg3.b4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+ #mbx .sum3 li{flex-wrap:wrap;gap:6px 10px}
+ #mbx .sum3 b{flex:0 0 auto;padding:3px 12px}
+ #mbx .sum3 span{flex:1 0 100%}
+ #mbx .lb{min-width:128px}
+ #mbx .bg3,#mbx .bg3.b4{grid-template-columns:1fr}
+ #mbx .ban{padding:14px 16px}
+}
+:root[data-theme="dark"] #mbx{--card:#121B2E;--ink:#E6ECF7;--mute:#93A2BC;--line:#26344F;--head:#16284A;--tint:#172338;--brand:#60A5FA;--brand2:#38BDF8;--rule:#60A5FA;--up:#34D399;--down:#FB7185;--in:#60A5FA;--ex:#2AD1A6;--gx1:#0F2E2A;--gx2:#134238;--ac:#A78BFA;--ac2:#6B5CA5;--ac3:#C4B5FD;--cv:#FB923C}
+:root[data-theme="dark"] #mbx .ban{background:linear-gradient(120deg,#13254A 0%,#102F3A 60%,#10302A 100%);box-shadow:none;border:1px solid var(--line)}
+:root[data-theme="dark"] #mbx .board{box-shadow:none}
+:root[data-theme="dark"] #mbx .tbar{background:#26344F}
+:root[data-theme="dark"] #mbx .sum3 .n,:root[data-theme="dark"] #mbx .bn,:root[data-theme="dark"] #mbx .cvt{color:#0F1218}
+@media (prefers-color-scheme: dark){
+ :root:not([data-theme="light"]) #mbx{--card:#121B2E;--ink:#E6ECF7;--mute:#93A2BC;--line:#26344F;--head:#16284A;--tint:#172338;--brand:#60A5FA;--brand2:#38BDF8;--rule:#60A5FA;--up:#34D399;--down:#FB7185;--in:#60A5FA;--ex:#2AD1A6;--gx1:#0F2E2A;--gx2:#134238;--ac:#A78BFA;--ac2:#6B5CA5;--ac3:#C4B5FD;--cv:#FB923C}
+ :root:not([data-theme="light"]) #mbx .ban{background:linear-gradient(120deg,#13254A 0%,#102F3A 60%,#10302A 100%);box-shadow:none;border:1px solid var(--line)}
+ :root:not([data-theme="light"]) #mbx .board{box-shadow:none}
+ :root:not([data-theme="light"]) #mbx .tbar{background:#26344F}
+ :root:not([data-theme="light"]) #mbx .sum3 .n,:root:not([data-theme="light"]) #mbx .bn,:root:not([data-theme="light"]) #mbx .cvt{color:#0F1218}
+}
 /* ===== 닥터빌 로고 (2026-12-10, 세미나 신청 사이트와 같은 로고 이미지) ===== */
 :root { --dv-logo-mark: url(data:image/png;base64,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); --dv-logo-full: url(data:image/png;base64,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); }
 .side-brand { background: var(--surface); color: var(--ink); border-bottom: 1px solid var(--border); font-size: 14px; }
@@ -1676,6 +1799,7 @@ a.hcard:hover { border-color: var(--accent); }
       <a class="nav-item" href="#conf" data-view="conf">컨퍼런스</a>
       <div class="nav-svc nav-cat"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.8c2 .6 3.2 2.3 3.5 5.2"/></svg><span>회원 지표</span></div>
       <a class="nav-item" href="#members" data-view="members">회원 정보</a>
+      <a class="nav-item" href="#manal" data-view="manal">회원분석</a>
       <a class="nav-item" href="#activity" data-view="activity">활동성</a>
       <a class="nav-item" href="#wact" data-view="wact">회원 활동 업무</a>
     </div>
@@ -1772,6 +1896,12 @@ a.hcard:hover { border-color: var(--accent); }
     </section>
     <div id="rpBody"></div>
     <footer>분석 리포트는 각 메뉴의 집계값(월·주·일 단위)만 사용하며 개인 단위 데이터는 쓰지 않습니다. 고객사별 매출 등 협력사 관련 수치는 외부 공유 전 사전 승인이 필요합니다.</footer>
+  </div>
+</main>
+
+<main id="manalMain">
+  <div class="wrap"><div id="mbxBody"></div>
+    <footer>회원분석 시트와 활동성 시트의 집계값(월·주 단위 인원)만 사용하며 개인 단위 데이터는 화면으로 보내지 않습니다. 회원 지표는 외부 공유 전 사전 승인이 필요합니다.</footer>
   </div>
 </main>
 
@@ -2911,6 +3041,7 @@ a.hcard:hover { border-color: var(--accent); }
     if (/^api\|get\|dv|^file\|data\/(index|snapshots)/.test(key)) return 'members';
     if (/^api\|activityPv/.test(key)) return 'pactivity';
     if (/^api\|activity/.test(key)) return 'activity';
+    if (/^api\|mAnal/.test(key)) return 'manal';
     if (/^api\|sales/.test(key)) return 'sales';
     if (/^api\|schedule/.test(key)) return 'sched';
     if (/^api\|webinar|^api\|dvTf|^kx\|nonacad/.test(key)) return 'seminar';
@@ -3139,7 +3270,7 @@ a.hcard:hover { border-color: var(--accent); }
   // 구글시트 응답을 DB 저장본으로 캐시: get(회원 집계)·activity·sales·schedule
   //   refresh(회원 [갱신]) = 원본 재집계 → 'get' 저장본을 덮어쓰고, 주차·월별 저장본은 비움
   //   fresh:true = 원본 다시 읽기 → 저장본 덮어씀
-  var API_DB = { get: function (r) { return !!r.snap; }, activity: function (r) { return !!r.activity; }, activityPv: function (r) { return !!r.activity; }, sales: function (r) { return !!(r.sales && r.sales.years); }, schedule: function (r) { return !!r.schedule; }, calendar: function (r) { return !!(r.calendar && r.calendar.events); }, ads: function (r) { return !!(r.ads && r.ads.agg); }, webinar: function (r) { return !!(r.webinar && r.webinar.rows && r.webinar.v >= 2); }, pvSeminar: function (r) { return !!(r.pvSeminar && r.pvSeminar.seminar && r.pvSeminar.shorts); }, dvTf: function (r) { return !!(r.dvTf && r.dvTf.teams && r.dvTf.cnt); } };
+  var API_DB = { get: function (r) { return !!r.snap; }, activity: function (r) { return !!r.activity; }, activityPv: function (r) { return !!r.activity; }, sales: function (r) { return !!(r.sales && r.sales.years); }, schedule: function (r) { return !!r.schedule; }, calendar: function (r) { return !!(r.calendar && r.calendar.events); }, ads: function (r) { return !!(r.ads && r.ads.agg); }, webinar: function (r) { return !!(r.webinar && r.webinar.rows && r.webinar.v >= 2); }, pvSeminar: function (r) { return !!(r.pvSeminar && r.pvSeminar.seminar && r.pvSeminar.shorts); }, dvTf: function (r) { return !!(r.dvTf && r.dvTf.teams && r.dvTf.cnt); }, mAnal: function (r) { return !!(r.mAnal && r.mAnal.selfEnd); } };
   var API_TTL = { calendar: 30 * 60 * 1000 };   // 캘린더는 30분 지나면 원본 재확인 (실패 시 저장본 표시)
   function stableStr(o) { return JSON.stringify(Object.keys(o).sort().reduce(function (a, k) { a[k] = o[k]; return a; }, {})); }
   function apiKey(action, extra, svc) {
@@ -3366,6 +3497,7 @@ a.hcard:hover { border-color: var(--accent); }
     }
     if (VIEW === 'accounts') loadDir();
     if (VIEW === 'wact') loadWact();
+    if (VIEW === 'manal') maLoad(false);
     if (VIEW === 'sads') sdLoad(false);
     if (VIEW === 'sales') loadSales(false);
     if (VIEW === 'pseminar') loadPvSem(false);
@@ -7164,10 +7296,297 @@ a.hcard:hover { border-color: var(--accent); }
 
   // ---- 좌측 메뉴 · 화면 전환 ------------------------------------------------
   // 홈 / 매출(닥터빌·팜빌 포인트) / 회원 지표(닥터빌·팜빌 회원 정보·활동성) / 분석 리포트·LLM(준비 중)
-  var VIEWS = ['home', 'members', 'pharm', 'sales', 'points', 'ppoints', 'pseminar', 'seminar', 'ads', 'sched', 'sads', 'conf', 'activity', 'wact', 'pactivity', 'report', 'llm', 'accounts'];
-  var STATIC_VIEWS = { home: 1, report: 1, llm: 1, sads: 1, accounts: 1, wact: 1 };
+  // =====================================================================
+  // 닥터빌 > 회원 지표 > 회원분석 (#manal, 2026-12-18) — 회원보고_디자인시안_261216 그대로
+  //   회원 수·신규 가입·통합회원 전환 = Apps Script 'mAnal' (회원분석 시트1 + _dashboard_history, 건수만)
+  //   활성(DAU/MAU) = Apps Script 'activity' (닥터빌 주간/월간 데이터 자동 시트, 기기 '전체')
+  //   통합회원 전환 = 통합(MA_CONV_START) 이후 닥터빌에 가입한 회원 중 같은 면허번호의 컨퍼런스빌 통합 계정이 있는 회원 (추정)
+  // =====================================================================
+  var MA = { data: null, busy: false, err: '', M: 0, Y: 0 };
+  var MA_GOAL = 60000, MA_MAU_GOAL = 30000;
+  // 가입경로 묶음: 닥터빌 경로(온라인·자체 유입) / 영업·학회 경로. 목록에 없는 경로는 닥터빌 경로에 그대로 표시
+  var MA_G2 = ['영업사원', '학회', '엠서클'];
+  function maLoad(fresh, btn) {
+    if (MA.busy) return Promise.resolve();
+    if (!CONFIG.appsScriptUrl) { MA.err = '구글시트 연동 주소(docs/data/config.json)가 설정되지 않았습니다.'; renderMa(); return Promise.resolve(); }
+    return needPw('회원분석 데이터를 불러오려면 비밀번호를 입력해 주세요.', fresh).then(function (pw) {
+      if (!pw) return;
+      MA.busy = true; MA.err = ''; if (btn) { btn.disabled = true; btn.textContent = '갱신 중…'; }
+      renderMa();
+      var ex = fresh ? { fresh: true } : {};
+      var pm = api('mAnal', ex).then(function (res) { if (!res.mAnal || !res.mAnal.selfEnd) throw new Error('old_gs_status'); MA.data = res.mAnal; });
+      var pa = (A.data && !fresh) ? Promise.resolve() : api('activity', ex).then(function (res) { if (res.activity) A.data = res.activity; });
+      return Promise.all([pm.catch(function (e) { MA.err = e && e.message === 'old_gs_status' ? '시트의 Apps Script에 회원분석(mAnal) 기능이 아직 없습니다. 저장소 apps-script/member_anal.gs 를 Apps Script 프로젝트에 추가하고, Code.gs doPost 에 mAnal 한 줄을 넣은 뒤 [배포 → 배포 관리 → 편집 → 새 버전]으로 배포해 주세요.' : statusApiErr(e, '회원분석 데이터를 불러오지 못했습니다'); }),
+        pa.catch(function (e) { if (!A.data) MA.aErr = statusApiErr(e, '활동성 시트를 불러오지 못했습니다'); })])
+        .then(function () { if (fresh && MA.data) toast('회원분석 데이터를 새로 불러왔습니다.'); });
+    }).then(function () {
+      MA.busy = false; if (btn) { btn.disabled = false; btn.textContent = '갱신'; }
+      renderMa();
+    });
+  }
+  function maAct() {   // 활동성: 기기 '전체' 월간·주간
+    var d = A.data; if (!d) return { mon: {}, wk: [] };
+    var mon = {}, wk = [];
+    aTable(d.monthly).forEach(function (r) { if (r.dev && r.dev !== '전체') return; mon[String(r.period).slice(0, 7)] = r; });
+    aTable(d.weekly).forEach(function (r) { if (r.dev && r.dev !== '전체') return; wk.push(r); });
+    wk.sort(function (a, b) { return String(a.period) < String(b.period) ? -1 : 1; });
+    return { mon: mon, wk: wk };
+  }
+  function renderMa() {
+    var box = $('#mbxBody'); if (!box || VIEW !== 'manal') return;
+    $('#subtitle').textContent = '회원 수·신규 가입·활성·컨퍼런스빌 통합회원 전환';
+    if (!MA.data) {
+      box.innerHTML = '<section id="mbx"><div class="ban"><div><h2>닥터빌 회원 현황</h2><p>회원분석 시트 · 닥터빌 주간/월간 데이터 자동 시트</p></div><div class="bctl"><button type="button" class="rbtn" id="maReload"' + (MA.busy ? ' disabled' : '') + '>' + (MA.busy ? '불러오는 중…' : '갱신') + '</button></div></div><p class="empty">' + esc(MA.err || (MA.busy ? '데이터를 불러오는 중…' : '데이터가 없습니다. [갱신]을 눌러 주세요.')) + '</p></section>';
+      return;
+    }
+    var D = MA.data, Y = D.y, asOf = D.asOf, cmo = +asOf.slice(5, 7);
+    var LAST = cmo;   // 가입·회원 수는 이번 달 진행 중
+    var AC = maAct(), ym = function (m) { return Y + '-' + ('0' + m).slice(-2); };
+    var DAU = [], MAU = [], ACTLAST = 0;
+    for (var i = 1; i <= 12; i++) { var r0 = AC.mon[ym(i)]; DAU.push(r0 && +r0.dau || 0); MAU.push(r0 && +r0.mau || 0); if (r0 && +r0.mau && i < cmo) ACTLAST = i; }
+    var WK = AC.wk.filter(function (r) { return String(r.period).slice(0, 4) === String(Y) || String(r.end || '').slice(0, 4) === String(Y); }).map(function (r) {
+      var p = String(r.period).slice(0, 10), e = String(r.end || '').slice(0, 10);
+      if (!e) { var t = Date.parse(p + 'T00:00:00Z') + 6 * 86400000; e = new Date(t).toISOString().slice(0, 10); }
+      var wn = isoWeekOf(Date.parse(p + 'T12:00:00+09:00')).slice(-2);
+      return [wn, p.slice(5) + '~' + e.slice(5), +r.dau || 0, +r.mau || 0];
+    }).filter(function (w) { return w[2] || w[3]; });
+    if (!MA.M || MA.Y !== Y || MA.M > LAST) { MA.M = LAST; MA.Y = Y; }
+    var M = MA.M, MS = []; for (var k = 1; k <= 12; k++) MS.push(k);
+
+    // 회원 수 (월말): 자체 = 시트1 닥터빌 계정(가입일 기준, 현재 명단), 통합 = 주간 저장본의 통합회원 수(월말 직후 저장본까지)
+    var SELF = D.selfEnd.slice(12, 24).map(function (v, i) { return i < LAST ? v : 0; });
+    var cs = D.convStart, csM = +cs.slice(0, 4) === Y ? +cs.slice(5, 7) : (+cs.slice(0, 4) < Y ? 1 : 13);
+    var INT = MS.map(function (m) {
+      if (m > LAST || m < csM) return 0;
+      if (m === LAST) return D.cv;
+      var end = new Date(Date.UTC(Y, m, 3)).toISOString().slice(0, 10), v = 0;
+      (D.cvHist || []).forEach(function (h) { if (h.cv && h.at <= end && h.at >= cs) v = h.cv; });
+      return v || D.cv;
+    });
+    var TOT = SELF.map(function (v, i) { return v ? v + INT[i] : 0; });
+
+    // 경로별 신규 (가입일 기준, 올해)
+    var R = {}; Object.keys(D.newM || {}).forEach(function (k2) { R[k2] = D.newM[k2].slice(12, 24).map(function (v, i) { return i < LAST ? v : 0; }); });
+    var sumA = function (a) { return a.reduce(function (s, v) { return s + v; }, 0); };
+    var ks = Object.keys(R), g2 = ks.filter(function (k2) { return MA_G2.indexOf(k2) >= 0; }), g1 = ks.filter(function (k2) { return MA_G2.indexOf(k2) < 0; });
+    var byTot = function (a, b) { return a === '미입력' ? 1 : b === '미입력' ? -1 : sumA(R[b]) - sumA(R[a]); };
+    g1.sort(byTot); g2.sort(byTot);
+    var addA = function (list) { var o = MS.map(function () { return 0; }); list.forEach(function (k2) { R[k2].forEach(function (v, i) { o[i] += v; }); }); return o; };
+    var PG1 = addA(g1), PG2 = addA(g2), PT = PG1.map(function (v, i) { return v + PG2[i]; });
+
+    // 통합회원 전환 (추정)
+    var C = D.conv, CB = C.base, cmPrev = C.m.slice(0, 12).reduce(function (s, v) { return s + v; }, 0);
+    var CM = C.m.slice(12, 24).map(function (v, i) { return i < LAST ? v : 0; }), CC = [], run = cmPrev;
+    CM.forEach(function (v, i) { run += v; CC.push(i < LAST && i + 1 >= csM ? run : 0); });
+    var mon0 = function (d) { var t = Date.parse(d + 'T00:00:00Z'), w = (new Date(t).getUTCDay() + 6) % 7; return new Date(t - w * 86400000).toISOString().slice(0, 10); };
+    var CW = [], cur = mon0(asOf), w0 = mon0(cs);
+    for (var t0 = Date.parse(w0 + 'T00:00:00Z'); t0 <= Date.parse(cur + 'T00:00:00Z'); t0 += 7 * 86400000) { var ws = new Date(t0).toISOString().slice(0, 10); CW.push([ws, C.w[ws] || 0]); }
+    var cwN = CW.length, thisW = cwN ? CW[cwN - 1][1] : 0, prevW = cwN > 1 ? CW[cwN - 2][1] : 0;
+
+    var n0 = function (v) { return Math.round(v).toLocaleString('ko-KR'); };
+    var sg = function (v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + n0(Math.abs(v)); };
+    var gr1 = function (a, b) { if (!b) return '–'; var v = (a / b - 1) * 100, r = Math.abs(v).toFixed(1); return r === '0.0' ? '0.0%' : (v > 0 ? '+' : '−') + r + '%'; };
+    var pc = function (a, b) { return b ? Math.round(a / b * 100) + '%' : '–'; };
+    var pc1 = function (a, b) { return b ? (a / b * 100).toFixed(1) + '%' : '–'; };
+    var pc2 = function (a, b) { return b ? (a / b * 100).toFixed(2) + '%' : '–'; };
+    var gr = function (a, b) { return b ? (a >= b ? '+' : '−') + Math.abs(Math.round((a / b - 1) * 100)) + '%' : '–'; };
+    var at = function (a, m) { return a[m - 1]; };
+    var md = function (d) { return (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)); };
+    var ing = function () { return M === LAST ? ' (' + md(asOf) + '까지)' : ''; };
+
+    function act() {
+      var closed = M <= ACTLAST && MAU[M - 1], w = WK[WK.length - 1] || ['', '', 0, 0], mx = Math.max.apply(null, WK.map(function (x) { return x[3]; }).concat([0]));
+      var dv = closed ? at(DAU, M) : w[2], mv = closed ? at(MAU, M) : w[3];
+      var fd = function (x) { return String(x).split('~').map(function (d) { return d.split('-').map(Number).join('/'); }).join('~'); };
+      var w1 = WK[0] || w, wlab = function (r) { var d = Date.UTC(Y, +r[1].slice(0, 2) - 1, +r[1].slice(3, 5)) + 3 * 86400000, th = new Date(d); return (th.getUTCMonth() + 1) + '월 ' + Math.ceil(th.getUTCDate() / 7) + '주차'; };
+      return { closed: closed, dv: dv, mv: mv, mx: mx, w: w, base: closed ? M + '월 월간 리포트' : fd(w[1]) + ' 주',
+        dc: closed ? (M > 1 && DAU[M - 2] ? '전월 대비 ' + gr(dv, at(DAU, M - 1)) : '') : (WK.length > 1 ? wlab(w1) + ' 대비 ' + gr(dv, w1[2]) : ''),
+        mc: closed ? (M > 1 && MAU[M - 2] ? '전월 대비 ' + gr(mv, at(MAU, M - 1)) : '') : (mv === mx ? Y + '년 주간 최고' : (WK.length > 1 ? wlab(w1) + ' 대비 ' + gr(mv, w1[3]) : '')) };
+    }
+    var Aa = act(), t = at(TOT, M) || 0, ccM = at(CC, M) || 0, cmM = at(CM, M) || 0, cmP = M > 1 ? at(CM, M - 1) : C.m[11] || 0;
+    var convOn = M >= csM;
+
+    function board() {
+      var cv = convOn
+        ? '<p class="bv">' + n0(ccM) + '<small>명</small></p><p class="bs">기준선 ' + n0(CB) + '명 대비 <b>' + pc2(ccM, CB) + '</b></p><div class="tbar cv"><i style="width:' + Math.min(100, CB ? ccM / CB * 100 : 0) + '%"></i></div><p class="bs2">' + M + '월 <b>' + sg(cmM) + '</b> (전월 ' + sg(cmP) + ') · 이번 주 ' + sg(thisW) + ' (전주 ' + sg(prevW) + ')</p>'
+        : '<p class="bv">–</p><p class="bs">통합(' + md(cs) + ') 이전 달입니다</p><div class="tbar cv"><i style="width:0"></i></div><p class="bs2">통합회원 전환은 ' + (+cs.slice(5, 7)) + '월부터 집계</p>';
+      return '<div class="bh"><b>' + M + '월 회원 한눈에 보기</b><span>' + (M === LAST ? '가입·회원 수 ' + md(asOf) + ' 기준' : '월말 기준') + '</span></div>'
+        + '<div class="goal"><b>27년 핵심과제</b><span>MAU 3만 명</span><span>컨퍼런스빌 통합회원 약 2만 명 활동 전환</span><span>회원 수보다 활동성 중심 관리</span></div>'
+        + '<div class="bg3 b4">'
+        + '<div class="bt1 ac"><p class="bl"><em class="bn">1</em>MAU' + (Aa.closed ? ' (월간)' : ' (최근 30일)') + '</p><p class="bv">' + n0(Aa.mv) + '<small>명</small></p><p class="bs">27년 목표 3만 명 대비 <b>' + pc(Aa.mv, MA_MAU_GOAL) + '</b></p><div class="tbar ac"><i style="width:' + Math.min(100, Aa.mv / MA_MAU_GOAL * 100) + '%"></i></div><p class="bs2">' + esc(Aa.mc || Aa.base) + '</p></div>'
+        + '<div class="bt1 ac"><p class="bl"><em class="bn">2</em>DAU' + (Aa.closed ? ' (일 평균)' : '') + '</p><p class="bv">' + n0(Aa.dv) + '<small>명</small></p><p class="bs">' + (Aa.dc ? esc(Aa.dc).replace(/([+−]\d+%)/, '<b>$1</b>') : '–') + '</p><div class="tbar ac"><i style="width:' + (Aa.mv ? Aa.dv / Aa.mv * 100 : 0) + '%"></i></div><p class="bs2">' + esc(Aa.base) + ', 하루 평균 접속자가 한 달 접속자의 ' + pc(Aa.dv, Aa.mv) + '</p></div>'
+        + '<div class="bt1 cv"><p class="bl"><em class="bn">3</em>통합회원 전환<span class="cvt">추정</span></p>' + cv + '</div>'
+        + '<div class="bt1"><p class="bl"><em class="bn">4</em>전체 회원</p><p class="bv">' + n0(t) + '<small>명</small></p><p class="bs">' + String(Y).slice(2) + '년 목표 6만 명 대비 <b>' + pc(t, MA_GOAL) + '</b></p><div class="tbar"><i style="width:' + Math.min(100, t / MA_GOAL * 100) + '%"></i></div><p class="bs2">닥터빌 자체 회원 ' + (at(SELF, M) ? n0(at(SELF, M)) + '명' : '집계 전') + (at(INT, M) ? ' · 통합회원 ' + n0(at(INT, M)) + '명' : '') + '</p></div></div>';
+    }
+    function summary() {
+      var li = [['ac', 'MAU ' + n0(Aa.mv) + '명', '27년 목표 3만 명 대비 <em>' + pc(Aa.mv, MA_MAU_GOAL) + '</em>, ' + (Aa.closed ? '월간 접속자' : '최근 30일 접속자') + (Aa.mc ? ', <em>' + esc(Aa.mc) + '</em>' : '') + ', 전체 회원 중 <em>' + pc(Aa.mv, t) + '</em>가 접속'],
+        ['ac', 'DAU ' + n0(Aa.dv) + '명', (Aa.closed ? '일 평균, ' : '') + (Aa.dc ? '<em>' + esc(Aa.dc) + '</em>, ' : '') + '하루 평균 접속자가 한 달 접속자의 <em>' + pc(Aa.dv, Aa.mv) + '</em>'],
+        convOn ? ['cv', '통합회원 전환 ' + n0(ccM) + '명', '통합 이후 닥터빌에 가입한 통합회원(면허번호 일치, 추정), ' + M + '월 <em>' + sg(cmM) + '명</em>(전월 ' + sg(cmP) + '), 이번 주 <em>' + sg(thisW) + '명</em>(전주 ' + sg(prevW) + '), 기준선 ' + n0(CB) + '명 대비 <em>' + pc2(ccM, CB) + '</em>']
+          : ['cv', '통합회원 전환 –', '컨퍼런스빌 통합회원은 ' + (+cs.slice(5, 7)) + '월부터 전체 회원에 포함되어 그 전 달은 집계하지 않습니다'],
+        ['mb', '전체 회원 ' + n0(t) + '명', String(Y).slice(2) + '년 목표 6만 명 대비 <em>' + pc(t, MA_GOAL) + '</em> 달성, 닥터빌 자체 회원은 1월 대비 <em>' + sg((at(SELF, M) || 0) - (SELF[0] || 0)) + '명</em>']];
+      return li.map(function (x, i) { return '<li class="' + x[0] + '"><i class="n">' + (i + 1) + '</i><b>' + x[1] + '</b><span>' + x[2] + '</span></li>'; }).join('');
+    }
+    var flowHead = function (endLbl, first) { return '<thead><tr><th class="lb">' + (first || '') + '</th>' + MS.map(function (m, i) { return '<th class="' + (i ? '' : 'gs') + (m === M ? ' sel' : '') + '">' + m + '월' + (m === LAST ? '*' : '') + '</th>'; }).join('') + endLbl + '</tr></thead>'; };
+    var flowCells = function (a, f) { return a.map(function (v, i) { return '<td class="' + (i ? '' : 'gs') + (i + 1 === M ? ' sel' : '') + '">' + f(v, i) + '</td>'; }).join(''); };
+    function active() {
+      var am = ACTLAST || 1, cur2 = function (i) { return i + 1 === M ? ' sel' : ''; };
+      var cells = function (f) { return MS.map(function (m, i) { return '<td class="' + (i ? '' : 'gs') + cur2(i) + '">' + (DAU[i] ? f(i) : '–') + '</td>'; }).join(''); };
+      var r = function (nm, c, f, end) { return '<tr class="' + c + '"><td class="lb">' + nm + '</td>' + cells(f) + '<td class="gs pos">' + end + '</td></tr>'; };
+      return '<table><thead><tr><th class="lb"></th>' + MS.map(function (m, i) { return '<th class="' + (i ? '' : 'gs') + cur2(i) + '">' + m + '월' + (m === LAST ? '*' : '') + '</th>'; }).join('') + '<th class="gs">1월 → ' + am + '월</th></tr></thead><tbody>'
+        + r('MAU (월간)', 'rt', function (i) { return n0(MAU[i]); }, gr(MAU[am - 1], MAU[0]))
+        + r('전월 대비', 'r2', function (i) { return i ? gr1(MAU[i], MAU[i - 1]) : '–'; }, '')
+        + r('DAU (일 평균)', 'r1', function (i) { return n0(DAU[i]); }, gr(DAU[am - 1], DAU[0]))
+        + r('전월 대비', 'r2', function (i) { return i ? gr1(DAU[i], DAU[i - 1]) : '–'; }, '')
+        + r('하루 접속 비율<br><small>하루 평균 접속자 ÷ 한 달 접속자</small>', 'r3', function (i) { return pc(DAU[i], MAU[i]); }, pc(DAU[0], MAU[0]) + ' → ' + pc(DAU[am - 1], MAU[am - 1]))
+        + r('27년 MAU 목표 대비<br><small>목표 3만 명</small>', 'r3', function (i) { return pc(MAU[i], MA_MAU_GOAL); }, '')
+        + '</tbody></table><p class="note">월별 값은 활동성 시트 월간지표(기기 전체) 기준입니다. ' + LAST + '월은 월 마감 후 채워집니다. 위 그래프의 MAU는 주 마지막 날 기준 최근 30일 접속자라 월간 MAU와 값이 다릅니다.</p>';
+    }
+    function conv() {
+      var cells = function (a, f) { return MS.map(function (m, i) { var on = m <= LAST && m >= csM; return '<td class="' + (i ? '' : 'gs') + (m === M ? ' sel' : '') + '">' + (on ? f(a[i], i) : '–') + '</td>'; }).join(''); };
+      var r = function (nm, c, a, f, end) { return '<tr class="' + c + '"><td class="lb">' + nm + '</td>' + cells(a, f) + '<td class="gs pos">' + end + '</td></tr>'; };
+      var dd = CM.map(function (v, i) { return i ? v - CM[i - 1] : v - (C.m[11] || 0); });
+      var h = '<table>' + flowHead('<th class="gs">' + (csM <= 12 ? csM + '월 → ' + LAST + '월' : '') + '</th>', String(Y).slice(2) + '년') + '<tbody>'
+        + r('통합회원 기준선<br><small>통합 당시 컨퍼런스빌만 쓰던 계정</small>', 'rt', CM, function () { return n0(CB); }, n0(CB) + '명')
+        + r('전환회원 (누적)<br><small>통합 후 닥터빌 가입, 면허번호 일치</small>', 'r1', CC, function (v) { return n0(v); }, sg(at(CC, LAST) - (csM > 1 ? (CC[csM - 2] || 0) : cmPrev)) + '명')
+        + r('당월 신규 전환', 'r2', CM, function (v) { return n0(v); }, '')
+        + r('전월 대비', 'r2', dd, function (v) { return sg(v); }, '')
+        + r('전환율<br><small>전환회원 ÷ 통합회원 기준선</small>', 'r3', CC, function (v) { return pc2(v, CB); }, pc2(at(CC, LAST), CB))
+        + '</tbody></table>';
+      // 주별 (통합 이후 전체, 최근 8주)
+      var wl = CW.slice(-8), n = wl.length, run2 = 0, cum = {};
+      CW.forEach(function (w) { run2 += w[1]; cum[w[0]] = run2; });
+      var lab = function (ws) { var th = new Date(Date.parse(ws + 'T00:00:00Z') + 3 * 86400000); return (th.getUTCMonth() + 1) + '월 ' + Math.ceil(th.getUTCDate() / 7) + '주차'; };
+      var rng = function (ws) { var e = new Date(Date.parse(ws + 'T00:00:00Z') + 6 * 86400000).toISOString().slice(0, 10); return md(ws) + '~' + md(e); };
+      var cv0 = function (ws) { var e = new Date(Date.parse(ws + 'T00:00:00Z') + 9 * 86400000).toISOString().slice(0, 10), v = null; (D.cvHist || []).forEach(function (hh) { if (hh.cv && hh.at >= ws && hh.at <= e) v = hh.cv; }); return v; };
+      var curc = function (i) { return i === n - 1 ? ' cur' : ''; };
+      var wr = function (nm, c, f, u) { return '<tr class="' + c + '"><td class="lb">' + nm + '</td>' + wl.map(function (w, i) { var x = f(w, i); return '<td class="' + (i ? '' : 'gs') + curc(i) + '">' + (x == null || x === '' ? '–' : x) + '</td>'; }).join('') + '<td class="gs">' + u + '</td></tr>'; };
+      if (n) {
+        var last = wl[n - 1], prev = wl[n - 2] || [null, 0];
+        var cvl = cv0(last[0]) || D.cv, cvp = prev[0] ? cv0(prev[0]) : null;
+        h += '<div class="sh0" style="margin:22px 0 10px"><h3 style="font-size:14px">주별 전환<small>달력 기준 주차(월요일 시작), 통합 이후 최근 ' + n + '주, 단위 명</small></h3></div>'
+          + '<div class="scroll"><table class="wk"><thead><tr><th class="lb"></th>' + wl.map(function (w, i) { return '<th class="' + (i ? '' : 'gs') + curc(i) + '">' + lab(w[0]) + '<small>' + rng(w[0]) + (i === n - 1 ? ' (' + md(asOf) + '까지)' : '') + '</small></th>'; }).join('') + '<th class="gs">전주 대비</th></tr></thead><tbody>'
+          + wr('신규 전환', 'rt', function (w) { return n0(w[1]); }, sg(last[1] - prev[1]))
+          + wr('전환회원 (누적)', 'r1', function (w) { return n0(cum[w[0]]); }, '')
+          + wr('컨퍼런스빌 통합 계정 수<br><small>주간 저장본 기준, 탈퇴·정리 포함</small>', 'r3', function (w, i) { var v = i === n - 1 ? D.cv : cv0(w[0]); return v ? n0(v) : null; }, cvp ? sg(cvl - cvp) : '')
+          + '</tbody></table></div>';
+      }
+      return h;
+    }
+    function members() {
+      var sl = 0; SELF.forEach(function (v, i) { if (v) sl = i; });
+      var diff = function (a) { return a.map(function (v, i) { return i && v && a[i - 1] ? v - a[i - 1] : null; }); };
+      var r = function (nm, c, a, f, end) { return '<tr class="' + c + '"><td class="lb">' + nm + '</td>' + flowCells(a, f) + '<td class="gs pos">' + end + '</td></tr>'; };
+      var num = function (v) { return v ? n0(v) : '–'; }, dd2 = function (v) { return v == null ? '–' : sg(v); };
+      return '<table>' + flowHead('<th class="gs">1월 → ' + (sl + 1) + '월</th>') + '<tbody>'
+        + r('전체 회원<br><small>컨퍼런스빌 통합회원 포함</small>', 'rt', TOT, num, '')
+        + r('목표 6만 명 대비', 'r2', TOT, function (v) { return v ? pc(v, MA_GOAL) : '–'; }, '')
+        + r('닥터빌 자체 회원<br><small>회원분석 시트 닥터빌 계정</small>', 'r1', SELF, num, sg(SELF[sl] - SELF[0]) + '명 (' + gr(SELF[sl], SELF[0]) + ')')
+        + r('전월 대비 증가', 'r2', diff(SELF), dd2, '')
+        + r('컨퍼런스빌 통합회원<br><small>정규 여부 빈 계정, ' + (+cs.slice(5, 7)) + '월 통합</small>', 'r1 gx', INT, num, '')
+        + '</tbody></table>';
+    }
+    function routes() {
+      var tt = sumA(PT);
+      var row = function (nm, c, a) { var x = sumA(a); return '<tr class="' + c + '"><td class="lb">' + esc(nm) + '</td>' + flowCells(a, function (v, i) { return i < LAST && v ? n0(v) : '–'; }) + '<td class="gs key">' + n0(x) + '</td><td>' + pc(x, tt) + '</td></tr>'; };
+      var h = '<table>' + flowHead('<th class="gs">' + String(Y).slice(2) + '년 누계</th><th>비중</th>') + '<tbody>' + row('신규 가입 합계', 'rt', PT) + row('닥터빌 경로', 'r1', PG1);
+      g1.forEach(function (k2) { h += row(k2, 'r2', R[k2]); });
+      h += row('영업·학회 경로', 'r1 gx', PG2);
+      g2.forEach(function (k2) { h += row(k2, 'r2 gx', R[k2]); });
+      return h + '<tr class="r3"><td class="lb">닥터빌 경로 비중</td>' + flowCells(PT, function (v, i) { return i < LAST ? pc(PG1[i], v) : '–'; }) + '<td class="gs">' + pc(sumA(PG1), tt) + '</td><td></td></tr></tbody></table>';
+    }
+    function weeks() {
+      var WS = (D.weeks || []).slice(-6), n = WS.length; if (!n) return '<p class="empty">주별 데이터가 없습니다.</p>';
+      var lab = function (ws) { var th = new Date(Date.parse(ws + 'T00:00:00Z') + 3 * 86400000); return (th.getUTCMonth() + 1) + '월 ' + Math.ceil(th.getUTCDate() / 7) + '주차'; };
+      var curc = function (i) { return i === n - 1 ? ' cur' : ''; };
+      var gv = function (w, list) { return list.reduce(function (s, k2) { return s + ((w.route || {})[k2] || 0); }, 0); };
+      var keys1 = g1.filter(function (k2) { return WS.some(function (w) { return (w.route || {})[k2]; }); }), keys2 = g2.filter(function (k2) { return WS.some(function (w) { return (w.route || {})[k2]; }); });
+      var last = WS[n - 1], prev = WS[n - 2] || { n: 0, route: {} };
+      var r = function (nm, c, f) { return '<tr class="' + c + '"><td class="lb">' + esc(nm) + '</td>' + WS.map(function (w, i) { var x = f(w); return '<td class="' + (i ? '' : 'gs') + curc(i) + '">' + (x || '–') + '</td>'; }).join('') + '<td class="gs">' + (typeof f(last) === 'number' ? sg(f(last) - f(prev)) : '') + '</td></tr>'; };
+      var h = '<table class="wk"><thead><tr><th class="lb"></th>' + WS.map(function (w, i) { return '<th class="' + (i ? '' : 'gs') + curc(i) + '">' + lab(w.start) + '<small>' + md(w.start) + '~' + md(w.end) + (i === n - 1 ? ' (' + md(asOf) + '까지)' : '') + '</small></th>'; }).join('') + '<th class="gs">전주 대비</th></tr></thead><tbody>'
+        + r('신규 가입 합계', 'rt', function (w) { return w.n; }) + r('닥터빌 경로', 'r1', function (w) { return gv(w, g1); });
+      keys1.forEach(function (k2) { h += r(k2, 'r2', function (w) { return (w.route || {})[k2] || 0; }); });
+      h += r('영업·학회 경로', 'r1 gx', function (w) { return gv(w, g2); });
+      keys2.forEach(function (k2) { h += r(k2, 'r2 gx', function (w) { return (w.route || {})[k2] || 0; }); });
+      return h + '<tr class="r3"><td class="lb">닥터빌 경로 비중</td>' + WS.map(function (w, i) { return '<td class="' + (i ? '' : 'gs') + curc(i) + '">' + pc(gv(w, g1), w.n) + '</td>'; }).join('') + '<td class="gs"></td></tr></tbody></table>';
+    }
+    function chart(a1, a2, last) {
+      // 1월 ~ 진행 중인 달(last)까지 그림. 진행 중인 달 = 점선 + 흰 점
+      var nP = Math.max(1, last), b1 = a1.slice(0, nP), b2 = a2.slice(0, nP);
+      var W = 1100, L = 50, Rr = 1050, B = 330, top = 40, max = Math.max.apply(null, b1.concat(b2, [1])) * 1.08, X = function (i) { return L + (Rr - L) * i / 11; }, Yy = function (v) { return B - (B - top) * v / max; }, st = (Rr - L) / 11;
+      var seg = function (a) {
+        var p = a.map(function (v, i) { return [X(i), Yy(v)]; }), s = p.slice(1).map(function (q, i) { return (q[1] - p[i][1]) / st; }), e = p.length - 1;
+        var tg = p.map(function (_, i) { return e === 0 ? 0 : i === 0 ? s[0] : i === e ? s[e - 1] : s[i - 1] * s[i] <= 0 ? 0 : 2 * s[i - 1] * s[i] / (s[i - 1] + s[i]); });
+        return s.map(function (_, i) { return 'C' + (p[i][0] + st / 3) + ',' + (p[i][1] + tg[i] * st / 3) + ' ' + (p[i + 1][0] - st / 3) + ',' + (p[i + 1][1] - tg[i + 1] * st / 3) + ' ' + p[i + 1][0] + ',' + p[i + 1][1]; });
+      };
+      var o = '<svg viewBox="0 0 ' + W + ' 370" width="100%" role="group" aria-label="월별 경로별 신규 가입 추이"><defs>' + ['in', 'ex'].map(function (k2) { return '<linearGradient id="maG_' + k2 + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--' + k2 + ');stop-opacity:.3"/><stop offset="1" style="stop-color:var(--' + k2 + ');stop-opacity:0"/></linearGradient>'; }).join('') + '</defs>';
+      o += '<rect class="band" x="' + (X(M - 1) - 45) + '" y="10" width="90" height="352" rx="6"/><line x1="' + (L - 10) + '" x2="' + (Rr + 10) + '" y1="' + B + '" y2="' + B + '" stroke="var(--line)"/>';
+      var lab = '';
+      [['in', b1, b2], ['ex', b2, b1]].forEach(function (z0) {
+        var k2 = z0[0], a = z0[1], z = z0[2], s = seg(a), p0 = 'M' + X(0) + ',' + Yy(a[0]), sol = Math.max(0, nP - 2);
+        o += '<path d="' + p0 + s.join('') + 'L' + X(nP - 1) + ',' + B + 'L' + L + ',' + B + 'Z" fill="url(#maG_' + k2 + ')"/>'
+          + '<path d="' + p0 + s.slice(0, sol).join('') + '" fill="none" stroke="var(--' + k2 + ')" stroke-width="2.5"/>'
+          + (nP > 1 ? '<path d="M' + X(sol) + ',' + Yy(a[sol]) + s.slice(sol).join('') + '" fill="none" stroke="var(--' + k2 + ')" stroke-width="2.5" stroke-dasharray="5 4"/>' : '');
+        a.forEach(function (v, i) {
+          var y = Yy(v), c = k2 === 'in' ? 'var(--in)' : 'var(--up)', dn = v < z[i] && Math.abs(y - Yy(z[i])) < 40;
+          o += '<circle cx="' + X(i) + '" cy="' + y + '" r="4.5" fill="' + (i < nP - 1 ? 'var(--' + k2 + ')' : 'var(--card)') + '" stroke="var(--' + k2 + ')" stroke-width="2"/>';
+          lab += '<text x="' + X(i) + '" y="' + (dn && y + 21 < B - 14 ? y + 21 : y - 12) + '" font-size="14" font-weight="700" fill="' + c + '">' + n0(v) + '</text>';
+        });
+      });
+      o += '<g class="lab">' + lab + '</g>';
+      MS.forEach(function (m, i) { o += '<text x="' + X(i) + '" y="353" font-size="12.5" fill="var(--mute)" font-weight="' + (m === M ? 700 : 400) + '">' + m + '월' + (m === LAST ? '*' : '') + '</text>' + (m <= LAST ? '<rect class="hit" data-m="' + m + '" tabindex="0" role="button" aria-pressed="' + (m === M) + '" aria-label="' + m + '월 기준으로 보기" x="' + (X(i) - 45) + '" y="10" width="90" height="352" rx="6"/>' : ''); });
+      return o + '</svg>';
+    }
+    function chartW() {
+      if (!WK.length) return '<p class="empty">' + esc(MA.aErr || '활동성 주간 데이터가 없습니다.') + '</p>';
+      var all = []; WK.forEach(function (r) { all.push(r[2], r[3]); });
+      var st0 = 2000, mn = Math.max(0, Math.floor(Math.min.apply(null, all) * 0.85 / st0) * st0), mx = Math.ceil(Math.max.apply(null, all) * 1.08 / st0) * st0;
+      var W = 1100, L = 50, Rr = 1050, B = 330, top = 40, n = WK.length, X = function (i) { return L + (Rr - L) * i / Math.max(1, n - 1); }, Yy = function (v) { return B - (B - top) * (v - mn) / Math.max(1, mx - mn); };
+      var line = function (k2, c, w, da) { return '<path d="' + WK.map(function (r, i) { return (i ? 'L' : 'M') + X(i) + ',' + Yy(r[k2]); }).join('') + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" ' + (da ? 'stroke-dasharray="4 4"' : '') + '/>'; };
+      var o = '<svg viewBox="0 0 ' + W + ' 370" width="100%" role="img" aria-label="주간 DAU, MAU 추이"><rect class="band" x="' + (X(n - 1) - 12) + '" y="10" width="24" height="352" rx="6"/><line x1="' + (L - 10) + '" x2="' + (Rr + 10) + '" y1="' + B + '" y2="' + B + '" stroke="var(--line)"/>';
+      for (var v = mn + st0; v <= mx; v += st0) o += '<text x="' + (L - 14) + '" y="' + (Yy(v) + 4) + '" font-size="11" fill="var(--mute)" style="text-anchor:end">' + (v / 1000) + '천</text>';
+      o += line(3, 'var(--ac2)', 2, 1) + line(2, 'var(--ac)', 2.6, 0);
+      var lab = '', pm = 0;
+      WK.forEach(function (r, i) {
+        var m = +r[1].slice(0, 2); if (m !== pm) { o += '<text x="' + X(i) + '" y="353" font-size="12.5" fill="var(--mute)">' + m + '월</text>'; pm = m; }
+        if (i === 0 || i === n - 1 || (i % 6 === 0 && n - 1 - i > 3)) lab += '<text x="' + X(i) + '" y="' + (Yy(r[2]) + (i % 12 === 6 ? 20 : -12)) + '" font-size="12.5" font-weight="700" fill="var(--ac)">' + n0(r[2]) + '</text>';
+        if (i === 0 || i === n - 1) lab += '<text x="' + X(i) + '" y="' + (Yy(r[3]) - 10) + '" font-size="12.5" font-weight="700" fill="var(--ac3)">' + n0(r[3]) + '</text>';
+      });
+      return o + '<g class="lab">' + lab + '</g></svg>';
+    }
+    var opts = MS.filter(function (m) { return m <= LAST; }).map(function (m) { return '<option value="' + m + '"' + (m === M ? ' selected' : '') + '>' + Y + '년 ' + m + '월' + (m === LAST ? ' (진행 중)' : '') + '</option>'; }).join('');
+    var fetched = D.fetchedAt ? new Date(D.fetchedAt).toLocaleString('ko-KR', { hour12: false }) : '';
+    box.innerHTML = '<section id="mbx">'
+      + '<div class="ban"><div><h2>닥터빌 회원 현황</h2><p>가입·회원 수 ' + Y + '년 ' + M + '월' + ing() + ' 기준 회원분석 시트, 활성 닥터빌 주간/월간 데이터 자동 시트, ' + esc(fetched) + ' 조회</p></div>'
+      + '<div class="bctl"><label>기준 월 <select id="maMon">' + opts + '</select></label><button type="button" class="rbtn" id="maReload"' + (MA.busy ? ' disabled' : '') + '>' + (MA.busy ? '갱신 중…' : '갱신') + '</button></div></div>'
+      + '<div class="board">' + board() + '<ul class="sum3 inb">' + summary() + '</ul></div>'
+      + '<section class="sec acs"><div class="sh0"><h3>1. 회원 활성 (DAU / MAU)<small>27년 MAU 목표 3만 명, 활동성 시트, 단위 명</small></h3></div>'
+      + '<div class="legend"><span><i style="background:var(--ac)"></i>DAU (하루 평균)</span><span><i style="background:var(--ac2)"></i>MAU (최근 30일)</span><span>주간 기준</span></div>'
+      + '<div class="scroll">' + chartW() + '</div><div class="scroll">' + (DAU.some(Boolean) ? active() : '<p class="empty">' + esc(MA.aErr || '활동성 월간 데이터가 없습니다.') + '</p>') + '</div></section>'
+      + '<section class="sec cvs"><div class="sh0"><h3>2. 컨퍼런스빌 통합회원 전환 추적<span class="est">면허번호 일치 추정</span><small>27년 핵심과제, 단위 명</small></h3></div><div class="scroll">' + conv() + '</div>'
+      + '<p class="note">회원분석 시트의 컨퍼런스빌 통합회원(「정규 여부」가 빈 계정, ' + n0(D.cv) + '개)은 가입일·최종 로그인·가입경로가 비어 있어 닥터빌 이용을 직접 볼 수 없습니다. 그래서 같은 면허번호의 닥터빌 계정이 통합(' + md(cs) + ') 이후에 생긴 경우를 「컨퍼런스빌만 쓰다가 닥터빌도 쓰게 된 회원」으로 셉니다. 통합 전부터 닥터빌 계정이 있던 ' + n0(C.dualPre) + '명(통합 계정 ' + n0(C.dualPreCvRows) + '개)은 원래 양쪽을 쓰던 회원이라 기준선에서 뺐습니다. 통합 계정으로 닥터빌에 로그인만 하고 닥터빌 계정을 따로 만들지 않은 회원은 시트에 나타나지 않아 포함되지 않습니다(운영 대시보드 전환회원 지표가 생기면 교체). 전환회원 중 최근 30일 접속 ' + n0(C.act30) + '명.</p></section>'
+      + '<section class="sec"><div class="sh0"><h3>3. 월별 회원 수<small>월말 기준, ' + LAST + '월은 ' + md(asOf) + ' 기준, 단위 명</small></h3></div><div class="scroll">' + members() + '</div><p class="note">닥터빌 자체 회원 = 회원분석 시트의 닥터빌 계정을 가입일 기준으로 센 월말 값(현재 명단 기준이라 탈퇴 회원은 빠짐). 컨퍼런스빌 통합회원 = 「정규 여부」가 빈 계정, ' + (+cs.slice(5, 7)) + '월부터 전체 회원에 포함하며 지난 달 값은 대시보드 주간 저장본의 월말 직후 값입니다. 전체 회원 = 자체 + 통합.</p></section>'
+      + '<section class="sec"><div class="sh0"><h3>4. 월별 신규 가입 추이<small>회원분석 시트 가입일·가입경로 기준, 단위 명</small></h3></div>'
+      + '<div class="legend"><span><i style="background:var(--in)"></i>닥터빌 경로</span><span><i style="background:var(--ex)"></i>영업·학회 경로</span><span>점선과 흰 점 = 진행 중인 달</span><span>단위 명</span></div>'
+      + '<p class="hint">월을 누르면 화면 전체가 해당 월 기준으로 바뀝니다</p><div class="scroll" id="maChart">' + chart(PG1, PG2, LAST) + '</div></section>'
+      + '<section class="sec"><div class="sh0"><h3>5. 경로별 신규 가입<small>회원분석 시트 기준, ' + LAST + '월은 ' + md(asOf) + '까지, 단위 명</small></h3></div><div class="scroll">' + routes() + '</div><p class="note">영업·학회 경로 = 가입경로 ' + MA_G2.join('·') + ', 나머지는 닥터빌 경로입니다. 가입경로 「웨비나」는 「컨퍼런스빌 회원 가입 이벤트」로 표시합니다. 통합회원은 가입일이 없어 신규 가입에 들어가지 않습니다.</p></section>'
+      + '<section class="sec"><div class="sh0"><h3>6. 주차별 신규 가입<small>달력 기준 주차(월요일 시작), 최근 6주, 단위 명</small></h3></div><div class="scroll">' + weeks() + '</div></section>'
+      + '</section>';
+  }
+  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'maMon') { MA.M = +e.target.value; renderMa(); } });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    if (e.target.closest('#maReload')) { maLoad(true, e.target.closest('#maReload')); return; }
+    var h = e.target.closest('#maChart .hit'); if (h) { MA.M = +h.getAttribute('data-m'); renderMa(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    var h = e.target && e.target.closest && e.target.closest('#maChart .hit');
+    if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); MA.M = +h.getAttribute('data-m'); renderMa(); }
+  });
+
+  var VIEWS = ['home', 'members', 'manal', 'pharm', 'sales', 'points', 'ppoints', 'pseminar', 'seminar', 'ads', 'sched', 'sads', 'conf', 'activity', 'wact', 'pactivity', 'report', 'llm', 'accounts'];
+  var STATIC_VIEWS = { home: 1, report: 1, llm: 1, sads: 1, accounts: 1, wact: 1, manal: 1 };
   var VIEW_TITLE = { home: '닥터빌 · 팜빌 운영 대시보드', report: '분석 리포트', llm: '간단 분석 LLM', ads: '닥터빌 광고 대시보드', accounts: '계정 관리', sched: '세미나 현황', sads: '광고 현황', conf: '컨퍼런스 현황',
-    points: '닥터빌 포인트 대시보드', seminar: '닥터빌 세미나 대시보드', sales: '닥터빌 매출 대시보드', ppoints: '팜빌 포인트 대시보드', pseminar: '팜빌 세미나 대시보드', activity: '닥터빌 활동성 대시보드', wact: '닥터빌 회원 활동 주간 업무', pactivity: '팜빌 활동성 대시보드' };
+    points: '닥터빌 포인트 대시보드', seminar: '닥터빌 세미나 대시보드', sales: '닥터빌 매출 대시보드', ppoints: '팜빌 포인트 대시보드', pseminar: '팜빌 세미나 대시보드', activity: '닥터빌 활동성 대시보드', manal: '닥터빌 회원분석', wact: '닥터빌 회원 활동 주간 업무', pactivity: '팜빌 활동성 대시보드' };
   function setNav(open) {
     document.body.classList.toggle('nav-open', open);
     $('#navBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -7192,7 +7611,7 @@ a.hcard:hover { border-color: var(--accent); }
     document.body.classList.toggle('view-pseminar', VIEW === 'pseminar');
     document.body.classList.toggle('view-sched', VIEW === 'sched');
     document.body.classList.toggle('view-conf', VIEW === 'conf');
-    ['home', 'report', 'llm', 'ads', 'sads', 'accounts', 'wact'].forEach(function (k) { document.body.classList.toggle('view-' + k, VIEW === k); });
+    ['home', 'report', 'llm', 'ads', 'sads', 'accounts', 'wact', 'manal'].forEach(function (k) { document.body.classList.toggle('view-' + k, VIEW === k); });
     mxSync();
     document.querySelectorAll('#sideNav .nav-item').forEach(function (b) {
       if (b.dataset.view === VIEW) {
@@ -7209,6 +7628,7 @@ a.hcard:hover { border-color: var(--accent); }
       else if (VIEW === 'accounts') { renderAccounts(); if (started && !ACCV.dir && !ACCV.loading) loadDir(); }
       else if (VIEW === 'llm') renderLlm();
       else if (VIEW === 'wact') { renderWact(); if (started && !WA.data && !WA.loading) loadWact(); }
+      else if (VIEW === 'manal') { renderMa(); if (started && !MA.data && !MA.busy) maLoad(false); }
       else if (VIEW === 'sads') { renderSads(); if (started) sdLoad(false); }
       else $('#subtitle').textContent = '준비 중인 메뉴입니다';
       return;
