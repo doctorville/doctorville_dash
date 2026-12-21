@@ -1595,6 +1595,10 @@ body.view-manal #manalMain { display: block; }
 #mbx .sh0{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 #mbx .sh0 h3{font-size:16px;font-weight:700}
 #mbx .sh0 h3 small{font-size:12px;font-weight:400;color:var(--mute);margin-left:8px}
+#mbx .mxs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:var(--mute)}
+#mbx .mxs span{font-weight:600;margin-right:2px}
+#mbx .mxs button{font:600 12px inherit;font-family:inherit;color:var(--cv);background:color-mix(in srgb,var(--cv) 9%,var(--card));border:1px solid color-mix(in srgb,var(--cv) 30%,var(--card));border-radius:999px;padding:4px 12px;cursor:pointer;white-space:nowrap}
+#mbx .mxs button:hover{background:color-mix(in srgb,var(--cv) 16%,var(--card))}
 #mbx .est{display:inline-block;font-size:11px;font-weight:700;color:var(--cv);border:1px solid color-mix(in srgb,var(--cv) 45%,transparent);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle}
 #mbx button:focus-visible,#mbx select:focus-visible{outline:2px solid var(--brand2);outline-offset:1px}
 #mbx .scroll{overflow-x:auto;overflow-y:visible;max-height:none;height:auto}
@@ -7562,7 +7566,9 @@ body.view-manal #manalMain { display: block; }
       + '<section class="sec acs"><div class="sh0"><h3>1. 회원 활성 (DAU / MAU)<small>27년 MAU 목표 3만 명, 활동성 시트, 단위 명</small></h3></div>'
       + '<div class="legend"><span><i style="background:var(--ac)"></i>DAU (하루 평균)</span><span><i style="background:var(--ac2)"></i>MAU (최근 30일)</span><span>주간 기준</span></div>'
       + '<div class="scroll">' + chartW() + '</div><div class="scroll">' + (DAU.some(Boolean) ? active() : '<p class="empty">' + esc(MA.aErr || '활동성 월간 데이터가 없습니다.') + '</p>') + '</div></section>'
-      + '<section class="sec cvs"><div class="sh0"><h3>2. 컨퍼런스빌 통합회원 전환 추적<span class="est">면허번호 일치 추정</span><small>27년 핵심과제, 단위 명</small></h3></div><div class="scroll">' + conv() + '</div>'
+      + '<section class="sec cvs"><div class="sh0"><h3>2. 컨퍼런스빌 통합회원 전환 추적<span class="est">면허번호 일치 추정</span><small>27년 핵심과제, 단위 명</small></h3>'
+      + (mxCan() ? '<div class="mxs"><span>명단 Excel</span><button type="button" data-maseg="cvBase">통합회원 기준선</button><button type="button" data-maseg="cvConv">전환회원</button><button type="button" data-maseg="cvConvAct">활성 전환회원 (30일 접속)</button></div>' : '')
+      + '</div><div class="scroll">' + conv() + '</div>'
       + '<p class="note">회원분석 시트의 컨퍼런스빌 통합회원(「정규 여부」가 빈 계정, ' + n0(D.cv) + '개)은 가입일·최종 로그인·가입경로가 비어 있어 닥터빌 이용을 직접 볼 수 없습니다. 그래서 같은 면허번호의 닥터빌 계정이 통합(' + md(cs) + ') 이후에 생긴 경우를 「컨퍼런스빌만 쓰다가 닥터빌도 쓰게 된 회원」으로 셉니다. 통합 전부터 닥터빌 계정이 있던 ' + n0(C.dualPre) + '명(통합 계정 ' + n0(C.dualPreCvRows) + '개)은 원래 양쪽을 쓰던 회원이라 기준선에서 뺐습니다. 통합 계정으로 닥터빌에 로그인만 하고 닥터빌 계정을 따로 만들지 않은 회원은 시트에 나타나지 않아 포함되지 않습니다(운영 대시보드 전환회원 지표가 생기면 교체). 전환회원 중 최근 30일 접속 ' + n0(C.act30) + '명.</p></section>'
       + '<section class="sec"><div class="sh0"><h3>3. 월별 회원 수<small>월말 기준, ' + LAST + '월은 ' + md(asOf) + ' 기준, 단위 명</small></h3></div><div class="scroll">' + members() + '</div><p class="note">닥터빌 자체 회원 = 회원분석 시트의 닥터빌 계정을 가입일 기준으로 센 월말 값(현재 명단 기준이라 탈퇴 회원은 빠짐). 컨퍼런스빌 통합회원 = 「정규 여부」가 빈 계정, ' + (+cs.slice(5, 7)) + '월부터 전체 회원에 포함하며 지난 달 값은 대시보드 주간 저장본의 월말 직후 값입니다. 전체 회원 = 자체 + 통합.</p></section>'
       + '<section class="sec"><div class="sh0"><h3>4. 월별 신규 가입 추이<small>회원분석 시트 가입일·가입경로 기준, 단위 명</small></h3></div>'
@@ -7576,6 +7582,7 @@ body.view-manal #manalMain { display: block; }
   document.addEventListener('click', function (e) {
     if (!e.target.closest) return;
     if (e.target.closest('#maReload')) { maLoad(true, e.target.closest('#maReload')); return; }
+    var sg = e.target.closest('#mbx [data-maseg]'); if (sg) { mxOpenSeg(sg.getAttribute('data-maseg')); return; }
     var h = e.target.closest('#maChart .hit'); if (h) { MA.M = +h.getAttribute('data-m'); renderMa(); }
   });
   document.addEventListener('keydown', function (e) {
@@ -9955,7 +9962,11 @@ body.view-manal #manalMain { display: block; }
   // 사용: 최고 관리자 + [계정 관리]에서 '회원 Raw 추출'을 지정한 사람 (view_grants 'mexport')
   // 흐름: Apps Script memberFields(머리글) → 함수 member-export ticket(기록·서명 티켓) → Apps Script memberRaw(티켓, 1.5만 행씩) → Excel → done(행 수 기록)
   // 회원 원본은 DB에 저장하지 않음 (브라우저에서 바로 파일로)
-  var MX = { svc: 'dv', meta: null, sel: {}, busy: false, err: '' };
+  var MX = { svc: 'dv', meta: null, sel: {}, busy: false, err: '', seg: null };
+  // 회원분석 > 통합회원 명단 (seg): Apps Script memberRaw 의 seg 옵션, 서명 티켓에 seg 포함 · 기록 목적 앞에 [명단 구분]
+  var MX_SEGS = { cvBase: { n: '통합회원 기준선', d: '컨퍼런스빌 통합 계정 중 통합 전부터 같은 면허번호의 닥터빌 계정이 없던 계정', f: 'CV_Baseline' },
+    cvConv: { n: '닥터빌 전환회원', d: '통합 이후 닥터빌에 가입한 회원 중 같은 면허번호의 통합 계정이 있는 회원 (통합 전 닥터빌 계정 없음)', f: 'CV_Converted' },
+    cvConvAct: { n: '닥터빌 활성 전환회원', d: '전환회원 중 최근 30일 안에 닥터빌에 로그인한 회원', f: 'CV_Converted_Active' } };
   var MX_PII = /이메일|e-?mail|이름|성명|아이디|면허번호|전화|휴대|연락처|주소|생년|주민|병원명|근무처$/i;
   var MX_TEXT = /번호|USN|코드|아이디|면허|전화|휴대|연락처|우편/i;   // 숫자처럼 보여도 글자로 둠 (앞자리 0·긴 숫자 보존)
   function mxCan() { return AUTHED && canView('mexport'); }
@@ -9979,6 +9990,9 @@ body.view-manal #manalMain { display: block; }
   function mxDefault() { MX.sel = {}; var m = MX.meta && MX.meta[MX.svc]; if (m) m.fields.forEach(function (f) { if (f && !mxPii(f)) MX.sel[f] = 1; }); }
   function mxFieldsOf() { var m = MX.meta && MX.meta[MX.svc]; return m ? m.fields.filter(function (f) { return f && MX.sel[f]; }) : []; }
   function mxRender() {
+    var SG = MX.seg && MX_SEGS[MX.seg];
+    $('#mxTitle').textContent = SG ? SG.n + ' 명단 추출 (Excel)' : '회원 Raw 추출 (Excel)';
+    document.querySelector('#mxModal .mx-seg').style.display = SG ? 'none' : '';
     document.querySelectorAll('#mxModal [data-mxsvc]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mxsvc === MX.svc)); b.disabled = MX.busy; });
     var m = MX.meta && MX.meta[MX.svc], box = $('#mxFields');
     if (!m) box.innerHTML = '<span class="mx-sum">' + esc(MX.err ? '필드를 불러오지 못했습니다.' : '필드를 불러오는 중…') + '</span>';
@@ -9987,7 +10001,8 @@ body.view-manal #manalMain { display: block; }
       return '<label title="' + esc(f) + '"><input type="checkbox" data-mxf="' + esc(f) + '"' + (MX.sel[f] ? ' checked' : '') + (MX.busy ? ' disabled' : '') + '><span>' + esc(f) + '</span>' + (mxPii(f) ? '<i class="mx-pii">개인정보</i>' : '') + '</label>';
     }).join('');
     var fs = mxFieldsOf(), np = fs.filter(mxPii).length;
-    $('#mxSum').textContent = m ? m.name + ' 회원 원본(' + m.sheet + ' 탭) ' + Number(m.rows).toLocaleString('ko-KR') + '행 · 필드 ' + m.fields.filter(Boolean).length + '개 중 ' + fs.length + '개 선택' + (np ? ' · 개인정보 ' + np + '개 포함' : '') : '';
+    $('#mxSum').textContent = !m ? '' : SG ? SG.n + ' 명단 — ' + SG.d + (MA.data && MA.data.convStart ? ' (통합 기준일 ' + MA.data.convStart + ')' : '') + ' · 필드 ' + fs.length + '개 선택' + (MX.seg === 'cvBase' ? '' : ' + 「컨퍼런스빌 통합 계정 USN」') + (np ? ' · 개인정보 ' + np + '개 포함' : '') + ' · 통합 계정 행은 가입일·로그인·직종 등이 비어 있습니다'
+      : m.name + ' 회원 원본(' + m.sheet + ' 탭) ' + Number(m.rows).toLocaleString('ko-KR') + '행 · 필드 ' + m.fields.filter(Boolean).length + '개 중 ' + fs.length + '개 선택' + (np ? ' · 개인정보 ' + np + '개 포함' : '');
     $('#mxErr').textContent = MX.err || '';
     $('#mxOk').disabled = MX.busy || !m || !fs.length;
     $('#mxOk').textContent = MX.busy ? '추출 중…' : 'Excel 추출';
@@ -10005,7 +10020,14 @@ body.view-manal #manalMain { display: block; }
   }
   function mxOpen() {
     if (!mxCan()) return;
-    MX.svc = SVC === 'pv' ? 'pv' : 'dv'; MX.err = ''; $('#mxProg').textContent = '';
+    MX.svc = SVC === 'pv' ? 'pv' : 'dv'; MX.err = ''; MX.seg = null; $('#mxProg').textContent = '';
+    if (MX.meta) mxDefault();
+    $('#mxModal').classList.add('show'); mxRender();
+    if (!MX.meta) mxLoad();
+  }
+  function mxOpenSeg(seg) {   // 회원분석 > 통합회원 명단
+    if (!mxCan() || !MX_SEGS[seg]) return;
+    MX.svc = 'dv'; MX.seg = seg; MX.err = ''; $('#mxProg').textContent = '';
     if (MX.meta) mxDefault();
     $('#mxModal').classList.add('show'); mxRender();
     if (!MX.meta) mxLoad();
@@ -10083,19 +10105,22 @@ body.view-manal #manalMain { display: block; }
   }
   function mxRun() {
     if (MX.busy) return;
-    var svc = MX.svc, m = MX.meta && MX.meta[svc], fields = mxFieldsOf(), purpose = $('#mxPurpose').value.trim(), pii = fields.filter(mxPii);
+    var svc = MX.svc, m = MX.meta && MX.meta[svc], fields = mxFieldsOf(), purpose = $('#mxPurpose').value.trim(), pii = fields.filter(mxPii), seg = MX.seg, SG = seg && MX_SEGS[seg], extra = [], segInfo = null;
     if (!m || !fields.length) return;
     if (purpose.length < 2) { MX.err = '추출 목적을 입력해 주세요 (기록용).'; mxRender(); $('#mxPurpose').focus(); return; }
     if (pii.length && !confirmBox('개인정보 필드 ' + pii.length + '개(' + pii.join(', ') + ')가 원본 그대로 포함됩니다.\n\n· 내부 업무 목적으로만 사용\n· 외부 공유 전 팀장·사업부장 승인\n· 목적 달성 후 파일 삭제\n\n추출 기록이 남습니다. 계속할까요?')) return;
     MX.busy = true; MX.err = ''; mxRender();
     var prog = function (t) { $('#mxProg').textContent = t; }, logId = null, rows = [], total = m.rows, t0 = Date.now();
     prog('추출 권한 확인·기록 중…');
-    mxFn({ action: 'ticket', svc: svc, fields: fields, pii: !!pii.length, purpose: purpose }).then(function (tk) {
+    if (SG) prog(SG.n + ' 명단 권한 확인·기록 중…');
+    mxFn(Object.assign({ action: 'ticket', svc: svc, fields: fields, pii: !!pii.length, purpose: purpose }, seg ? { seg: seg } : {})).then(function (tk) {
       logId = tk.id;
       var step = function (off) {
-        prog('원본 읽는 중… ' + Math.min(off, total).toLocaleString('ko-KR') + ' / ' + Number(total).toLocaleString('ko-KR') + '행');
-        return apiRaw('memberRaw', { svc: svc, fields: fields, ticket: tk.ticket, offset: off }).then(function (res) {
+        prog(SG ? SG.n + ' 명단 만드는 중… (시트 전체를 확인해 20초 정도 걸립니다)' : '원본 읽는 중… ' + Math.min(off, total).toLocaleString('ko-KR') + ' / ' + Number(total).toLocaleString('ko-KR') + '행');
+        return apiRaw('memberRaw', Object.assign({ svc: svc, fields: fields, ticket: tk.ticket, offset: off }, seg ? { seg: seg } : {})).then(function (res) {
           var d = res.member; if (!d || !d.rows) throw new Error('응답 형식 오류 (시트의 Apps Script 버전 확인)');
+          if (seg && d.seg !== seg) throw new Error('시트의 Apps Script가 아직 통합회원 명단 추출을 지원하지 않습니다 (memberSeg).');
+          if (seg) { extra = d.extra || []; segInfo = d; }
           total = d.total; for (var i = 0; i < d.rows.length; i++) rows.push(d.rows[i]);
           return d.done || d.next <= off ? null : step(d.next);
         });
@@ -10105,20 +10130,23 @@ body.view-manal #manalMain { display: block; }
       prog('Excel 만드는 중… ' + rows.length.toLocaleString('ko-KR') + '행');
       var now = new Date(), p2 = function (n) { return ('0' + n).slice(-2); };
       var stamp = now.getFullYear() + p2(now.getMonth() + 1) + p2(now.getDate()) + '_' + p2(now.getHours()) + p2(now.getMinutes());
-      var info = [['항목', '내용'], ['서비스', m.name + ' 회원'], ['원본', '회원분석 시트 · ' + m.sheet + ' 탭 (표시 형식 그대로)'], ['행 수', String(rows.length)],
-        ['필드', fields.join(', ')], ['개인정보 필드', pii.length ? pii.join(', ') : '없음'], ['추출자', USER ? USER.name + ' (' + USER.id + ')' : ''],
+      var info = [['항목', '내용'], ['서비스', m.name + ' 회원'], ['원본', '회원분석 시트 · ' + m.sheet + ' 탭 (표시 형식 그대로)'], ['행 수', String(rows.length)]];
+      if (SG) info.push(['명단', SG.n], ['명단 기준', SG.d + ' · 통합 기준일 ' + (segInfo && segInfo.convStart || '') + ' · 기준 날짜 ' + (segInfo && segInfo.asOf || '') + ' · 면허번호 일치로 판단한 추정 명단']);
+      info = info.concat([
+        ['필드', fields.concat(extra).join(', ')], ['개인정보 필드', pii.length ? pii.join(', ') : '없음'], ['추출자', USER ? USER.name + ' (' + USER.id + ')' : ''],
         ['추출 시각', now.toLocaleString('ko-KR', { hour12: false })], ['추출 목적', purpose], ['기록 번호', String(logId)],
-        ['주의', '내부용 자료입니다. 외부 공유 전 팀장·사업부장 승인이 필요하며, 목적 달성 후 파일을 삭제해 주세요.']];
+        ['주의', '내부용 자료입니다. 외부 공유 전 팀장·사업부장 승인이 필요하며, 목적 달성 후 파일을 삭제해 주세요.']]);
+      var heads = fields.concat(extra);
       var sheets = [
-        { name: 'Raw', parts: mxSheetParts(fields, rows, { freeze: true, filter: true }), filterRef: rows.length ? '$A$1:$' + xcol(fields.length - 1) + '$' + (rows.length + 1) : '' },
+        { name: SG ? SG.n : 'Raw', parts: mxSheetParts(heads, rows, { freeze: true, filter: true }), filterRef: rows.length ? '$A$1:$' + xcol(heads.length - 1) + '$' + (rows.length + 1) : '' },
         { name: '추출 정보', parts: mxSheetParts(info[0], info.slice(1), { allText: true, widths: [16, 90] }) }
       ];
       return mxXlsx(sheets).then(function (blob) {
         var url = URL.createObjectURL(blob), a = document.createElement('a');
-        a.href = url; a.download = (svc === 'pv' ? 'PharmVille' : 'DoctorVille') + '_Members_Raw_' + stamp + '.xlsx';
+        a.href = url; a.download = (svc === 'pv' ? 'PharmVille' : 'DoctorVille') + (SG ? '_' + SG.f + '_' : '_Members_Raw_') + stamp + '.xlsx';
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
         prog('완료 · ' + rows.length.toLocaleString('ko-KR') + '행 · ' + fields.length + '개 필드 · ' + (blob.size / 1048576).toFixed(1) + 'MB · ' + Math.round((Date.now() - t0) / 1000) + '초');
-        toast(m.name + ' 회원 Raw ' + rows.length.toLocaleString('ko-KR') + '행 추출 완료 (내부용 — 외부 공유 전 승인 필요)', false, 6000);
+        toast((SG ? SG.n + ' 명단 ' : m.name + ' 회원 Raw ') + rows.length.toLocaleString('ko-KR') + '행 추출 완료 (내부용 — 외부 공유 전 승인 필요)', false, 6000);
         return mxFn({ action: 'done', id: logId, rows: rows.length }).catch(function (e) { console.warn('추출 기록(done) 실패', e); });
       });
     }).catch(function (e) {
