@@ -21,7 +21,7 @@ function memberFields_() {
   return out;
 }
 
-function mxVerify_(ticket, svc, fields, kind) {
+function mxVerify_(ticket, svc, fields, kind, seg) {
   var key = PropertiesService.getScriptProperties().getProperty('MEMBER_EXPORT_KEY');
   if (!key) throw new Error('회원 추출 키가 설정되지 않았습니다. 시트 메뉴 [대시보드 → 회원 추출 키 만들기]를 실행해 주세요.');
   var p = String(ticket || '').split('.');
@@ -34,13 +34,15 @@ function mxVerify_(ticket, svc, fields, kind) {
   if (kind === 'list') { if (t.k !== 'list') throw new Error('조회 권한 확인 실패 (티켓 종류)'); return t; }
   if (t.k) throw new Error('추출 권한 확인 실패 (티켓 종류)');
   if (JSON.stringify(t.f || []) !== JSON.stringify(fields || [])) throw new Error('추출 권한 확인 실패 (필드)');
+  if ((t.g || '') !== (seg || '')) throw new Error('추출 권한 확인 실패 (명단 구분)');   // 회원분석 통합회원 명단 (member_anal.gs memberSeg_)
   return t;
 }
 
 function memberRaw_(req) {
   var svc = req.svc === 'pv' ? 'pv' : 'dv', fields = Array.isArray(req.fields) ? req.fields.map(String) : [];
   if (!fields.length) throw new Error('추출할 필드를 선택해 주세요.');
-  mxVerify_(req.ticket, svc, fields, 'export');
+  mxVerify_(req.ticket, svc, fields, 'export', req.seg ? String(req.seg) : '');
+  if (req.seg) return memberSeg_(svc, fields, String(req.seg));
   var c = cfg_(svc), sh = memberSheet_(c), lc = sh.getLastColumn(), total = Math.max(0, sh.getLastRow() - 1);
   var head = sh.getRange(1, 1, 1, lc).getDisplayValues()[0].map(function (h) { return String(h || '').trim(); });
   var idx = fields.map(function (f) { var i = head.indexOf(f); if (i < 0) throw new Error('시트에 없는 필드입니다: ' + f); return i; });

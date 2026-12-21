@@ -8,9 +8,10 @@
 // 설치: Code.gs doPost 의 try { 안, 'activity' 줄 아래에 다음 한 줄 추가 후 [배포 → 배포 관리 → 편집 → 새 버전]
 //   if (req.action === 'mAnal') return json_({ ok: true, mAnal: memberAnalData_(!!req.fresh) }); // 회원분석
 var MA_CONV_START = '2026-11-01';   // 컨퍼런스빌 통합회원 반영 시점 (11/2 주간 저장본부터 포함)
+// 2026-12-21: 전환회원 집계를 명단 추출과 같은 기준(통합 전 닥터빌 계정이 있던 면허번호 제외)으로 맞춤, 캐시 키 manal:v2
 
 function memberAnalData_(fresh) {
-  var cache = CacheService.getScriptCache(), ck = 'manal:v1';
+  var cache = CacheService.getScriptCache(), ck = 'manal:v2';
   if (!fresh) { var hit = cache.get(ck); if (hit) { try { return JSON.parse(hit); } catch (e) {} } }
   var tz = 'Asia/Seoul', now = new Date();
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(SHEET_NAME);
@@ -48,6 +49,7 @@ function memberAnalData_(fresh) {
   // 닥터빌 자체 회원: 월말 회원 수(현재 명단 기준, 탈퇴 회원 제외), 월별·주별 경로별 신규
   var selfEnd = z24(), before = 0, newM = {}, newW = {}, routes = {};
   var conv = { m: z24(), w: {}, rows: 0, act30: 0, dualPre: 0, dualPreLic: {}, convLic: {}, dualAct30: 0 };
+  var convCand = [];
   var d30 = new Date(toMs(today) - 30 * dayMs).toISOString().slice(0, 10);
   dvRows.forEach(function (x) {
     var lic = x[0], j = x[1], lg = x[2], rt = x[3], mi = j ? mIdx(j) : -1;
@@ -60,13 +62,17 @@ function memberAnalData_(fresh) {
     if (j && j >= weekStarts[0]) { var ws = monOf(j); var o = newW[ws] || (newW[ws] = {}); o[rt] = (o[rt] || 0) + 1; }
     if (lic && cvLic[lic]) {   // 같은 면허번호의 컨퍼런스빌 통합 계정이 있음
       if (lg && lg >= d30) conv.dualAct30++;
-      if (j && j >= MA_CONV_START) {
-        conv.rows++; conv.convLic[lic] = 1;
-        if (mi >= 0 && mi < 24) conv.m[mi]++;
-        var cw = monOf(j); conv.w[cw] = (conv.w[cw] || 0) + 1;
-        if (lg && lg >= d30) conv.act30++;
-      } else { conv.dualPre++; conv.dualPreLic[lic] = 1; }
+      if (j && j >= MA_CONV_START) convCand.push([lic, j, lg, mi]);   // 통합 전 닥터빌 계정 여부는 전체를 본 뒤 판단
+      else { conv.dualPre++; conv.dualPreLic[lic] = 1; }
     }
+  });
+  // 전환회원 = 통합 후 가입 + 같은 면허번호의 통합 계정 있음 + 통합 전 닥터빌 계정 없음 (명단 추출 memberSeg_ 와 같은 기준)
+  convCand.forEach(function (c) {
+    if (conv.dualPreLic[c[0]]) return;
+    conv.rows++; conv.convLic[c[0]] = 1;
+    if (c[3] >= 0 && c[3] < 24) conv.m[c[3]]++;
+    var cw = monOf(c[1]); conv.w[cw] = (conv.w[cw] || 0) + 1;
+    if (c[2] && c[2] >= d30) conv.act30++;
   });
   for (var i = 0; i < 24; i++) { before += selfEnd[i]; selfEnd[i] = before; }
   var preCvRows = 0; Object.keys(conv.dualPreLic).forEach(function (l) { preCvRows += cvLic[l]; });
@@ -107,4 +113,47 @@ function menuCheckMemberAnal() {
   var d = memberAnalData_(true);
   Logger.log(JSON.stringify({ total: d.total, self: d.self, cv: d.cv, conv: { base: d.conv.base, rows: d.conv.rows, unique: d.conv.unique, act30: d.conv.act30, dualPre: d.conv.dualPre }, weeks: d.weeks.map(function (w) { return w.start + ':' + w.n; }) }));
   SpreadsheetApp.getActiveSpreadsheet().toast('닥터빌 ' + d.self + ' · 통합회원 ' + d.cv + ' · 전환 추정 ' + d.conv.rows + '명 (기준선 ' + d.conv.base + ')', '회원분석 확인', 10);
+}
+
+// ---- 회원분석 > 통합회원 명단 추출 (2026-12-21) ------------------------------------------------
+// memberRaw 의 seg 옵션 (서명 티켓에 seg 가 들어 있어야 함 — member-export ticket 에서 발급·기록)
+//   cvBase    : 통합회원 기준선 = 컨퍼런스빌 통합 계정 중 통합(MA_CONV_START) 전부터 같은 면허번호의 닥터빌 계정이 없던 계정
+//   cvConv    : 전환회원 = 통합 이후 가입한 닥터빌 계정 중 같은 면허번호의 통합 계정이 있고, 통합 전 닥터빌 계정이 없던 회원
+//   cvConvAct : 전환회원 중 최근 30일 안에 닥터빌에 로그인한 회원 (활성 전환)
+// 선택한 필드 + (전환 명단) 「컨퍼런스빌 통합 계정 USN」 열. 한 번에 전체를 돌려줌
+var MA_SEGS = { cvBase: '통합회원 기준선', cvConv: '닥터빌 전환회원', cvConvAct: '닥터빌 활성 전환회원 (최근 30일 접속)' };
+function memberSeg_(svc, fields, seg) {
+  if (svc !== 'dv' || !MA_SEGS[seg]) throw new Error('알 수 없는 명단 구분입니다: ' + seg);
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME), lc = sh.getLastColumn(), n = Math.max(0, sh.getLastRow() - 1);
+  var head = sh.getRange(1, 1, 1, lc).getDisplayValues()[0].map(function (h) { return String(h || '').trim(); });
+  var col = function (x) { var i = head.indexOf(x); if (i < 0) throw new Error('시트1에 열이 없습니다: ' + x); return i; };
+  var idx = fields.map(function (f) { var i = head.indexOf(f); if (i < 0) throw new Error('시트에 없는 필드입니다: ' + f); return i; });
+  var cUsn = col('회원 USN'), cLic = col('면허번호'), cReg = col('정규 여부'), cJoin = col('가입일시'), cLogin = col('최종 로그인');
+  var disp = n ? sh.getRange(2, 1, n, lc).getDisplayValues() : [];
+  var jv = n ? sh.getRange(2, cJoin + 1, n, 1).getValues() : [], lv = n ? sh.getRange(2, cLogin + 1, n, 1).getValues() : [];
+  var ymd = function (x) {
+    if (x instanceof Date) return new Date(x.getTime() + 9 * 3600000).toISOString().slice(0, 10);
+    var m = String(x || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+    return m ? m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2) : '';
+  };
+  var lic = function (r) { return String(disp[r][cLic] || '').replace(/\s/g, ''); };
+  var isCv = function (r) { return !String(disp[r][cReg] || '').trim() && String(disp[r][cUsn] || '').trim(); };
+  var today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10), d30 = new Date(Date.parse(today) - 30 * 86400000).toISOString().slice(0, 10);
+  var cvUsn = {}, dvPre = {};
+  for (var r = 0; r < n; r++) {
+    var L = lic(r); if (!L) continue;
+    if (isCv(r)) (cvUsn[L] || (cvUsn[L] = [])).push(String(disp[r][cUsn]).trim());
+    else if (String(disp[r][cReg] || '').trim()) { var j = ymd(jv[r][0]); if (!j || j < MA_CONV_START) dvPre[L] = 1; }
+  }
+  var rows = [], pick = function (r) { return idx.map(function (i) { return disp[r][i]; }); };
+  for (var r2 = 0; r2 < n; r2++) {
+    var L2 = lic(r2);
+    if (seg === 'cvBase') { if (isCv(r2) && !(L2 && dvPre[L2])) rows.push(pick(r2)); continue; }
+    if (isCv(r2) || !String(disp[r2][cReg] || '').trim() || !L2 || !cvUsn[L2] || dvPre[L2]) continue;
+    var j2 = ymd(jv[r2][0]); if (!j2 || j2 < MA_CONV_START) continue;
+    if (seg === 'cvConvAct') { var lg = ymd(lv[r2][0]); if (!lg || lg < d30) continue; }
+    rows.push(pick(r2).concat([cvUsn[L2].join(', ')]));
+  }
+  return { svc: svc, sheet: SHEET_NAME, fields: fields, extra: seg === 'cvBase' ? [] : ['컨퍼런스빌 통합 계정 USN'], seg: seg, segName: MA_SEGS[seg],
+           convStart: MA_CONV_START, asOf: today, total: rows.length, offset: 0, next: rows.length, done: true, rows: rows };
 }
