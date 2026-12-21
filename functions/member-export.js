@@ -159,8 +159,12 @@ export default async (req, res) => {
       const svc = b.svc === 'pv' ? 'pv' : 'dv';
       const fields = (Array.isArray(b.fields) ? b.fields : []).map((f) => s(f, 100)).filter(Boolean);
       if (!fields.length || fields.length > 200) return out({ ok: false, error: '추출할 필드를 선택해 주세요.' }, 400);
-      const purpose = s(b.purpose, 200);
-      if (purpose.length < 2) return out({ ok: false, error: '추출 목적을 입력해 주세요.' }, 400);
+      const SEGS = { cvBase: '통합회원 기준선', cvConv: '닥터빌 전환회원', cvConvAct: '닥터빌 활성 전환회원' };   // 회원분석 > 통합회원 명단
+      const seg = b.seg ? s(b.seg, 20) : '';
+      if (seg && (!SEGS[seg] || svc !== 'dv')) return out({ ok: false, error: '알 수 없는 명단 구분입니다.' }, 400);
+      const purpose0 = s(b.purpose, 200);
+      if (purpose0.length < 2) return out({ ok: false, error: '추출 목적을 입력해 주세요.' }, 400);
+      const purpose = seg ? s('[' + SEGS[seg] + ' 명단] ' + purpose0, 240) : purpose0;
       const { data: p } = await admin.from('profiles').select('email, name').eq('id', me.id).maybeSingle();
       const rows = await runSql(
         'insert into public.member_export_logs (user_id, user_email, user_name, svc, fields, pii, purpose) values (' +
@@ -168,7 +172,7 @@ export default async (req, res) => {
         (b.pii ? 'true' : 'false') + ', ' + q(purpose) + ') returning id', false);
       const id = Number(rows[1] && rows[1][0]);
       if (!id) throw new Error('추출 기록을 남기지 못했습니다.');
-      const payload = Buffer.from(JSON.stringify({ u: me.id, s: svc, f: fields, e: Date.now() + TTL, l: id }), 'utf8').toString('base64url');
+      const payload = Buffer.from(JSON.stringify(Object.assign({ u: me.id, s: svc, f: fields, e: Date.now() + TTL, l: id }, seg ? { g: seg } : {})), 'utf8').toString('base64url');
       const sig = crypto.createHmac('sha256', key).update(payload).digest('base64url');
       return out({ ok: true, id, ticket: payload + '.' + sig, ttl: TTL });
     }
