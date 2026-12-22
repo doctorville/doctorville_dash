@@ -33,7 +33,7 @@ function adsData_(fresh) {
   });
   var out = { v: 1, fetchedAt: new Date().toISOString(), source: ss.getName() + ' · ' + ADS_RAW_TAB, rows: rows.length,
     rule: '예약·진행중·완료 = 확정 · 제안·협의중 = 예측 · 실패 제외 · 공지 제외 · 금액 만원',
-    cap: cap, targets: targets, agg: agg, weeks: adsWeeks_(rows), sig: rows.map(adsSig_) };
+    cap: cap, targets: targets, agg: agg, weeks: adsWeeks_(rows), sig: rows.map(adsSig_), price: adsPrice_(cap) };
   try { var j = JSON.stringify(out); if (j.length < 95000) cache.put('ads', j, 600); } catch (e) {}
   return out;
 }
@@ -88,13 +88,34 @@ function adsCap_(ss) {
   var v = sh.getDataRange().getDisplayValues(), hi = -1;
   for (var i = 0; i < Math.min(v.length, 10); i++) if (v[i].map(adsTxt_).indexOf('유상 광고칸') >= 0) { hi = i; break; }
   if (hi < 0) return adsCapAll_(cap);
-  var h = v[hi].map(adsTxt_), ip = h.indexOf('위치'), ic = h.indexOf('유상 광고칸'), n = { main: 0, sub: 0 };
+  var h = v[hi].map(adsTxt_), ip = h.indexOf('위치'), is = h.indexOf('슬롯'), ir = h.indexOf('표시 행수'), ic = h.indexOf('유상 광고칸'), n = { main: 0, sub: 0 };
+  cap.slot = {};   // 슬롯별 { rows: 표시 행수, paid: 유상 광고칸 } (2026-12-22, 단가 계산용)
   for (var r = hi + 1; r < v.length; r++) {
     var p = adsTxt_(v[r][ip]), k = p === '메인' ? 'main' : p === '서브' ? 'sub' : '';
-    if (k) n[k] += adsNum_(v[r][ic]);
+    if (!k) continue;
+    n[k] += adsNum_(v[r][ic]);
+    if (is >= 0 && adsTxt_(v[r][is])) cap.slot[p + '/' + adsTxt_(v[r][is])] = { rows: ir >= 0 ? adsNum_(v[r][ir]) : 0, paid: adsNum_(v[r][ic]) };
   }
   if (n.main) cap.main.n = n.main; if (n.sub) cap.sub.n = n.sub;
   return adsCapAll_(cap);
+}
+// 영역(슬롯)별 게시 가능 배너 수 · 단가 · 월 최대 금액 (2026-12-22)
+//   게시 가능 수 = Setting 탭 '유상 광고칸' · 단가 = ADS_PRICE (현황판 '(참고) 광고 위치별 단가' 탭 — 그림이라 시트에서 읽지 못해 상수로 둠)
+//   ADS_PRICE 는 Apps Script 프로젝트 안의 별도 파일(ads_price.gs)에만 둠 — 공개 저장소에는 올리지 않음
+//   ADS_PRICE = { src: '…', days: 30, slots: { '메인/A': [400, '월'], '메인/팝업': [50, '일'], '메인/D': [0, '무상'], '메인/SMS 광고': [null, '단가표 없음'], … } } (만원)
+function adsPrice_(cap) {
+  if (typeof ADS_PRICE === 'undefined' || !ADS_PRICE || !ADS_PRICE.slots) return null;
+  var P = ADS_PRICE, days = P.days || 30, out = { src: P.src || '', days: days, slots: {}, main: { n: 0, max: 0 }, sub: { n: 0, max: 0 } };
+  var keys = {}; Object.keys(cap.slot || {}).forEach(function (k) { keys[k] = 1; }); Object.keys(P.slots).forEach(function (k) { keys[k] = 1; });
+  Object.keys(keys).forEach(function (k) {
+    var c = (cap.slot || {})[k] || { rows: 0, paid: 0 }, pr = P.slots[k] || [null, '단가표 없음'], u = pr[0], per = pr[1] || '월';
+    var max = u == null ? null : u * c.paid * (per === '일' ? days : 1);
+    out.slots[k] = { n: c.paid, rows: c.rows, u: u, per: per, max: max };
+    var g = k.indexOf('메인/') === 0 ? out.main : k.indexOf('서브/') === 0 ? out.sub : null;
+    if (g) { g.n += c.paid; g.max += max || 0; }
+  });
+  out.all = { n: out.main.n + out.sub.n, max: out.main.max + out.sub.max };
+  return out;
 }
 function adsCapAll_(cap) { cap.all = { n: cap.main.n + cap.sub.n, max: cap.main.max + cap.sub.max }; return cap; }
 
