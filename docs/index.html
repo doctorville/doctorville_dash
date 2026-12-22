@@ -424,6 +424,9 @@ body.view-ads #memberMain, body.view-ads .member-only, body.view-ads #pdfBtn { d
 .ad-chip.db::after { content: " 등록"; color: var(--accent); font-weight: 700; font-size: 10.5px; }
 .ad-over { display: block; font-size: 10.5px; color: var(--down); font-weight: 700; }
 .ad-tbl td.ad-slot small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; white-space: nowrap; }
+.ad-tbl td.ad-slot small.ad-pr { color: var(--ink); }
+.ad-tbl td.ad-slot small.ad-pr b { font-weight: 600; }
+.ad-tbl tr.grp td .ad-gmax, .ad-tbl tr.sum td .ad-gmax { font-weight: 400; color: var(--muted); margin-left: 6px; }
 .ad-gridbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); margin-bottom: 8px; }
 .ad-gridbar .err { color: var(--down); }
 .modal.adm { max-width: 640px; max-height: calc(100vh - 32px); overflow-y: auto; }
@@ -1459,6 +1462,30 @@ body.view-pseminar #memberMain, body.view-pseminar .member-only, body.view-psemi
 #smx .lab text{paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}
 #smx .smx-empty{color:var(--mute);font-size:12.5px;padding:10px 4px}
 #smx .smx-src{color:var(--mute);font-size:11.5px;margin-top:-28px}
+/* 월 편성 지표 (세미나보고_디자인시안_261222_v3) */
+#smx .ixk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px;border-radius:12px;background:var(--tint)}
+#smx .ixk>div{padding:14px 18px;border-left:1px solid var(--line)}
+#smx .ixk>div:first-child{border-left:0}
+#smx .ixk span{display:block;font-size:12px;font-weight:600;color:var(--mute)}
+#smx .ixk b{display:block;font-size:24px;font-weight:700;letter-spacing:-.4px;font-variant-numeric:tabular-nums;color:var(--ink)}
+#smx .ixk small{font-size:12px;font-weight:500;color:var(--mute);margin-left:3px}
+#smx .ixk i{font-style:normal;font-size:11.5px;color:var(--mute)}
+#smx .ixt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:18px;align-items:start}
+#smx .ixt table{min-width:0;width:100%;border-left:1px solid var(--edge)}
+#smx .ixt thead th{background:var(--head);color:var(--mute);font-size:11.5px;border-top:1px solid var(--edge);padding:8px}
+#smx .ixt th:first-child{color:var(--brand);font-weight:700;font-size:13px}
+#smx .ixt th:first-child,#smx .ixt td:first-child{text-align:left;padding-left:12px}
+#smx .ixt th,#smx .ixt td{padding-left:5px;padding-right:7px;white-space:nowrap}
+#smx .ixt td{padding:7px 7px 7px 5px;background:var(--card);font-weight:600;border-top:1px solid var(--line)}
+#smx .ixt td.now{font-size:14px;font-weight:700}
+#smx .ixt tr.su td{font-weight:400;border-top:0;padding-top:3px;padding-bottom:5px}
+#smx .ixt tr.su td:first-child{padding-left:26px;color:var(--mute)}
+#smx .ixt tr.su td.now{font-size:12.5px;font-weight:500}
+#smx .none{padding:22px 0;text-align:center;color:var(--mute)}
+@media(max-width:1000px){
+ #smx .ixk{grid-template-columns:1fr 1fr}
+ #smx .ixk>div:nth-child(3){border-left:0}
+}
 @media(max-width:900px){
  #smx .kg{grid-template-columns:1fr}
  #smx .kg .rl,#smx .kg .rl0,#smx .kg .ct{display:none}
@@ -6195,7 +6222,7 @@ body.view-manal #manalMain { display: block; }
     });
     $('#adUtil').innerHTML = head('구분') + '<tbody>' + u + '</tbody>';
     $('#adGrid').innerHTML = adGridHtml(d, A, mi, head);
-    $('#adGridNote').innerHTML = AD.entErr ? '<span class="err">' + esc(AD.entErr) + '</span>' : (d.entN ? '대시보드 등록 ' + d.entN + '건 포함(파란 점선 · 눌러서 수정) · ' : '') + (AD.basis === 'exec' ? '빈 칸 = 슬롯별 표시 행수 − 등록 건(실패 제외)' : '빈 칸 등록은 실행월 기준 화면에서 할 수 있습니다');
+    $('#adGridNote').innerHTML = AD.entErr ? '<span class="err">' + esc(AD.entErr) + '</span>' : (d.entN ? '대시보드 등록 ' + d.entN + '건 포함(파란 점선 · 눌러서 수정) · ' : '') + (d.price ? '' : '영역별 단가는 Apps Script 최신 버전 배포 후 [갱신]을 누르면 표시됩니다 · ') + (AD.basis === 'exec' ? '빈 칸 = 슬롯별 표시 행수 − 등록 건(실패 제외)' : '빈 칸 등록은 실행월 기준 화면에서 할 수 있습니다');
     var fk = Object.keys(A.forecast).sort(function (a, b) { var s1 = function (k) { return A.forecast[k].m.reduce(function (x, y2) { return x + y2; }, 0); }; return s1(b) - s1(a); });
     $('#adFc').innerHTML = fk.length ? head('회사') + '<tbody>' + fk.map(function (k) { return row(esc(k) + ' <small class="ad-pill">' + esc(A.forecast[k].gu) + '</small>', A.forecast[k].m, adMan); }).join('') + row('합계', f('fc'), adMan, 'sum') + '</tbody>' : '<tbody><tr><td>예측(제안·협의중) 건이 없습니다.</td></tr></tbody>';
     var ck = Object.keys(A.crm).sort(function (a, b) { return (A.crm[b].conf + A.crm[b].fc) - (A.crm[a].conf + A.crm[a].fc); });
@@ -6290,10 +6317,20 @@ body.view-manal #manalMain { display: block; }
     slots.forEach(function (s) { cap[s[0] + '/' + s[1]] = s[2]; info[s[0] + '/' + s[1]] = s[3] || ''; });
     Object.keys(A.grid).forEach(function (k) { var kk = k.replace(/[/]$/, '/(미지정)'); if (keys.indexOf(kk) < 0) { keys.push(kk); cap[kk] = 0; } if (kk !== k) { A.grid[kk] = A.grid[k]; } });
     var free = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], capTot = 0, side = '', h = head('위치 · 슬롯', '연간 확정(만원)') + '<tbody>';
+    // 영역별 게시 가능 배너 수(유상 광고칸) · 단가 · 전부 게시 시 월 최대 금액 (2026-12-22) — d.price = Apps Script ads.gs adsPrice_
+    var PR = d && d.price, prOf = function (k) { return PR && PR.slots ? PR.slots[k] : null; };
+    var prTxt = function (x) {
+      if (!x) return PR ? '단가 미정의' : '';
+      if (x.per === '무상') return '무상 · 게시 가능 ' + x.n + '칸';
+      if (x.u == null) return '게시 가능 ' + x.n + '칸 · 단가 미정의(' + esc(x.per) + ')';
+      return '게시 가능 <b>' + x.n + '칸</b> × ' + adMan(x.u) + '만원' + (x.per === '일' ? '/1일' : '/월') + ' = 월 최대 <b>' + adMan(x.max) + '만원</b>' + (x.per === '일' ? ' (' + PR.days + '일 기준)' : '');
+    };
+    var gTxt = function (side) { var g = PR && (side === '메인' ? PR.main : side === '서브' ? PR.sub : null); return g ? '<span class="ad-gmax">게시 가능 ' + g.n + '칸 · 전부 게시 시 월 최대 ' + adMan(g.max) + '만원 (' + adEok(g.max) + '억)</span>' : ''; };
     keys.forEach(function (k) {
       var p = k.split('/'), cells = A.grid[k] || [[], [], [], [], [], [], [], [], [], [], [], []], n = cap[k] || 0, tot = 0; capTot += n;
-      if (p[0] !== side) { side = p[0]; h += '<tr class="grp"><td colspan="14">' + esc(side) + '</td></tr>'; }
-      h += '<tr><td class="l ad-slot"><b>' + esc(p[1] || '(미지정)') + '</b><small>' + (n ? '최대 ' + n + '개' : '슬롯 미지정') + (info[k] ? ' · ' + esc(info[k]) : '') + '</small></td>' + cells.map(function (cell, i) {
+      if (p[0] !== side) { side = p[0]; h += '<tr class="grp"><td colspan="14">' + esc(side) + gTxt(side) + '</td></tr>'; }
+      var pt = p[1] ? prTxt(prOf(k)) : '';
+      h += '<tr><td class="l ad-slot"><b>' + esc(p[1] || '(미지정)') + '</b><small>' + (n ? (PR ? '표시 ' + n + '행' : '최대 ' + n + '개') : '슬롯 미지정') + (info[k] ? ' · ' + esc(info[k]) : '') + '</small>' + (pt ? '<small class="ad-pr">' + pt + '</small>' : '') + '</td>' + cells.map(function (cell, i) {
         var used = cell.filter(function (x) { return x.st !== '실패'; }).length, f = Math.max(0, n - used); free[i] += f;
         return '<td class="c ' + (i === mi ? 'cur' : '') + '">' + cell.map(function (x) {
           if (x.k === 'conf') tot += x.a;
@@ -6302,7 +6339,8 @@ body.view-manal #manalMain { display: block; }
           (boxes && AD.showEmpty ? new Array(f + 1).join('<button type="button" class="ad-box" data-k="' + esc(k) + '" data-m="' + (i + 1) + '" aria-label="' + esc(p[0] + ' ' + p[1] + ' ' + (i + 1) + '월 빈 칸에 광고 등록') + '"></button>') : '') + '</td>';
       }).join('') + '<td>' + (tot ? adMan(tot) : '–') + '</td></tr>';
     });
-    return h + '<tr class="sum"><td>빈 칸 합계 (최대 ' + capTot + '칸)</td>' + free.map(function (f, i) { return '<td class="' + (i === mi ? 'cur' : '') + '">' + f + '칸</td>'; }).join('') + '<td></td></tr></tbody>';
+    return h + '<tr class="sum"><td>빈 칸 합계 (최대 ' + capTot + '칸)</td>' + free.map(function (f, i) { return '<td class="' + (i === mi ? 'cur' : '') + '">' + f + '칸</td>'; }).join('') + '<td></td></tr>' +
+      (PR && PR.all ? '<tr class="sum"><td colspan="14">전부 게시 시 월 최대 ' + adMan(PR.all.max) + '만원 (' + adEok(PR.all.max) + '억) · 게시 가능 ' + PR.all.n + '칸<span class="ad-gmax">메인 ' + adEok(PR.main.max) + '억 · 서브 ' + adEok(PR.sub.max) + '억 · 단가 = ' + esc(PR.src) + ' · 게시 가능 = Setting 탭 유상 광고칸</span></td></tr>' : '') + '</tbody>';
   }
   AD.showEmpty = true;
   function adYmd(y, m, dd) { return y + '-' + String(m).padStart(2, '0') + '-' + String(dd).padStart(2, '0'); }
@@ -7117,43 +7155,40 @@ body.view-manal #manalMain { display: block; }
   }
 
   // =====================================================================
-  // 닥터빌 > 매출 > 세미나 > [닥터빌TF관리] 탭 (2026-12) — 세미나보고_디자인시안_261208_v2 그대로
-  //   건수·사업팀·심층 피드백 = Apps Script dvTf (편성표 (2026) RAW + 지난해 RAW, 사업팀 구분표·사업팀 목표는 Apps Script 안 TF_CONFIG)
-  //   매출 = 매출 마감 시트 (매출) 탭 「웨비나」 (kxSales) · 비학술 = 웨비나 KPI 탭과 같은 원본(학술구분 「비학술」 + DB 'kx|nonacad' 목표)
+  // 닥터빌 > 매출 > 세미나 > [닥터빌TF관리] 탭 — 세미나보고_디자인시안_261222_v3 (2026-12-23, 디지털마케팅팀 요청)
+  //   건수·사업팀·심층 피드백·월 편성 지표 = Apps Script dvTf v2 — 편성 원장 「(닥터빌) 2026 웨비나 편성 및 DB」의 (2026)·(2027) 탭 실시간
+  //     (원장에 탭이 없는 25년은 편성표 RAW 탭) · 사업팀 구분표·26년 목표·27년 연계획·27년 품목 변경은 Apps Script 안 TF_CONFIG (공개 저장소 X)
+  //   매출 = 매출 마감 시트 (매출) 탭 「웨비나」 (kxSales) · 비학술 = 26년 이전은 웨비나 KPI 탭과 같은 원본(학술구분 「비학술」), 27년부터 엠서클 강의 건수
+  //   편성 가능 건수(가동률) = 공휴일 제외 영업일 × 하루 6건 (2027 MKT 웨비나 편성 달력 기준, 시안의 CAP)
   // =====================================================================
   var TF = { data: null, busy: false, err: '', M: 0, Y: 0, byY: {}, sort: 'n', open: {} };
-  // 기준 월 목록 (2026-12-22): 편성표 RAW 연도(SDB_FROM-1년) 12개월 + 세미나 신청 DB 일정이 있는 달·지난 달
+  var TF_CAP = { 2026: [126, 102, 126, 132, 114, 126, 138, 120, 120, 120, 126, 132], 2027: [120, 108, 126, 132, 114, 132, 132, 126, 114, 114, 132, 132] };
+  var TF_FROM = 2026;   // 편성 원장 (연도) 탭이 있는 첫 해
+  // 기준 월 목록: 편성 원장 연도(26년~내년) × 12개월
   function tfMonths() {
-    var nowYm = new Date(Date.now() + KST_MS).toISOString().slice(0, 7), set = {}, pad = function (m) { return (m < 10 ? '0' : '') + m; };
-    for (var m = 1; m <= 12; m++) set[(SDB_FROM - 1) + '-' + pad(m)] = 1;
-    (SDB.rows || []).forEach(function (r) { if (r.ym && r.pg !== '취소' && +r.ym.slice(0, 4) >= SDB_FROM) set[r.ym] = 1; });
-    for (var y = SDB_FROM; y <= +nowYm.slice(0, 4); y++) for (var k = 1; k <= 12; k++) { var ym = y + '-' + pad(k); if (ym <= nowYm) set[ym] = 1; }
-    return Object.keys(set).sort();
+    var y1 = +new Date(Date.now() + KST_MS).toISOString().slice(0, 4) + 1, o = [];
+    for (var y = TF_FROM; y <= y1; y++) for (var m = 1; m <= 12; m++) o.push(y + '-' + (m < 10 ? '0' : '') + m);
+    return o;
   }
   function tfLoad(fresh) {
     if (TF.busy || (TF.data && !fresh)) return Promise.resolve();
     if (!kxNeedSheet()) { TF.err = '구글시트 연동 정보가 없습니다.'; return Promise.resolve(); }
     TF.busy = true; TF.err = '';
     var ty = TF.Y || 0;   // 0 = Apps Script 기본 연도(TF_CONFIG.year)
-    // 건수 = 세미나 신청 DB 행을 Apps Script dvTf 로 보내 사업팀 구분(TF_CONFIG) 적용 · 결과만 DB 'api|dvTf|semdb(|연도)' 에 저장
-    var KEY = 'api|dvTf|semdb' + (ty ? '|' + ty : '');
+    var KEY = 'api|dvTf|ledger' + (ty ? '|' + ty : '');   // 집계 결과만 DB에 저장 (행사명·PM 이름 없음)
+    var good = function (d) { return d && d.v >= 2 && d.teams && d.ix && d.cnt; };
     var keep = function (d) { TF.byY[d.y] = d; if ((TF.Y || d.y) === d.y) { TF.data = d; TF.Y = d.y; } };
-    var cached = (!fresh && DB.on) ? dbGet(KEY).then(function (r) { if (r) dbNote(KEY, r.fetched_at, 'db'); return r && r.data && r.data.dvTf && r.data.dvTf.teams ? r.data.dvTf : null; }).catch(function () { return null; }) : Promise.resolve(null);
+    var cached = (!fresh && DB.on) ? dbGet(KEY).then(function (r) { if (r) dbNote(KEY, r.fetched_at, 'db'); return r && r.data && good(r.data.dvTf) ? r.data.dvTf : null; }).catch(function () { return null; }) : Promise.resolve(null);
     return cached.then(function (c) {
       if (c) { keep(c); return; }
-      return sdbLoad(fresh).then(function (ok) {
-        if (!ok) throw new Error('세미나 신청 DB를 읽지 못했습니다: ' + (SDB.err || '알 수 없는 오류'));
-        var rows = SDB.rows.map(function (r) { return [r.d, r.io, r.type, r.tx, r.pg, r.co, r.lead, r.pm, r.sv]; });
-        return needPw('닥터빌TF관리를 불러오려면 구글시트 연동 비밀번호를 입력해 주세요.', true).then(function (pw) {
-          if (!pw) throw new Error('구글시트 연동 비밀번호가 필요합니다.');
-          var ex = { fresh: true, rows: rows }; if (ty) ex.y = ty;
-          return apiRaw('dvTf', ex);
-        }).then(function (res) {
-          if (!res.dvTf || !res.dvTf.teams || res.dvTf.src !== 'semdb') throw new Error('old_gs_status');
-          if (ty && res.dvTf.y !== ty) throw new Error('old_gs_status');   // Apps Script 가 연도 선택(y) 미지원 버전
-          keep(res.dvTf);
-          dbPut(KEY, { ok: true, dvTf: res.dvTf }, 'internal', 'apps-script:dvTf+semdb').then(function (ok2) { if (ok2) dbNote(KEY, new Date().toISOString(), 'source'); });
-        });
+      return needPw('닥터빌TF관리를 불러오려면 구글시트 연동 비밀번호를 입력해 주세요.', true).then(function (pw) {
+        if (!pw) throw new Error('구글시트 연동 비밀번호가 필요합니다.');
+        var ex = { fresh: true }; if (ty) ex.y = ty;
+        return apiRaw('dvTf', ex);
+      }).then(function (res) {
+        if (!good(res.dvTf) || (ty && res.dvTf.y !== ty)) throw new Error('old_gs_status');   // Apps Script 가 편성 원장(v2) 미지원 버전
+        keep(res.dvTf);
+        dbPut(KEY, { ok: true, dvTf: res.dvTf }, 'internal', 'apps-script:dvTf ledger').then(function (ok2) { if (ok2) dbNote(KEY, new Date().toISOString(), 'source'); });
       });
     }).catch(function (e) {
       var msg = statusApiErr(e, '닥터빌TF관리 데이터를 불러오지 못했습니다'), back = Object.keys(TF.byY).map(Number).filter(function (y) { return y !== ty; })[0];
@@ -7167,22 +7202,24 @@ body.view-manal #manalMain { display: block; }
     if (!KX.web && !KX.webBusy && !KX.webErr) kxLoadWeb(false);
     if (!KX.ent && !KX.entBusy) kxLoadEnt(false);
     if (!KX.na && !KX.naBusy) kxLoadNa();
-    if (!TF.data) { box.innerHTML = '<p class="empty">' + esc(TF.err || '편성표를 불러오는 중…') + '</p>'; return; }
-    var D = TF.data, Y = D.y, YP = D.yp, yy = String(Y).slice(2), yyp = String(YP).slice(2);
+    if (!TF.data) { box.innerHTML = '<p class="empty">' + esc(TF.err || '편성 원장을 불러오는 중…') + '</p>'; return; }
+    var D = TF.data, Y = D.y, YP = D.yp, yy = String(Y).slice(2), yyp = String(YP).slice(2), PLAN = !!D.plan, GW = PLAN ? '계획' : '목표';
     var A = function (a) { return (a || []).slice(0, 12).map(function (v) { return +v || 0; }).concat([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]).slice(0, 12); };
     var Z = function () { return A([]); };
     var nowYm = new Date(Date.now() + KST_MS).toISOString().slice(0, 7), cy = +nowYm.slice(0, 4), cmo = +nowYm.slice(5, 7);
-    var LAST = Y < cy ? 12 : Y > cy ? 1 : Math.max(1, cmo - 1);   // 운영이 끝난 마지막 달 (그래프용, 최소 1)
-    var LASTX = Y > cy ? 0 : LAST;   // 문구·예정 표시용: 내년은 전부 편성 예정
-    // 매출 (억)
-    var S = kxSales(), revOld = !!(S && !S.err && S.y - 1 === Y), hasRev = !!(S && !S.err && (S.y === Y || revOld)), REVCLOSE = hasRev && !revOld ? S.done : 12;
+    var LAST = Y < cy ? 12 : Y > cy ? 0 : cmo - 1;   // 운영이 끝난 마지막 달 (0 = 전부 편성 예정)
+    // 매출 (억) — 매출 마감 시트 기준 연도만
+    var S = kxSales(), hasRev = !!(S && !S.err && S.y === Y), REVCLOSE = hasRev ? S.done : 12;
     var REV = { in: [Z(), Z(), Z()], ex: [Z(), Z(), Z()] };
-    if (hasRev) ['in', 'ex'].forEach(function (k) { var d = S.get(k === 'in' ? '내부' : '외부', ['웨비나']); REV[k] = revOld ? [A(d.mp), Z(), Z()] : [A(d.mo), A(d.mp), A(d.mt)]; });   // 지난해: 실적만 (목표·전전년 없음)
-    var revNote = hasRev ? '' : (S && S.err ? S.err : S && S.y !== Y ? '매출 마감 시트에 ' + Y + '년 매출 값이 없습니다 (시트 기준 ' + S.y + '년, 전년도 ' + (S.y - 1) + '년까지 표시).' : (KX.slErr || '매출 시트를 불러오는 중…'));
-    // 비학술 (목표 = DB, 실적 = 학술구분 비학술)
-    var NA = [Z(), Z()], naT = (KX.na && KX.na.targets) || {};
-    for (var k0 = 0; k0 < 12; k0++) NA[0][k0] = +naT[Y + '-' + ('0' + (k0 + 1)).slice(-2)] || 0;
-    if (KX.web) kxWebRows().forEach(function (o) { if (kxNonAc(o) && o.ym.slice(0, 4) === String(Y)) NA[1][+o.ym.slice(5, 7) - 1]++; });
+    if (hasRev) ['in', 'ex'].forEach(function (k) { var d = S.get(k === 'in' ? '내부' : '외부', ['웨비나']); REV[k] = [A(d.mo), A(d.mp), A(d.mt)]; });
+    var revNote = hasRev ? '' : (S && S.err ? S.err : S ? Y + '년 매출은 매출 마감 시트에 ' + Y + '년 값이 등록되면 표시됩니다' : (KX.slErr || '매출 시트를 불러오는 중…'));
+    // 비학술: 27년부터 = 편성 원장 엠서클 강의 건수, 그 전 = 웨비나 KPI 탭과 같은 원본(학술구분 「비학술」)
+    var nonOf = function (yr) {
+      if (yr >= 2027) return A(yr === Y ? D.ix.cur.non : yr === YP && D.ix.prev ? D.ix.prev.non : null);
+      var o = Z(); if (KX.web) kxWebRows().forEach(function (r) { if (kxNonAc(r) && r.ym.slice(0, 4) === String(yr)) o[+r.ym.slice(5, 7) - 1]++; }); return o;
+    };
+    var NA = [Z(), nonOf(Y)], naT = (KX.na && KX.na.targets) || {}, hasNaT = false;
+    for (var k0 = 0; k0 < 12; k0++) { var tv = naT[Y + '-' + ('0' + (k0 + 1)).slice(-2)]; NA[0][k0] = +tv || 0; if (tv !== undefined && tv !== '' && tv !== null) hasNaT = true; }
 
     var add = function (a, b) { return a.map(function (v, i) { return v + b[i]; }); };
     var cum = function (a, m) { return a.slice(0, m).reduce(function (s, v) { return s + v; }, 0); }, at = function (a, m) { return a[m - 1]; };
@@ -7193,37 +7230,46 @@ body.view-manal #manalMain { display: block; }
     var MS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
     var IN25 = A(D.cnt.prev.in), EX25 = A(D.cnt.prev.ex), IN = A(D.cnt.cur.in), EX = A(D.cnt.cur.ex), T25 = add(IN25, EX25), T = add(IN, EX), WEB = A(D.cnt.cur.web);
     var RT = [0, 1, 2].map(function (k) { return add(REV.in[k], REV.ex[k]); });
-    var TEAM = D.teams.map(function (t) { return { nm: t.nm, dv: t.dv || '', g: A(t.g), a: A(t.a), b: A(t.b), q: [A(t.q[0]), A(t.q[1]), A(t.q[2])] }; });
+    var TEAM = D.teams.map(function (t) { return { nm: t.nm, dv: t.dv || '', g: A(t.g), p: A(t.p), a: A(t.a), b: A(t.b), q: [A(t.q[0]), A(t.q[1]), A(t.q[2])] }; });
     TEAM.forEach(function (t) { t.s = t.q.reduce(add); });
-    var grp = function (nm, ts) { return { nm: nm, g: ts.map(function (t) { return t.g; }).reduce(add, Z()), a: ts.map(function (t) { return t.a; }).reduce(add, Z()), b: ts.map(function (t) { return t.b; }).reduce(add, Z()), s: ts.map(function (t) { return t.s; }).reduce(add, Z()), q: [0, 1, 2].map(function (k) { return ts.map(function (t) { return t.q[k]; }).reduce(add, Z()); }) }; };
+    var grp = function (nm, ts) { var sum = function (k) { return ts.map(function (t) { return t[k]; }).reduce(add, Z()); }; return { nm: nm, g: sum('g'), p: sum('p'), a: sum('a'), b: sum('b'), s: sum('s'), q: [0, 1, 2].map(function (k) { return ts.map(function (t) { return t.q[k]; }).reduce(add, Z()); }) }; };
     var DW = grp('대웅제약 합계', TEAM), DWb = A(D.cnt.prev.dw);
     DW.b = DWb;   // 지난해 대웅제약 = 회사 기준 (사업팀 미정 포함)
     var AF = IN.map(function (v, i) { return v - DW.a[i]; }), AF25 = IN25.map(function (v, i) { return v - DWb[i]; });
-    if (!TF.M || TF.M > 12) TF.M = LAST;
+    // 월 편성 지표 원본 (편성 달력 월 집계와 같은 항목)
+    var IXC = {}, IXP = {};
+    Object.keys(D.ix.cur || {}).forEach(function (k) { IXC[k] = A(D.ix.cur[k]); });
+    Object.keys(D.ix.prev || {}).forEach(function (k) { IXP[k] = A(D.ix.prev[k]); });
+    IXC.non = NA[1]; IXP.non = nonOf(YP);
+    var CAPC = TF_CAP[Y] || null, CAPP = TF_CAP[YP] || null;
+    if (!TF.M || TF.M > 12) TF.M = Math.max(1, LAST);
     var M = TF.M;
     var fcTxt = REVCLOSE < 12 ? (REVCLOSE + 1 === 12 ? '12월' : (REVCLOSE + 1) + '월부터') + ' 예측' : '';
-    var planTxt = LASTX < 12 ? (LASTX + 1 === 12 ? '12월' : (LASTX + 1) + '~12월') + ' 편성 예정' : '';
+    var planTxt = LAST < 12 ? (LAST + 1 === 12 ? '12월' : (LAST + 1) + '~12월') + ' 편성 예정' : '';
     var $q = function (s) { return box.querySelector(s); };
 
     box.innerHTML = '<section id="smx">' +
       '<div class="ban"><div><h2>닥터빌 세미나 운영 현황</h2><p id="smxSub"></p></div><label>기준 월 <select id="smxMon"></select></label></div>' +
       '<ul class="sum3" id="smxSum"></ul><div class="kg" id="smxKpi"></div>' +
-      '<section class="sec"><div class="legend"><span><i style="background:var(--in)"></i>내부(대웅제약, 관계사)</span><span><i style="background:var(--ex)"></i>외부</span><span>점선과 흰 점 = 편성 예정</span></div>' +
+      '<section class="sec"><div class="legend"><span><i style="background:var(--in)"></i>내부(대웅제약, 관계사)</span><span><i style="background:var(--ex)"></i>외부</span>' + (PLAN ? '<span><i style="background:var(--mute)"></i>대웅제약 연계획</span>' : '') + '<span>점선과 흰 점 = 편성 예정</span></div>' +
         '<p class="hint">월을 누르면 위 KPI와 아래 표가 해당 월 기준으로 바뀝니다</p><div class="scroll" id="smxChart"></div></section>' +
-      '<section class="sec" id="smxS1"><div class="sh0"><h3>1. 목표 대비 운영 건수<small>대웅제약, 단위 건</small></h3><button type="button" class="tg" aria-expanded="false">+ 월별 건수</button></div><div class="scroll"></div></section>' +
+      '<section class="sec" id="smxS0"><div class="sh0"><h3>월 편성 지표<small>전체(내부, 외부), 전년 동월 비교, 단위 건</small></h3></div><div class="ixk" id="smxIxk"></div><div class="ixt" id="smxIxt"></div><p class="hint" id="smxIxn"></p></section>' +
+      '<section class="sec" id="smxS1"><div class="sh0"><h3><span id="smxT1"></span><small id="smxT1s"></small></h3><button type="button" class="tg" aria-expanded="false">+ 월별 건수</button></div><div class="scroll"></div></section>' +
       '<section class="sec" id="smxS2"><div class="sh0"><h3>2. 사업팀별 심층 피드백 활용<small>대웅제약, 리뷰형, 분석형, 적용형 합계, 단위 건</small></h3><div class="bt"><button type="button" class="so" data-s="n" aria-pressed="true">건수순</button><button type="button" class="so" data-s="r" aria-pressed="false">활용률순</button><button type="button" class="tg" aria-expanded="false">+ 월별 건수</button></div></div><div class="scroll"></div></section>' +
-      '<section class="sec" id="smxS3"><div class="sh0"><h3>3. 웨비나 매출<small>단위 억원</small></h3><button type="button" class="tg" aria-expanded="false">+ 월별 매출</button></div>' +
-        (hasRev ? '<div class="legend"><span><i style="background:var(--in)"></i>내부</span><span><i style="background:var(--ex)"></i>외부</span><span>점선과 흰 점 = 예측</span></div><div class="scroll" id="smxChartR"></div><div class="scroll" id="smxRev"></div>' : '<p class="smx-empty">' + esc(revNote) + '</p>') + '</section>' +
+      '<section class="sec" id="smxS3"><div class="sh0"><h3>3. 웨비나 매출<small>단위 억원</small></h3>' + (hasRev ? '<button type="button" class="tg" aria-expanded="false">+ 월별 매출</button>' : '') + '</div>' +
+        (hasRev ? '<div class="legend"><span><i style="background:var(--in)"></i>내부</span><span><i style="background:var(--ex)"></i>외부</span><span>점선과 흰 점 = 예측</span></div><div class="scroll" id="smxChartR"></div><div class="scroll" id="smxRev"></div>' : '<p class="none">' + esc(revNote) + '</p>') + '</section>' +
       '<section class="sec" id="smxS4"><div class="sh0"><h3>4. 비학술 세미나 목표 대비<small>단위 건</small></h3></div><div class="scroll"></div></section>' +
-      '<p class="smx-src">건수 = ' + esc(D.source || '') + ' (웹심포지엄·라이브세미나, 사전녹화·취소 제외' + (D.src === 'semdb' ? ', 내부 = 대웅·한올 계열·엠서클' : '') + ') · 사업팀 = 리드 품목(공용 품목은 PM) 기준 · 목표 = ' + yy + '년 사업팀별 월 목표 · 매출 = 매출 마감 시트 (매출) 탭 「웨비나」 · 비학술 = 학술구분 「비학술」, 목표는 [웨비나 KPI] 탭에서 입력' +
-        (D.fetchedAt ? ' · 편성표 읽은 시각 ' + new Date(D.fetchedAt).toLocaleString('ko-KR', { hour12: false }) : '') + '</p>' +
+      '<p class="smx-src">건수 = ' + esc(D.source || '') + ' (웹심포지엄·라이브세미나, 사전녹화·취소 제외) · 사업팀 = 리드 품목(공용 품목은 PM) 기준' + (PLAN ? '(' + yy + '년 품목 변경 반영, 전년 비교 값도 같은 기준)' : '') +
+        ' · ' + GW + ' = ' + (PLAN ? yy + '년 닥터빌 웨비나 수요조사(라이브세미나·웹심포지엄·WEEK) 사업팀별 월 계획, 심층 피드백 계획 포함' : yy + '년 사업팀별 월 목표') +
+        ' · 가동률 = 건수 ÷ 편성 가능 건수(공휴일 제외 영업일 × 하루 6건) · 매출 = 매출 마감 시트 (매출) 탭 「웨비나」 · 비학술 = ' + (Y >= 2027 ? '엠서클 강의 건수' : '학술구분 「비학술」') + ', 목표는 [웨비나 KPI] 탭에서 입력' +
+        (D.fetchedAt ? ' · 편성 원장 읽은 시각 ' + new Date(D.fetchedAt).toLocaleString('ko-KR', { hour12: false }) : '') + '</p>' +
       '</section>';
 
     function kpi() {
       var rows = [
-        [M + '월 누계', M > LASTX ? (planTxt || '편성 예정') + ' 포함' : (M > 1 ? '1~' : '') + M + '월 운영', function (a) { return cum(a, M); }],
-        [M + '월', M > LASTX ? '편성 예정' : '당월 운영', function (a) { return at(a, M); }],
-        [yy + '년 전체', LASTX ? (LASTX > 1 ? '1~' : '') + LASTX + '월 운영' + (planTxt ? ' + ' + planTxt : '') : planTxt, function (a) { return cum(a, 12); }]];
+        [M + '월 누계', M > LAST ? (LAST ? planTxt + ' 포함' : '편성 예정') : (M > 1 ? '1~' : '') + M + '월 운영', function (a) { return cum(a, M); }],
+        [M + '월', M > LAST ? '편성 예정' : '당월 운영', function (a) { return at(a, M); }],
+        [yy + '년 전체', LAST ? (LAST > 1 ? '1~' : '') + LAST + '월 운영' + (planTxt ? ' + ' + planTxt : '') : '현재까지 편성된 건', function (a) { return cum(a, 12); }]];
       var cols = [['전체', 'all', T, T25], ['대웅제약', 'in', DW.a, DW.b], ['관계사', 'af', AF, AF25], ['외부', 'ex', EX, EX25]];
       var h = '<div class="rl0"></div>' + cols.map(function (c) { return '<div class="ct ' + c[1] + '">' + c[0] + '</div>'; }).join('');
       rows.forEach(function (rw, ri) {
@@ -7232,7 +7278,7 @@ body.view-manal #manalMain { display: block; }
         cols.forEach(function (cc) {
           var nm = cc[0], c = cc[1], x = f(cc[2]), y = f(cc[3]), g = f(DW.g), rv = f(RT[0]), rg = f(RT[2]), lastM = ri === 2 ? 12 : M;
           h += '<div class="cell ' + c + '"><div class="mlab">' + nm + ' ' + t + '</div><div class="vr"><div class="v">' + n0(x) + '<small>건</small></div>' + (c === 'in' ? '<div class="fb"><span>심층 피드백</span><b>' + n0(f(DW.s)) + '건</b></div>' : '') + '</div>' +
-            (c === 'in' ? '<div class="d1">목표 대비 <b class="' + (x < g ? 'ng' : '') + '">' + pc(x, g) + '</b> (목표 ' + n0(g) + '건, ' + sg(x - g) + '건)</div>' : '') +
+            (c === 'in' ? '<div class="d1">' + GW + ' 대비 <b class="' + (x < g ? 'ng' : '') + '">' + pc(x, g) + '</b> (' + GW + ' ' + n0(g) + '건, ' + sg(x - g) + '건)</div>' : '') +
             '<div class="d1">전년 대비 <b class="' + (x < y ? 'ng' : '') + '">' + pc(x, y) + '</b> (' + sg(x - y) + '건)</div>' +
             (c === 'all' && hasRev ? '<div class="d1">매출' + (lastM > REVCLOSE ? ' 예측' : '') + ' <b>' + n1(rv) + '억</b> (목표 달성 ' + pc(rv, rg) + ')</div><div class="d1">내부 ' + n1(f(REV.in[0])) + '억, 외부 ' + n1(f(REV.ex[0])) + '억</div>' : '') + '</div>';
         });
@@ -7241,20 +7287,25 @@ body.view-manal #manalMain { display: block; }
     }
 
     function summary() {
-      var x = cum(DW.a, M), g = cum(DW.g, M), y = cum(DW.b, M), s = cum(DW.s, M), r = cum(RT[0], M), rg = cum(RT[2], M);
+      var x = cum(DW.a, M), g = cum(DW.g, M), y = cum(DW.b, M), s = cum(DW.s, M), r = cum(RT[0], M), rg = cum(RT[2], M), dp = cum(DW.p, M);
       var top = TEAM.slice().sort(function (p, q) { return cum(q.s, M) - cum(p.s, M) || cum(p.a, M) - cum(q.a, M); }).slice(0, 3).filter(function (t) { return cum(t.s, M); });
-      var li = [[x < g, '건수 목표 ' + pc(x, g), '대웅제약 ' + yy + '년 ' + (M > 1 ? '1~' : '') + M + '월 누계 <em>' + n0(x) + '건</em>, 목표 ' + n0(g) + '건 대비 <em>' + sg(x - g) + '건</em>. 전년 동기 ' + n0(y) + '건 대비 ' + sg(x - y) + '건'],
-        [false, '심층 피드백 ' + n0(s) + '건', '대웅제약 운영 건수의 <em>' + pc(s, x) + '</em>에서 진행.' + (top.length ? ' ' + top.map(function (t) { return t.nm + ' ' + cum(t.s, M) + '건'; }).join(', ') + ' 순으로 많음' : '')]];
+      var li = [[x < g, (PLAN ? '연계획 대비 ' : '건수 목표 ') + pc(x, g), '대웅제약 ' + yy + '년 ' + (M > 1 ? '1~' : '') + M + '월 누계' + (M > LAST ? ' 편성' : '') + ' <em>' + n0(x) + '건</em>, ' + GW + ' ' + n0(g) + '건 대비 <em>' + sg(x - g) + '건</em>. 전년 동기 ' + n0(y) + '건 대비 ' + sg(x - y) + '건'],
+        [false, '심층 피드백 ' + n0(s) + '건', '대웅제약 운영 건수의 <em>' + pc(s, x) + '</em>에서 진행.' + (PLAN ? ' ' + GW + ' ' + n0(dp) + '건 대비 <em>' + pc(s, dp) + '</em>.' : '') + (top.length ? ' ' + top.map(function (t) { return esc(t.nm) + ' ' + cum(t.s, M) + '건'; }).join(', ') + ' 순으로 많음' : '')]];
       if (hasRev) li.push([r < rg, '매출 목표 ' + pc(r, rg), '웨비나 매출 누계' + (M > REVCLOSE ? '(' + (REVCLOSE + 1) + '월부터 예측)' : '') + ' <em>' + n1(r) + '억</em>, 목표 ' + n1(rg) + '억 대비 <em>' + sg(r - rg, n1) + '억</em>. 내부 ' + n1(cum(REV.in[0], M)) + '억, 외부 ' + n1(cum(REV.ex[0], M)) + '억']);
+      else {   // 매출이 없는 해: 편성이 없거나 계획 대비 편성률이 낮은 사업팀
+        var z = TEAM.filter(function (t) { return t.dv && cum(t.g, M) && !cum(t.a, M); });
+        var lo = TEAM.filter(function (t) { return t.dv && cum(t.g, M) && cum(t.a, M); }).sort(function (p, q) { return cum(p.a, M) / cum(p.g, M) - cum(q.a, M) / cum(q.g, M); }).slice(0, 3);
+        li.push([z.length > 0, z.length ? '편성 없는 팀 ' + z.length + '개' : '전 사업팀 편성', (z.length ? '<em>' + z.map(function (t) { return esc(t.nm); }).join(', ') + '</em>. ' : '') + (lo.length ? GW + ' 대비 편성률이 낮은 팀은 ' + lo.map(function (t) { return esc(t.nm) + ' ' + pc(cum(t.a, M), cum(t.g, M)); }).join(', ') : '')]);
+      }
       $q('#smxSum').innerHTML = li.map(function (l, i) { return '<li class="' + (l[0] ? 'dn' : '') + '"><i class="n">' + (i + 1) + '</i><b>' + l[1] + '</b><span>' + l[2] + '</span></li>'; }).join('');
     }
 
-    // 추이 그래프 (건수·매출 공용): last = 확정된 마지막 달, sub = 내부 값 옆 작은 글씨
-    function chart(id, a1, a2, last, f, unit, sub) {
-      var W = 1100, L = 50, R = 1050, B = 330, top = sub ? 64 : 40, max = Math.max.apply(null, a1.concat(a2)) || 1, st = (R - L) / 11;
-      var X = function (i) { return L + (R - L) * i / 11; }, Y = function (v) { return B - (B - top) * v / max; };
+    // 추이 그래프 (건수·매출 공용): last = 확정된 마지막 달(0 = 전부 예정), sub = 내부 값 옆 작은 글씨, plan = 연계획 선
+    function chart(id, a1, a2, last, f, unit, sub, plan) {
+      var W = 1100, L = 50, R = 1050, B = 330, top = sub ? 64 : 40, max = Math.max.apply(null, a1.concat(a2, plan || [])) || 1, st = (R - L) / 11, l0 = Math.max(last - 1, 0);
+      var X = function (i) { return L + (R - L) * i / 11; }, PY = function (v) { return B - (B - top) * v / max; };
       var seg = function (a) {   // 매출 탭과 같은 부드러운 곡선 (단조 보간)
-        var p = a.map(function (v, i) { return [X(i), Y(v)]; }), s = p.slice(1).map(function (q, i) { return (q[1] - p[i][1]) / st; });
+        var p = a.map(function (v, i) { return [X(i), PY(v)]; }), s = p.slice(1).map(function (q, i) { return (q[1] - p[i][1]) / st; });
         var t = p.map(function (_, i) { return i === 0 ? s[0] : i === 11 ? s[10] : s[i - 1] * s[i] <= 0 ? 0 : 2 * s[i - 1] * s[i] / (s[i - 1] + s[i]); });
         return s.map(function (_, i) { return 'C' + (p[i][0] + st / 3) + ',' + (p[i][1] + t[i] * st / 3) + ' ' + (p[i + 1][0] - st / 3) + ',' + (p[i + 1][1] - t[i + 1] * st / 3) + ' ' + p[i + 1][0] + ',' + p[i + 1][1]; });
       };
@@ -7262,17 +7313,23 @@ body.view-manal #manalMain { display: block; }
         ['in', 'ex'].map(function (k) { return '<linearGradient id="' + id + '_' + k + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--' + k + ');stop-opacity:.3"/><stop offset="1" style="stop-color:var(--' + k + ');stop-opacity:0"/></linearGradient>'; }).join('') + '</defs>';
       o += '<rect class="band" x="' + (X(M - 1) - 45) + '" y="10" width="90" height="352" rx="6"/><line x1="' + (L - 10) + '" x2="' + (R + 10) + '" y1="' + B + '" y2="' + B + '" stroke="var(--line)"/>';
       var lab = '';
+      if (plan) {
+        o += '<path d="M' + X(0) + ',' + PY(plan[0]) + seg(plan).join('') + '" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-opacity=".55"/>';
+        plan.forEach(function (v, i) { o += '<circle cx="' + X(i) + '" cy="' + PY(v) + '" r="3" fill="var(--mute)"/>'; lab += '<text x="' + X(i) + '" y="' + (PY(v) - 10) + '" font-size="12.5" font-weight="600" fill="var(--mute)">' + f(v) + '</text>'; });
+      }
       [['in', a1, a2], ['ex', a2, a1]].forEach(function (kk) {
-        var k = kk[0], a = kk[1], z = kk[2], s = seg(a), p0 = 'M' + X(0) + ',' + Y(a[0]);
+        var k = kk[0], a = kk[1], z = kk[2], s = seg(a), p0 = 'M' + X(0) + ',' + PY(a[0]);
         o += '<path d="' + p0 + s.join('') + 'L' + R + ',' + B + 'L' + L + ',' + B + 'Z" fill="url(#' + id + '_' + k + ')"/>' +
           (last > 1 ? '<path d="' + p0 + s.slice(0, last - 1).join('') + '" fill="none" stroke="var(--' + k + ')" stroke-width="2.5"/>' : '') +
-          (last < 12 ? '<path d="M' + X(last - 1) + ',' + Y(a[last - 1]) + s.slice(last - 1).join('') + '" fill="none" stroke="var(--' + k + ')" stroke-width="2.5" stroke-dasharray="5 4"/>' : '');
+          (last < 12 ? '<path d="M' + X(l0) + ',' + PY(a[l0]) + s.slice(l0).join('') + '" fill="none" stroke="var(--' + k + ')" stroke-width="2.5" stroke-dasharray="5 4"/>' : '');
         a.forEach(function (v, i) {
-          var y = Y(v), c = k === 'in' ? 'var(--in)' : 'var(--up)';
-          var dn = sub ? k === 'in' && (i === 11 || (i > 0 && v < a[i - 1] && v < a[i + 1])) : v < z[i] && Math.abs(y - Y(z[i])) < 60;   // 건수: 내부 골짜기만 아래 / 매출: 가까우면 작은 값을 아래
+          var y = PY(v), c = k === 'in' ? 'var(--in)' : 'var(--up)';
+          var dn = sub ? k === 'in' && (i === 11 || (i > 0 && v < a[i - 1] && v < a[i + 1])) : v < z[i] && Math.abs(y - PY(z[i])) < 60;   // 건수: 내부 골짜기만 아래 / 매출: 가까우면 작은 값을 아래
           o += '<circle cx="' + X(i) + '" cy="' + y + '" r="4.5" fill="' + (i < last ? 'var(--' + k + ')' : 'var(--card)') + '" stroke="var(--' + k + ')" stroke-width="2"/>';
-          lab += '<text x="' + X(i) + '" y="' + (dn ? y + 21 : y - 12) + '" font-size="14" font-weight="700" fill="' + c + '">' + f(v) + '</text>' +
-            (sub && k === 'in' ? sub(i).map(function (tx, j) { return '<text x="' + X(i) + '" y="' + (dn ? y + 37 + j * 13 : y - 42 + j * 13) + '" font-size="10.5" fill="' + c + '">' + tx + '</text>'; }).join('') : '');
+          if (plan && !v) return;   // 편성이 없는 달은 숫자 생략
+          var side = plan && k === 'ex' && z[i] && Math.abs(y - PY(z[i])) < 30;   // 두 값이 붙으면 외부 값은 옆에
+          lab += '<text x="' + (X(i) + (side ? 20 : 0)) + '" y="' + (side ? y - 6 : dn && !plan ? y + 21 : y - 12) + '" font-size="14" font-weight="700" fill="' + c + '">' + f(v) + '</text>' +
+            (sub && k === 'in' && !(plan && v < 10) ? sub(i).map(function (tx, j) { return '<text x="' + X(i) + '" y="' + (dn ? y + 37 + j * 13 : y - 42 + j * 13) + '" font-size="10.5" fill="' + c + '">' + tx + '</text>'; }).join('') : '');
         });
       });
       o += '<g class="lab">' + lab + '</g>';
@@ -7283,32 +7340,58 @@ body.view-manal #manalMain { display: block; }
     var rate = function (x, g) { return !g ? '–' : Math.round(x / g * 100) < 80 ? '<span class="chip">' + pc(x, g) + '</span>' : pc(x, g); };
     var mhead = function () { return MS.map(function (m) { return '<th class="mx' + (m === 1 ? ' gs' : '') + (m === M ? ' sel' : '') + '">' + m + '월</th>'; }).join(''); };
     var mcell = function (z, r) { return z.map(function (v, i) { return '<td class="mx' + (i ? '' : ' gs') + (i + 1 === M ? ' sel' : '') + (r ? ' ref' : '') + '">' + (v || '–') + '</td>'; }).join(''); };
-    var curTag = M > LASTX ? ' 예정' : '';
+    var curTag = M > LAST ? ' 예정' : '';
 
-    // 1. 목표 대비 (본부 > 사업부 > 사업팀), 전년은 참고 열
+    // 월 편성 지표: 2027 MKT 웨비나 편성 달력의 월 집계와 같은 항목, 전년 동월 비교
+    function index() {
+      var i = M - 1, deep = function (o) { return o.r ? o.r[i] + o.n[i] + o.p[i] : null; };
+      var val = function (o, k) { return k === 'deep' ? deep(o) : o[k] ? o[k][i] : null; };
+      var line = function (l) {
+        var nm = l[0], k = l[1], x = val(IXC, k), y = val(IXP, k), d = y === null || x === null ? null : x - y;
+        return '<tr class="' + (l[2] ? 'su' : '') + '"><td>' + nm + '</td><td class="now">' + (x === null ? '–' : x) + '</td><td class="ref">' + (y === null ? '–' : y) + '</td><td class="' + (d ? cls(d) : '') + '">' + (d === null ? '–' : d ? sg(d) : '0') + '</td><td class="ref">' + (d === null || !y ? '–' : gr(x, y)) + '</td></tr>';
+      };
+      var tb = function (t, rows) { return '<table><thead><tr><th>' + t + '</th><th>' + yy + '년 ' + M + '월</th><th>' + yyp + '년 ' + M + '월</th><th>증감</th><th>증감률</th></tr></thead><tbody>' + rows + '</tbody></table>'; };
+      ['in', 'ex'].forEach(function (k) { [IXC, IXP].forEach(function (o) { if (o[k + 'L'] && o[k + 'W']) o[k + 'U'] = o[k].map(function (v, m) { return v - o[k + 'L'][m] - o[k + 'W'][m]; }); }); });
+      var no = function (k, nm) { return IXC[k + 'U'] && IXC[k + 'U'][i] ? [[nm, k + 'U', 1]] : []; };
+      var x = T[i], y = T25[i], cx = cum(T, M), cyy = cum(T25, M), cap = CAPC ? CAPC[i] : 0, u = cap ? x / cap : null, w = CAPP && CAPP[i] ? y / CAPP[i] : null;
+      var card = function (t, v, s) { return '<div><span>' + t + '</span><b>' + v + '</b><i>' + s + '</i></div>'; };
+      $q('#smxIxk').innerHTML = card(M + '월 ' + (M > LAST ? '편성' : '운영') + ' 건수', n0(x) + '<small>건</small>', yyp + '년 ' + M + '월 ' + n0(y) + '건, ' + (sg(x - y) || '0') + '건') +
+        card(M + '월 누적', n0(cx) + '<small>건</small>', yyp + '년 같은 기간 ' + n0(cyy) + '건, ' + (sg(cx - cyy) || '0') + '건') +
+        card(M + '월 가동률', u === null ? '–' : Math.round(u * 100) + '<small>%</small>', cap ? n0(x) + '건 / ' + cap + '건' + (w === null ? '' : ', ' + yyp + '년 ' + Math.round(w * 100) + '%') : '편성 가능 건수 미정') +
+        (M <= LAST ? card('영업일 하루 평균', cap ? n1(x / (cap / 6)) + '<small>건</small>' : '–', cap ? '영업일 ' + cap / 6 + '일 기준' : '') : card('추가 편성 가능', cap ? n0(Math.max(cap - x, 0)) + '<small>건</small>' : '–', cap ? '영업일 ' + cap / 6 + '일, 하루 6건 기준' : ''));
+      $q('#smxIxt').innerHTML = tb('내부/외부', [['내부', 'in'], ['라이브세미나', 'inL', 1], ['웹심포지엄', 'inW', 1]].concat(no('in', '유형 미정'), [['외부', 'ex'], ['라이브세미나', 'exL', 1], ['웹심포지엄', 'exW', 1]], no('ex', '유형 미정'), [['비학술(내부, 외부 전체)', 'non']]).map(line).join('')) +
+        tb('송출 유형', [['라이브', 'live'], ['녹화송출', 'rec'], ['재송출', 're'], ['동시송출', 'sim'], ['사전녹화(건수 미포함)', 'pre']].map(line).join('')) +
+        tb('설문 유형', [['기본(인식형)', 'b'], ['심층 피드백', 'deep'], ['리뷰형', 'r', 1], ['분석형', 'n', 1], ['적용형', 'p', 1]].map(line).join(''));
+      $q('#smxIxn').textContent = (IXP.inL ? '' : yyp + '년은 내부, 외부 합계만 있어 세부 유형의 전년 값은 비워 두었습니다. ') + (Y >= 2027 ? '비학술 = 엠서클 강의 건수' + (YP < 2027 ? '(' + yyp + '년은 학술구분 「비학술」)' : '') : '');
+    }
+
+    // 1. 목표(계획) 대비 (본부 > 사업부 > 사업팀), 전년은 참고 열
     function target() {
-      var rows = [[DW, 'rt']], dvs = [];
+      $q('#smxT1').textContent = PLAN ? '1. 사업팀별 연계획 대비 편성 현황' : '1. 목표 대비 운영 건수';
+      $q('#smxT1s').textContent = PLAN ? '대웅제약, 연계획 = ' + yy + '년 수요조사(라이브세미나, 웹심포지엄, WEEK), 단위 건' : '대웅제약, 단위 건';
+      var rows = [[DW, 'rt']], dvs = [], AL = PLAN ? '편성' : '실적';
       TEAM.forEach(function (t) { if (t.dv && dvs.indexOf(t.dv) < 0) dvs.push(t.dv); });
       dvs.forEach(function (d) { var ts = TEAM.filter(function (t) { return t.dv === d; }); rows.push([grp(d + '사업부', ts), 'r1']); ts.forEach(function (t) { rows.push([t, 'r2']); }); });
       TEAM.filter(function (t) { return !t.dv && (cum(t.a, 12) || cum(t.b, 12)); }).forEach(function (t) { rows.push([{ nm: '사업팀 미정', g: t.g, a: t.a, b: t.b }, 'r3']); });
-      var blk = function (x, g) { return '<td class="gs">' + n0(x) + '</td><td class="ref">' + n0(g) + '</td><td class="rt0 ' + (g ? cls(x - g) : '') + '">' + rate(x, g) + '</td><td class="' + cls(x - g) + '">' + sg(x - g) + '</td>'; };
-      $q('#smxS1 .scroll').innerHTML = '<table><thead><tr><th class="lb" rowspan="2"></th><th class="gh gs" colspan="6">' + yy + '년 ' + M + '월 누계</th><th class="gh gs" colspan="4">' + yy + '년 ' + M + '월 당월' + curTag + '</th><th class="gh gs" colspan="4">' + yy + '년 전체' + (planTxt ? '(' + planTxt.replace(' 편성', '') + ' 포함)' : '') + '</th><th class="gh gm gs mx" colspan="12">' + yy + '년 월별 실적</th><th class="gh gm gs mx" colspan="12">' + yy + '년 월별 목표</th></tr><tr>' +
-        ['<th class="ref">' + yyp + '년</th><th>전년 대비</th>', '', ''].map(function (e) { return '<th class="gs">실적</th><th class="ref">목표</th><th>달성률</th><th>GAP</th>' + e; }).join('') + mhead() + mhead() + '</tr></thead><tbody>' +
-        rows.map(function (rw) { var t = rw[0], c = rw[1], x = cum(t.a, M), y = cum(t.b, M); return '<tr class="' + c + '"><td class="lb">' + esc(t.nm) + '</td>' + blk(x, cum(t.g, M)) + '<td class="ref">' + n0(y) + '</td><td class="ref">' + pc(x, y) + '</td>' + blk(at(t.a, M), at(t.g, M)) + blk(cum(t.a, 12), cum(t.g, 12)) + mcell(t.a) + mcell(t.g, 1) + '</tr>'; }).join('') + '</tbody></table>';
+      var blk = function (x, g, yr) { return '<td class="gs">' + n0(x) + '</td><td class="ref">' + n0(g) + '</td><td class="rt0 ' + (g ? cls(x - g) : '') + '">' + (yr && PLAN ? pc(x, g) : rate(x, g)) + '</td><td class="' + cls(x - g) + '">' + sg(x - g) + '</td>'; };
+      $q('#smxS1 .scroll').innerHTML = '<table><thead><tr><th class="lb" rowspan="2"></th><th class="gh gs" colspan="6">' + yy + '년 ' + M + '월 누계</th><th class="gh gs" colspan="4">' + yy + '년 ' + M + '월 당월' + curTag + '</th><th class="gh gs" colspan="4">' + yy + '년 전체' + (LAST && planTxt ? '(' + planTxt.replace(' 편성', '') + ' 포함)' : '') + '</th><th class="gh gm gs mx" colspan="12">' + yy + '년 월별 ' + AL + '</th><th class="gh gm gs mx" colspan="12">' + yy + '년 월별 ' + GW + '</th></tr><tr>' +
+        ['<th class="ref">' + yyp + '년</th><th>전년 대비</th>', '', ''].map(function (e) { return '<th class="gs">' + AL + '</th><th class="ref">' + GW + '</th><th>달성률</th><th>GAP</th>' + e; }).join('') + mhead() + mhead() + '</tr></thead><tbody>' +
+        rows.map(function (rw) { var t = rw[0], c = rw[1], x = cum(t.a, M), y = cum(t.b, M); return '<tr class="' + c + '"><td class="lb">' + esc(t.nm) + '</td>' + blk(x, cum(t.g, M)) + '<td class="ref">' + n0(y) + '</td><td class="ref">' + pc(x, y) + '</td>' + blk(at(t.a, M), at(t.g, M)) + blk(cum(t.a, 12), cum(t.g, 12), 1) + mcell(t.a) + mcell(t.g, 1) + '</tr>'; }).join('') + '</tbody></table>';
     }
 
-    // 2. 사업팀별 심층 피드백 활용
+    // 2. 사업팀별 심층 피드백 활용 (계획이 있는 해는 계획 대비 열 추가)
     function survey() {
       var r = function (t) { return cum(t.a, M) ? cum(t.s, M) / cum(t.a, M) : 0; }, n = function (t) { return cum(t.s, M); };
       var ts = TEAM.filter(function (t) { return t.dv; }).sort(function (p, q) { return TF.sort === 'n' ? n(q) - n(p) || r(q) - r(p) : r(q) - r(p) || n(q) - n(p); }), key = TF.sort === 'n' ? n : r;
       var mx = Math.max.apply(null, ts.map(r).concat([0])) || 1;
       var row = function (t, c, k) {
-        var x = cum(t.a, M), s = n(t), w = Math.round(r(t) / mx * 100);
+        var x = cum(t.a, M), s = n(t), w = Math.round(r(t) / mx * 100), dp = cum(t.p, M);
         return '<tr class="' + c + '"><td class="lb">' + (k ? '<i class="rk' + (k < 4 ? ' t' : '') + '">' + k + '</i>' : '') + esc(t.nm) + '</td><td class="gs ref">' + n0(x) + '</td><td class="key">' + n0(s) + '</td><td class="bar"><span><i style="width:' + (k ? w : 0) + '%"></i></span><b>' + pc(s, x) + '</b></td>' +
+          (PLAN ? '<td class="ref">' + n0(dp) + '</td><td>' + rate(s, dp) + '</td>' : '') +
           t.q.map(function (q, i) { return '<td class="' + (i ? '' : 'gs') + '">' + (cum(q, M) || '–') + '</td>'; }).join('') +
           '<td class="gs ref">' + at(t.a, M) + '</td><td>' + (at(t.s, M) || '–') + '</td><td>' + (at(t.a, M) ? pc(at(t.s, M), at(t.a, M)) : '–') + '</td>' + mcell(t.s) + '</tr>';
       };
-      $q('#smxS2 .scroll').innerHTML = '<table><thead><tr><th class="lb" rowspan="2"></th><th class="gh gs" colspan="3">' + yy + '년 ' + M + '월 누계</th><th class="gh gs" colspan="3">누계 유형별</th><th class="gh gs" colspan="3">' + yy + '년 ' + M + '월 당월' + curTag + '</th><th class="gh gm gs mx" colspan="12">' + yy + '년 월별 심층 피드백' + (planTxt ? '(' + planTxt.replace(' 편성', '') + ')' : '') + '</th></tr><tr><th class="gs ref">운영</th><th>심층 피드백</th><th>활용률</th><th class="gs">리뷰형</th><th>분석형</th><th>적용형</th><th class="gs ref">운영</th><th>심층 피드백</th><th>활용률</th>' + mhead() + '</tr></thead><tbody>' +
+      $q('#smxS2 .scroll').innerHTML = '<table><thead><tr><th class="lb" rowspan="2"></th><th class="gh gs" colspan="' + (PLAN ? 5 : 3) + '">' + yy + '년 ' + M + '월 누계</th><th class="gh gs" colspan="3">누계 유형별</th><th class="gh gs" colspan="3">' + yy + '년 ' + M + '월 당월' + curTag + '</th><th class="gh gm gs mx" colspan="12">' + yy + '년 월별 심층 피드백' + (planTxt ? '(' + planTxt.replace(' 편성', '') + ')' : '') + '</th></tr><tr><th class="gs ref">운영</th><th>심층 피드백</th><th>활용률</th>' + (PLAN ? '<th class="ref">계획</th><th>계획 대비</th>' : '') + '<th class="gs">리뷰형</th><th>분석형</th><th>적용형</th><th class="gs ref">운영</th><th>심층 피드백</th><th>활용률</th>' + mhead() + '</tr></thead><tbody>' +
         row(DW, 'rt') + ts.map(function (t) { return row(t, 'r3 tm', 1 + ts.filter(function (u) { return key(u) > key(t); }).length); }).join('') + '</tbody></table>';
     }
 
@@ -7323,29 +7406,27 @@ body.view-manal #manalMain { display: block; }
         rows.map(function (rw) { var a = rw[2], b = rw[3], g = rw[4]; return '<tr class="' + rw[1] + '"><td class="lb">' + rw[0] + '</td>' + blk(cum(a, M), cum(g, M), cum(b, M)) + blk(at(a, M), at(g, M), at(b, M)) + mcell(a.map(n1)) + '</tr>'; }).join('') + '</tbody></table>';
     }
 
-    // 4. 비학술
+    // 4. 비학술 (목표가 없는 해는 공란)
     function nonacad() {
       var g = NA[0], a = NA[1];
       var row = function (nm, c, f, s) { return '<tr class="' + c + '"><td class="lb">' + nm + '</td><td class="gs">' + s + '</td>' + MS.map(function (m, i) { return '<td class="' + (i ? '' : 'gs') + (m === M ? ' sel' : '') + '">' + f(i) + '</td>'; }).join('') + '</tr>'; };
       $q('#smxS4 .scroll').innerHTML = '<table><thead><tr><th class="lb" rowspan="2"></th><th class="gh gs">' + yy + '년 ' + M + '월 누계</th><th class="gh gm gs" colspan="12">' + yy + '년 월별' + (planTxt ? '(' + planTxt.replace(' 편성', '') + ')' : '') + '</th></tr><tr><th class="gs">합계</th>' + MS.map(function (m) { return '<th class="' + (m === 1 ? 'gs' : '') + (m === M ? ' sel' : '') + '">' + m + '월</th>'; }).join('') + '</tr></thead><tbody>' +
-        row('실적', 'rt', function (i) { return a[i]; }, cum(a, M)) + row('목표', 'r3', function (i) { return g[i]; }, cum(g, M)) + row('달성률', 'r3', function (i) { return rate(a[i], g[i]); }, rate(cum(a, M), cum(g, M))) + '</tbody></table>' +
-        (!KX.web ? '<p class="smx-empty">' + esc(KX.webErr || '편성표 RAW 탭(학술구분)을 불러오는 중…') + '</p>' : !KX.na ? '' : !Object.keys(naT).length ? '<p class="smx-empty">비학술 목표가 아직 없습니다. [웨비나 KPI] 탭 아래 「비학술세미나 목표 · 니즈」에서 월별 목표를 입력해 주세요.</p>' : '');
+        row('실적', 'rt', function (i) { return a[i]; }, cum(a, M)) + row('목표', 'r3', function (i) { return hasNaT ? g[i] : '–'; }, hasNaT ? cum(g, M) : '–') + row('달성률', 'r3', function (i) { return rate(a[i], g[i]); }, rate(cum(a, M), cum(g, M))) + '</tbody></table>' +
+        (Y < 2027 && !KX.web ? '<p class="smx-empty">' + esc(KX.webErr || '편성표 RAW 탭(학술구분)을 불러오는 중…') + '</p>' : !KX.na ? '' : !hasNaT ? '<p class="smx-empty">' + yy + '년 비학술 목표가 아직 없습니다. [웨비나 KPI] 탭 아래 「비학술세미나 목표 · 니즈」에서 월별 목표를 입력해 주세요.</p>' : '');
     }
 
     function draw() {
-      M = TF.M; curTag = M > LASTX ? ' 예정' : '';
+      M = TF.M; curTag = M > LAST ? ' 예정' : '';
       $q('#smxMon').value = Y + '-' + ('0' + M).slice(-2);
-      $q('#smxSub').textContent = '운영 건수 ' + yy + '년 ' + M + '월 ' + (M > LASTX ? '편성 예정' : '기준') + (hasRev ? ', 매출 ' + yy + '년 ' + M + '월 ' + (M > REVCLOSE ? '예측' : '마감') : '') + ', 사전녹화와 취소 제외';
-      summary(); kpi();
-      chart('smxChart', IN, EX, LAST, n0, '건', function (i) { return ['웹심포 ' + WEB[i], '라이브 ' + (IN[i] - WEB[i])]; });
+      $q('#smxSub').textContent = '운영 건수 ' + yy + '년 ' + M + '월 ' + (M > LAST ? '편성 예정' : '기준') + (hasRev ? ', 매출 ' + yy + '년 ' + M + '월 ' + (M > REVCLOSE ? '예측' : '마감') : '') + ', 사전녹화와 취소 제외';
+      summary(); kpi(); index();
+      chart('smxChart', IN, EX, LAST, n0, '건', function (i) { return ['웹심포 ' + WEB[i], '라이브 ' + (IN[i] - WEB[i])]; }, PLAN ? DW.g : null);
       if (hasRev) chart('smxChartR', REV.in[0], REV.ex[0], REVCLOSE, n1, '억');
       target(); survey(); revenue(); nonacad();
     }
-    // 기준 월: 데이터가 있는 모든 달 (2026-12-22) — 다른 연도를 고르면 그 해 기준으로 다시 집계 (tfLoad)
-    var TM = tfMonths(), curYm = Y + '-' + ('0' + M).slice(-2), nowYmT = nowYm;
-    if (TM.indexOf(curYm) < 0) TM.push(curYm);
-    TM.sort().reverse();
-    $q('#smxMon').innerHTML = TM.map(function (k) { return '<option value="' + k + '">' + kxYmLabel(k) + (k > nowYmT ? ' (예정)' : k === nowYmT ? ' (진행 중)' : '') + '</option>'; }).join('');
+    // 기준 월: 편성 원장 연도 × 12개월 — 다른 연도를 고르면 그 해 기준으로 다시 집계 (tfLoad)
+    var TMS = tfMonths().slice().reverse();
+    $q('#smxMon').innerHTML = TMS.map(function (k) { return '<option value="' + k + '">' + kxYmLabel(k) + (k > nowYm ? ' (예정)' : k === nowYm ? ' (진행 중)' : '') + '</option>'; }).join('');
     $q('#smxMon').onchange = function (e) {
       var v = e.target.value, vy = +v.slice(0, 4); TF.M = +v.slice(5, 7);
       if (vy === Y) { $q('#smxMon').value = v; draw(); return; }
