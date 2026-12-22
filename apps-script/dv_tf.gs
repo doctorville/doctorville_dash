@@ -22,11 +22,13 @@ function tfTeam_(prod, pm) {
 // 2026-12-22: 올해 건수는 세미나 신청 DB(doctorville-seminar) — 대시보드가 읽은 일정 행(rows)을 보내면 그것으로 집계
 //   rows: [[일자 YYYY-MM-DD, 내부/외부, 유형, 송출형태, 진행(진행완료·진행예정·취소), 회사, 리드 품목, PM, 설문유형], …]
 //   rows 에 지난해 일정이 없으면 지난해는 편성표 RAW 탭 그대로
-function dvTfData_(fresh, rows) {
+// 2026-12-22: y = 기준 연도 선택(대시보드 기준 월 목록에서 다른 해를 고를 때). 없으면 TF_CONFIG.year
+//   신청 DB 행이 없는 해는 편성표 RAW 탭(년·월 열) — 그 해 설문(심층 피드백)은 없음 · 사업팀 목표는 TF_CONFIG.year 에만
+function dvTfData_(fresh, rows, y) {
   var useDb = Array.isArray(rows);
   var cache = CacheService.getScriptCache(), ck = 'dvtf:v1';
-  if (!fresh && !useDb) { var hit = cache.get(ck); if (hit) { try { return JSON.parse(hit); } catch (e) {} } }
-  var C = TF_CONFIG, Y = C.year, ss = SpreadsheetApp.openById(SCHEDULE_SHEET_ID);
+  if (!fresh && !useDb && !y) { var hit = cache.get(ck); if (hit) { try { return JSON.parse(hit); } catch (e) {} } }
+  var C = TF_CONFIG, Y = (+y >= 2000 && +y <= 2100) ? +y : C.year, ss = SpreadsheetApp.openById(SCHEDULE_SHEET_ID);
   var Z = function () { return [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; };
   var T = {}, order = C.teams.map(function (t) { return t.nm; }).concat(['미정']);
   order.forEach(function (nm) { T[nm] = { a: Z(), b: Z(), q: [Z(), Z(), Z()] }; });
@@ -55,7 +57,7 @@ function dvTfData_(fresh, rows) {
     });
   }
   // ---- 올해: (2026) RAW (신청 DB 행을 받지 않았을 때만)
-  if (!useDb) {
+  if (!useDb && Y === C.year) {
   var sh = ss.getSheetByName(SCHEDULE_TAB);
   if (!sh) throw new Error('편성표에서 탭을 찾을 수 없습니다: ' + SCHEDULE_TAB);
   var v = sh.getDataRange().getDisplayValues(), hi = -1;
@@ -74,8 +76,9 @@ function dvTfData_(fresh, rows) {
     add('cur', g(z, 'io'), g(z, 'type'), g(z, 'company'), g(z, 'lead'), g(z, 'pm'), +d.slice(5, 7), String(z[WEBINAR_SV_COL] || '').trim());
   }
   }
-  // ---- 지난해: RAW 탭 (신청 DB에 지난해 일정이 없을 때)
-  if (!dbYears[Y - 1]) {
+  // ---- 지난해(·DB에 없는 올해): RAW 탭 (신청 DB에 그 해 일정이 없을 때)
+  var rawK = {}; if (!dbYears[Y - 1]) rawK[Y - 1] = 'prev'; if (!dbYears[Y] && (useDb || Y !== C.year)) rawK[Y] = 'cur';
+  if (Object.keys(rawK).length) {
   var raw = ss.getSheetByName(WEBINAR_TAB);
   if (!raw) throw new Error('편성표에서 탭을 찾을 수 없습니다: ' + WEBINAR_TAB);
   var rv = raw.getDataRange().getDisplayValues(), rh = -1;
@@ -86,20 +89,21 @@ function dvTfData_(fresh, rows) {
   var cell = function (x, k) { return R[k] >= 0 ? String(x[R[k]] || '').replace(/\s+/g, ' ').trim() : ''; };
   for (var r = rh + 1; r < rv.length; r++) {
     var x = rv[r], yy = parseInt(String(x[R.y]).replace(/\D/g, ''), 10), mm = parseInt(String(x[R.m]).replace(/\D/g, ''), 10);
-    if (yy !== Y - 1 || !(mm >= 1 && mm <= 12)) continue;
+    if (!rawK[yy] || !(mm >= 1 && mm <= 12)) continue;
     var ty = cell(x, 'mark') || cell(x, 'type');
     if (!ok(ty, cell(x, 'tx'), cell(x, 'st'))) continue;
-    add('prev', cell(x, 'io'), ty, cell(x, 'co'), cell(x, 'lead'), cell(x, 'pm'), mm, '');
+    add(rawK[yy], cell(x, 'io'), ty, cell(x, 'co'), cell(x, 'lead'), cell(x, 'pm'), mm, '');
   }
   }
   var teams = order.map(function (nm) {
     var t = C.teams.filter(function (u) { return u.nm === nm; })[0] || { dv: '', goal: Z() };
-    return { nm: nm, dv: t.dv || '', g: (t.goal || Z()).slice(0, 12), a: T[nm].a, b: T[nm].b, q: T[nm].q };
+    return { nm: nm, dv: t.dv || '', g: (Y === C.year ? (t.goal || Z()) : Z()).slice(0, 12), a: T[nm].a, b: T[nm].b, q: T[nm].q };
   });
-  var src = useDb ? '세미나 신청 DB ' + Y + '년' + (dbYears[Y - 1] ? '·' + (Y - 1) + '년' : ' + 편성표 ' + ss.getName() + ' · ' + WEBINAR_TAB + ' (' + (Y - 1) + '년)')
+  var rawY = Object.keys(rawK).sort(), dbY = Object.keys(dbYears).filter(function (k) { return +k === Y || +k === Y - 1; }).sort();
+  var src = useDb ? (dbY.length ? '세미나 신청 DB ' + dbY.join('·') + '년' : '') + (rawY.length ? (dbY.length ? ' + ' : '') + '편성표 ' + ss.getName() + ' · ' + WEBINAR_TAB + ' (' + rawY.join('·') + '년)' : '')
     : '편성표 ' + ss.getName() + ' · ' + SCHEDULE_TAB + ' + ' + WEBINAR_TAB;
   var out = { v: 1, y: Y, yp: Y - 1, fetchedAt: new Date().toISOString(), source: src, src: useDb ? 'semdb' : 'sheet', cnt: cnt, teams: teams, unmapped: unmapped };
-  if (!useDb) { try { var js = JSON.stringify(out); if (js.length < 95000) cache.put(ck, js, 600); } catch (e) {} }
+  if (!useDb && Y === C.year) { try { var js = JSON.stringify(out); if (js.length < 95000) cache.put(ck, js, 600); } catch (e) {} }
   return out;
 }
 
