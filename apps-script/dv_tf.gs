@@ -19,9 +19,13 @@ function tfTeam_(prod, pm) {
   return '';
 }
 
-function dvTfData_(fresh) {
+// 2026-12-22: 올해 건수는 세미나 신청 DB(doctorville-seminar) — 대시보드가 읽은 일정 행(rows)을 보내면 그것으로 집계
+//   rows: [[일자 YYYY-MM-DD, 내부/외부, 유형, 송출형태, 진행(진행완료·진행예정·취소), 회사, 리드 품목, PM, 설문유형], …]
+//   rows 에 지난해 일정이 없으면 지난해는 편성표 RAW 탭 그대로
+function dvTfData_(fresh, rows) {
+  var useDb = Array.isArray(rows);
   var cache = CacheService.getScriptCache(), ck = 'dvtf:v1';
-  if (!fresh) { var hit = cache.get(ck); if (hit) { try { return JSON.parse(hit); } catch (e) {} } }
+  if (!fresh && !useDb) { var hit = cache.get(ck); if (hit) { try { return JSON.parse(hit); } catch (e) {} } }
   var C = TF_CONFIG, Y = C.year, ss = SpreadsheetApp.openById(SCHEDULE_SHEET_ID);
   var Z = function () { return [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; };
   var T = {}, order = C.teams.map(function (t) { return t.nm; }).concat(['미정']);
@@ -40,7 +44,18 @@ function dvTfData_(fresh) {
     if (k === 'cur') { T[t].a[i]++; var q = /리뷰/.test(sv) ? 0 : /분석/.test(sv) ? 1 : /적용/.test(sv) ? 2 : -1; if (q >= 0) T[t].q[q][i]++; }
     else T[t].b[i]++;
   };
-  // ---- 올해: (2026) RAW
+  var dbYears = {};
+  if (useDb) {
+    rows.forEach(function (x) {
+      var d = String(x && x[0] || ''), yy = +d.slice(0, 4), mm = +d.slice(5, 7);
+      if (!(mm >= 1 && mm <= 12) || (yy !== Y && yy !== Y - 1)) return;
+      dbYears[yy] = 1;
+      if (!ok(String(x[2] || ''), String(x[3] || ''), String(x[4] || ''))) return;
+      add(yy === Y ? 'cur' : 'prev', String(x[1] || ''), String(x[2] || ''), String(x[5] || ''), String(x[6] || '').trim(), String(x[7] || '').trim(), mm, String(x[8] || '').trim());
+    });
+  }
+  // ---- 올해: (2026) RAW (신청 DB 행을 받지 않았을 때만)
+  if (!useDb) {
   var sh = ss.getSheetByName(SCHEDULE_TAB);
   if (!sh) throw new Error('편성표에서 탭을 찾을 수 없습니다: ' + SCHEDULE_TAB);
   var v = sh.getDataRange().getDisplayValues(), hi = -1;
@@ -58,7 +73,9 @@ function dvTfData_(fresh) {
     if (!ok(g(z, 'type'), g(z, 'tx'), g(z, 'status'))) continue;
     add('cur', g(z, 'io'), g(z, 'type'), g(z, 'company'), g(z, 'lead'), g(z, 'pm'), +d.slice(5, 7), String(z[WEBINAR_SV_COL] || '').trim());
   }
-  // ---- 지난해: RAW 탭
+  }
+  // ---- 지난해: RAW 탭 (신청 DB에 지난해 일정이 없을 때)
+  if (!dbYears[Y - 1]) {
   var raw = ss.getSheetByName(WEBINAR_TAB);
   if (!raw) throw new Error('편성표에서 탭을 찾을 수 없습니다: ' + WEBINAR_TAB);
   var rv = raw.getDataRange().getDisplayValues(), rh = -1;
@@ -74,12 +91,15 @@ function dvTfData_(fresh) {
     if (!ok(ty, cell(x, 'tx'), cell(x, 'st'))) continue;
     add('prev', cell(x, 'io'), ty, cell(x, 'co'), cell(x, 'lead'), cell(x, 'pm'), mm, '');
   }
+  }
   var teams = order.map(function (nm) {
     var t = C.teams.filter(function (u) { return u.nm === nm; })[0] || { dv: '', goal: Z() };
     return { nm: nm, dv: t.dv || '', g: (t.goal || Z()).slice(0, 12), a: T[nm].a, b: T[nm].b, q: T[nm].q };
   });
-  var out = { v: 1, y: Y, yp: Y - 1, fetchedAt: new Date().toISOString(), source: ss.getName() + ' · ' + SCHEDULE_TAB + ' + ' + WEBINAR_TAB, cnt: cnt, teams: teams, unmapped: unmapped };
-  try { var js = JSON.stringify(out); if (js.length < 95000) cache.put(ck, js, 600); } catch (e) {}
+  var src = useDb ? '세미나 신청 DB ' + Y + '년' + (dbYears[Y - 1] ? '·' + (Y - 1) + '년' : ' + 편성표 ' + ss.getName() + ' · ' + WEBINAR_TAB + ' (' + (Y - 1) + '년)')
+    : '편성표 ' + ss.getName() + ' · ' + SCHEDULE_TAB + ' + ' + WEBINAR_TAB;
+  var out = { v: 1, y: Y, yp: Y - 1, fetchedAt: new Date().toISOString(), source: src, src: useDb ? 'semdb' : 'sheet', cnt: cnt, teams: teams, unmapped: unmapped };
+  if (!useDb) { try { var js = JSON.stringify(out); if (js.length < 95000) cache.put(ck, js, 600); } catch (e) {} }
   return out;
 }
 
