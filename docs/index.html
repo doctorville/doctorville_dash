@@ -5543,9 +5543,9 @@ body.view-manal #manalMain { display: block; }
   function setSemHeader() {
     if (VIEW !== 'seminar') return;
     var d = SEM.data;
-    $('#subtitle').textContent = d ? '세미나 편성 · ' + d.months[0] + ' ~ ' + d.months[d.months.length - 1] + ' · 시트 스크래핑 ' + new Date(d.fetchedAt).toLocaleString('ko-KR', { hour12: false })
+    $('#subtitle').textContent = d ? '세미나 편성 · ' + d.months[0] + ' ~ ' + d.months[d.months.length - 1] + (d.db ? ' · 세미나 신청 DB 조회 ' + new Date(d.db.at).toLocaleString('ko-KR', { hour12: false }) + ' (~' + (d.db.from - 1) + '년은 편성표)' : ' · 시트 스크래핑 ' + new Date(d.fetchedAt).toLocaleString('ko-KR', { hour12: false }))
       : (SEM.loading ? '세미나 편성 데이터를 불러오는 중…' : '세미나 편성 데이터를 불러오지 못했습니다');
-    $('#srcLabel').textContent = d ? '데이터: 저장본(시트 스크래핑)' : '';
+    $('#srcLabel').textContent = d ? (d.db ? '데이터: 세미나 신청 DB + 편성표 저장본' : '데이터: 저장본(시트 스크래핑)') : '';
   }
   function loadSeminar(fresh, btn) {
     if (!AUTHED) return Promise.resolve();
@@ -5554,9 +5554,12 @@ body.view-manal #manalMain { display: block; }
     $('#semApp').classList.add('loading');
     return loadEnc(semFile(), { fresh: fresh, valid: semValid }).then(function (d) {
       if (!semValid(d)) throw new Error('형식이 올바르지 않습니다.');
-      var same = SEM.data && SEM.data.fetchedAt === d.fetchedAt;
-      SEM.data = d; semPublish(d, fresh);
-      if (fresh) toast('저장소 파일을 다시 읽어 DB에 저장했습니다' + (same ? ' (스크래핑 ' + new Date(d.fetchedAt).toLocaleString('ko-KR', { hour12: false }) + ' — 변동 없음). 편성표의 새 내용을 반영하려면 Claude에 「세미나 편성 갱신」을 요청해 주세요.' : '.'), false, 8000);
+      return sdbLoad(fresh).then(function (ok) {
+        var m = ok ? semWithDb(d) : d;
+        SEM.data = m; semPublish(m, fresh);
+        if (!ok && INTERNAL && SDB.err && VIEW === 'seminar') toast('세미나 신청 DB를 읽지 못해 편성표 저장본으로 표시합니다: ' + SDB.err, true, 10000);
+        else if (fresh) toast('세미나 신청 DB에서 일정을 다시 불러왔습니다 (' + SDB_FROM + '년~, 그 전 연도는 편성표 값).', false, 6000);
+      });
     }).catch(function (e) {
       SEM.err = /404/.test(e.message || '') ? '세미나 편성 저장본(docs/data/seminar.enc.json)이 아직 없습니다. Claude에 「세미나 편성 갱신」을 요청해 주세요.' : '세미나 편성 저장본을 불러오지 못했습니다: ' + (e.message || e);
       if (VIEW === 'seminar') toast(SEM.err, true, 12000);
@@ -5588,13 +5591,13 @@ body.view-manal #manalMain { display: block; }
     var ytd = cm ? semSum(cur, cm) : null, ytdP = hasPrev && cm ? semSum(prv, cm) : null;
     var yr = semSum(cur), yrP = hasPrev ? semSum(prv) : null;
     var st = d.dims && d.dims.status ? d.dims.status.rows : {}, plan = 0, done = 0;
-    Object.keys(st).forEach(function (k) { var s = semSum(semYear(st[k], y)) || 0; if (k === '확정') done += s; else if (k === '예측' || k === '가예약' || k === '미정') plan += s; });
+    Object.keys(st).forEach(function (k) { var s = semSum(semYear(st[k], y)) || 0; if (k === '확정') done += s; else if (/^(예측|가예약|미정|신청|검토중|조정)$/.test(k)) plan += s; });
     var pct = function (a, b) { return (a != null && b) ? deltaHtml((a - b) / b * 100, '%', 1) : ''; };
     var items = [
       { l: cmLbl + ' 세미나 수' + (cm && y === semNow().slice(0, 4) ? ' (진행 중)' : ''), v: cm ? fmt(cur[cm - 1] || 0) : '–', u: '건', m: hasPrev && cm ? pct(cur[cm - 1], prv[cm - 1]) + ' 전년 동월(' + fmt(prv[cm - 1] || 0) + '건) 대비' : '전년 데이터 없음' },
       { l: y + '년 누적 (1~' + cmLbl + ')', v: ytd == null ? '–' : fmt(ytd), u: '건', m: ytdP != null ? pct(ytd, ytdP) + ' 전년 동기(' + fmt(ytdP) + '건) 대비' : '전년 데이터 없음' },
       { l: '월평균 (1~' + cmLbl + ')', v: ytd == null ? '–' : fmt(Math.round(ytd / cm)), u: '건', m: ytdP != null ? '전년 동기 월평균 ' + fmt(Math.round(ytdP / cm)) + '건' : '' },
-      { l: y + '년 연간 편성' + (plan ? ' (예정 포함)' : ''), v: yr == null ? '–' : fmt(yr), u: '건', m: (plan ? '확정 ' + fmt(done) + '건 · 예측·가예약 ' + fmt(plan) + '건' : '') + (yrP != null ? (plan ? ' · ' : '') + py + '년 ' + fmt(yrP) + '건' : '') }
+      { l: y + '년 연간 편성' + (plan ? ' (예정 포함)' : ''), v: yr == null ? '–' : fmt(yr), u: '건', m: (plan ? '확정 ' + fmt(done) + '건 · ' + (d.db && +y >= d.db.from ? '확정 전(신청·검토중·조정)' : '예측·가예약') + ' ' + fmt(plan) + '건' : '') + (yrP != null ? (plan ? ' · ' : '') + py + '년 ' + fmt(yrP) + '건' : '') }
     ];
     $('#semKpis').innerHTML = items.map(function (it) {
       return '<div class="card kpi"><div class="label">' + it.l + '</div><div class="value">' + it.v + '<small>' + it.u + '</small></div><div class="meta">' + it.m + '</div></div>';
@@ -5630,8 +5633,8 @@ body.view-manal #manalMain { display: block; }
       '<tr class="diff"><th class="rowh">증감률</th>' + cur.map(function (v, i) { return rateCell(v, prv[i]); }).join('') + rateCell(yr, yrP) + rateCell(ytd, ytdP) + '</tr>';
     var ex = semSum(semYear(d.excluded, y)) || 0;
     $('#semYoy').innerHTML = '<div class="yoy-wrap"><table class="yoy"><colgroup><col class="c0">' + cur.map(function () { return '<col>'; }).join('') + '<col class="cs"><col class="cy"></colgroup><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
-      '<div class="yoy-note">' + (nowY ? '* ' + cm + '월은 진행 중이며 이후 달과 함께 편성표의 예측·가예약 건을 포함합니다(점선 칸). ' : '') +
-      '칸 색이 진할수록 세미나가 많습니다(두 해 같은 기준). 송출형태 「사전녹화」 ' + fmt(ex) + '건은 시트 월별 탭과 같은 기준으로 집계에서 제외했습니다.</div>';
+      '<div class="yoy-note">' + (nowY ? '* ' + cm + '월은 진행 중이며 이후 달과 함께 ' + (d.db && +y >= d.db.from ? '진행 예정·확정 전 건' : '편성표의 예측·가예약 건') + '을 포함합니다(점선 칸). ' : '') +
+      '칸 색이 진할수록 세미나가 많습니다(두 해 같은 기준). ' + (d.db && +y >= d.db.from ? '세미나 신청 DB 기준이며 진행 「취소」 ' + fmt(ex) + '건은 집계에서 제외했습니다. 신청 DB에는 학술 세미나만 있습니다.' + (hasPrev && +py < d.db.from ? ' ' + py + '년은 편성표 값입니다.' : '') : '송출형태 「사전녹화」 ' + fmt(ex) + '건은 시트 월별 탭과 같은 기준으로 집계에서 제외했습니다.') + '</div>';
     $('#semYoySub').textContent = (hasPrev ? py + '년과 ' : '') + y + '년의 월별 세미나 편성 건수' + (hasPrev ? ' 비교' : '');
   }
   function renderSemChart() {
@@ -5641,7 +5644,7 @@ body.view-manal #manalMain { display: block; }
     var ser = [];
     if (prv.some(function (v) { return v != null; })) ser.push({ name: py + '년', color: css('--s2'), vals: prv });
     ser.push({ name: y + '년', color: css('--s1'), vals: cur.map(function (v, i) { return nowY && i + 1 > cm ? null : v; }) });
-    if (nowY && cm < 12) ser.push({ name: y + '년 예정(예측·가예약 포함)', color: css('--s1'), dash: '5 4', vals: cur.map(function (v, i) { return i + 1 >= cm ? v : null; }) });
+    if (nowY && cm < 12) ser.push({ name: y + '년 예정' + (d.db && +y >= d.db.from ? '(확정 전 포함)' : '(예측·가예약 포함)'), color: css('--s1'), dash: '5 4', vals: cur.map(function (v, i) { return i + 1 >= cm ? v : null; }) });
     aLegend('#semLg', ser);
     aLineChart($('#semCh'), cur.map(function (_, i) { return (i + 1) + '월'; }), ser, { zero: true, hi: nowY ? cm - 1 : -1, ml: 44, title: function (i) { return (i + 1) + '월'; }, fmtV: function (v) { return fmt(v) + '건'; }, label: '월별 세미나 수 추이' });
   }
@@ -5667,7 +5670,7 @@ body.view-manal #manalMain { display: block; }
     $('#semDimTbl').innerHTML = '<div class="yoy-wrap"><table class="semtbl"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
       (rows.length > LIM ? '<button type="button" class="btn more" id="semMore">' + (SEM.all ? '상위 ' + LIM + '개만 보기' : '전체 ' + rows.length + '개 보기') + '</button>' : '');
     var mb = $('#semMore'); if (mb) mb.addEventListener('click', function () { SEM.all = !SEM.all; renderSemDim(); });
-    $('#semDimDesc').textContent = y + '년 월별 · ' + dim.label + ' 기준 · ' + y + '년 합계가 많은 순' + (SEM.dim === 'region' ? ' (송출형태가 지역명인 오프라인 행사만)' : '') + (SEM.dim === 'status' ? ' · 2025년은 상태 미기재' : '');
+    $('#semDimDesc').textContent = y + '년 월별 · ' + dim.label + ' 기준 · ' + y + '년 합계가 많은 순' + (SEM.dim === 'region' ? ' (송출형태가 지역명인 오프라인 행사만)' : '') + (SEM.dim === 'status' ? ' · 2025년은 상태 미기재' : '') + (d.db && (SEM.dim === 'tx' || SEM.dim === 'region') ? ' · ' + d.db.from + '년부터는 신청 DB 값(송출 방식이 편성표와 달라 지역 구분 없음)' : '');
   }
   $('#semYear').addEventListener('change', function () { SEM.year = this.value; SEM.all = false; renderSeminar(); });
   $('#semDim').addEventListener('change', function () { SEM.dim = this.value; SEM.all = false; try { localStorage.setItem('mv-sem-dim', SEM.dim); } catch (e) {} renderSemDim(); });
@@ -5676,7 +5679,7 @@ body.view-manal #manalMain { display: block; }
     if (!d) return hCard('seminar', 'dv', '세미나', '', hMsg(HOME.busy.sem || SEM.loading ? '불러오는 중…' : (HOME.semErr || SEM.err || '세미나 메뉴에서 불러올 수 있습니다.')));
     var n = semNow(), y = n.slice(0, 4), py = String(+y - 1), cm = +n.slice(5, 7), cur = semYear(d.total, y), prv = semYear(d.total, py);
     var ytd = semSum(cur, cm), ytdP = semSum(prv, cm), yr = semSum(cur);
-    return hCard('seminar', 'dv', '세미나', y + '년 ' + cm + '월 · 스크래핑 ' + new Date(d.fetchedAt).toLocaleDateString('ko-KR'), '<div class="hbody">' +
+    return hCard('seminar', 'dv', '세미나', y + '년 ' + cm + '월 · ' + (d.db ? '신청 DB 조회 ' : '스크래핑 ') + new Date(d.fetchedAt).toLocaleDateString('ko-KR'), '<div class="hbody">' +
       hStat(cm + '월 세미나 수', fmt(cur[cm - 1] || 0), '건', hPct(cur[cm - 1], prv[cm - 1], '전년 동월 대비')) +
       hStat('누적 (1~' + cm + '월)', ytd == null ? '–' : fmt(ytd), '건', hPct(ytd, ytdP, '전년 동기 대비')) +
       hStat('연간 편성', yr == null ? '–' : fmt(yr), '건', '예정 포함') + '</div>');
@@ -5738,12 +5741,13 @@ body.view-manal #manalMain { display: block; }
   }
   var SEM_SB_URL = 'https://lzwbqgexdgtsoihsifke.supabase.co';
   var SEM_SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6d2JxZ2V4ZGd0c29paHNpZmtlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMwODAwOTgsImV4cCI6MjEwODY1NjA5OH0.kQb3Z28ZvAXysWdqlX4Y8qX01QFgH3oXpIi5nsrmgx4';   // 세미나 신청 사이트(assets/config.js)에 공개된 anon 키
-  function schFetch(m) {
-    var last = new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate(), key = SECRETS.seminar_read_key;
+  // 세미나 신청 DB 조회 (기간 최대 93일)
+  function sdbFetch(from, to) {
+    var key = SECRETS.seminar_read_key;
     if (!key) return Promise.reject(new Error(ROLE === 'super' ? '세미나 신청 DB 조회 키가 아직 없습니다. [계정 관리 → 보안 키 설정]에서 「세미나 신청 DB 조회 키」를 등록해 주세요.' : '세미나 신청 DB 조회 키가 아직 등록되지 않았습니다. 최고 관리자에게 문의해 주세요.'));
     var url = (CONFIG.seminarSbUrl || SEM_SB_URL).replace(/\/+$/, '') + '/rest/v1/rpc/read_dashboard_seminars', anon = CONFIG.seminarSbAnon || SEM_SB_ANON;
     return fetch(url, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json', apikey: anon, Authorization: 'Bearer ' + anon },
-      body: JSON.stringify({ p_from: m + '-01', p_to: m + '-' + (last < 10 ? '0' : '') + last, p_key: key }) })
+      body: JSON.stringify({ p_from: from, p_to: to, p_key: key }) })
       .catch(function () { throw new Error('세미나 신청 DB(Supabase)에 연결하지 못했습니다. 네트워크를 확인해 주세요.'); })
       .then(function (r) {
         return r.json().catch(function () { return null; }).then(function (j) {
@@ -5754,6 +5758,69 @@ body.view-manal #manalMain { display: block; }
           throw new Error(msg);
         });
       });
+  }
+  function schFetch(m) {
+    var last = new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate();
+    return sdbFetch(m + '-01', m + '-' + (last < 10 ? '0' : '') + last);
+  }
+  // ===== 매출 > 세미나 3개 탭 공통: 세미나 신청 DB 연간 일정 (2026-12-22) =====
+  //   SDB_FROM 년부터는 신청 DB, 그 전 연도(전년 비교)는 편성표 값 유지. 비학술은 신청 DB에 없어 편성표·대시보드 등록분 유지
+  //   내부/외부 = 회사명이 대웅·한올 계열 또는 엠서클이면 내부 (신청 DB에 구분 칸 없음)
+  //   행은 브라우저 메모리에만 (대시보드 DB에 저장하지 않음)
+  var SDB = { rows: null, at: null, err: '', busy: null };
+  var SDB_FROM = 2026;
+  function sdbIo(co) { var c = String(co || '').replace(/\s+/g, ''); return !c ? '미기재' : (/^(대웅|한올)/.test(c) || c === '엠서클') ? '내부' : '외부'; }
+  function sdbRow(x) {
+    var d = String(x.event_date || '').slice(0, 10);
+    return { d: d, ym: d.slice(0, 7), st: x.status || '', pg: x.progress || '', type: x.type || '', tx: x.mode || '', ac: x.acad || '', co: String(x.company || '').trim(), cat: String(x.category || '').trim(),
+      sv: String(x.survey || '').trim(), lead: String(x.lead_item || '').trim(), pm: String(x.pm || '').trim(), io: sdbIo(x.company) };
+  }
+  function sdbYearList() { var y = +todayYmd().slice(0, 4), o = []; for (var k = SDB_FROM; k <= y + 1; k++) o.push(k); return o; }
+  function sdbLoad(fresh) {
+    if (!INTERNAL) return Promise.resolve(false);
+    if (!SECRETS.seminar_read_key) { SDB.err = ROLE === 'super' ? '세미나 신청 DB 조회 키가 없습니다 ([계정 관리 → 보안 키 설정])' : '세미나 신청 DB 조회 키가 등록되지 않았습니다'; return Promise.resolve(false); }
+    if (SDB.rows && !fresh) return Promise.resolve(true);
+    if (SDB.busy) return SDB.busy;
+    var q = [['01-01', '03-31'], ['04-01', '06-30'], ['07-01', '09-30'], ['10-01', '12-31']], jobs = [];
+    sdbYearList().forEach(function (y) { q.forEach(function (p) { jobs.push(sdbFetch(y + '-' + p[0], y + '-' + p[1])); }); });
+    SDB.busy = Promise.all(jobs).then(function (rs) {
+      var all = []; rs.forEach(function (r) { (r.rows || []).forEach(function (x) { all.push(sdbRow(x)); }); });
+      SDB.rows = all; SDB.at = new Date().toISOString(); SDB.err = ''; return true;
+    }).catch(function (e) { SDB.err = e.message || String(e); return false; }).then(function (ok) { SDB.busy = null; return ok; });
+    return SDB.busy;
+  }
+  // 세미나 편성 탭 저장본(편성표 월별 건수)에 신청 DB 월별 건수를 덮어씀 (SDB_FROM 년부터)
+  function semWithDb(d) {
+    if (!SDB.rows) return d;
+    var o = JSON.parse(JSON.stringify(d)), nowY = +todayYmd().slice(0, 4), ys = {};
+    SDB.rows.forEach(function (r) { var y = +r.ym.slice(0, 4); if (y >= SDB_FROM && (y <= nowY || r.pg !== '취소')) ys[y] = 1; });
+    for (var y0 = SDB_FROM; y0 <= nowY; y0++) ys[y0] = 1;
+    var mset = {}; o.months.forEach(function (m) { mset[m] = 1; });
+    Object.keys(ys).forEach(function (y) { for (var m = 1; m <= 12; m++) mset[y + '-' + (m < 10 ? '0' : '') + m] = 1; });
+    var months = Object.keys(mset).sort(), idx = {}; months.forEach(function (m, i) { idx[m] = i; });
+    var remap = function (a) { var z = months.map(function () { return 0; }); if (a) o.months.forEach(function (m, i) { z[idx[m]] = a[i] || 0; }); return z; };
+    var isDb = function (m) { return +m.slice(0, 4) >= SDB_FROM; };
+    o.total = remap(d.total); o.all = remap(d.all || d.total); o.excluded = remap(d.excluded);
+    var LBL = { inout: '구분', type: '유형', status: '상태', academic: '학술구분', cat: '카테고리', tx: '송출형태', survey: '설문유형', company: '회사' };
+    o.dims = o.dims || {};
+    Object.keys(o.dims).forEach(function (k) { Object.keys(o.dims[k].rows).forEach(function (n) { o.dims[k].rows[n] = remap(o.dims[k].rows[n]); }); });
+    Object.keys(LBL).forEach(function (k) { if (!o.dims[k]) o.dims[k] = { label: LBL[k], rows: {} }; });
+    months.forEach(function (m, i) { if (!isDb(m)) return; o.total[i] = 0; o.all[i] = 0; o.excluded[i] = 0; Object.keys(o.dims).forEach(function (k) { Object.keys(o.dims[k].rows).forEach(function (n) { o.dims[k].rows[n][i] = 0; }); }); });
+    var inc = function (k, n, i) { var rr = o.dims[k].rows; if (!rr[n]) rr[n] = months.map(function () { return 0; }); rr[n][i]++; };
+    SDB.rows.forEach(function (r) {
+      var i = idx[r.ym]; if (i == null || !isDb(r.ym)) return;
+      o.all[i]++;
+      if (r.pg === '취소') { o.excluded[i]++; return; }
+      o.total[i]++;
+      inc('inout', r.io, i); inc('type', kxWType(r.type) || r.type || '미기재', i); inc('status', SCH_ST[r.st] || r.st || '미기재', i);
+      inc('academic', r.ac || '미기재', i); inc('cat', r.cat.replace(/\(비공개\)/g, '').trim() || '미기재', i); inc('tx', r.tx || '미기재', i);
+      inc('survey', r.sv && r.sv !== '-' && r.sv !== '설문없음' ? r.sv : '없음/미기재', i); inc('company', r.co || '미기재', i);
+    });
+    o.months = months; o.db = { from: SDB_FROM, at: SDB.at };
+    o.fetchedAt = SDB.at; o.fileFetchedAt = d.fetchedAt;
+    o.source = '세미나 신청 DB(' + SDB_FROM + '년~) + 편성표 저장본(~' + (SDB_FROM - 1) + '년)';
+    o.rule = SDB_FROM + '년~: 신청 DB 일정(취소 제외, 학술) · 그 전: ' + (d.rule || '편성표 기준');
+    return o;
   }
   function loadSchedule(fresh, btn) {
     if (!INTERNAL || !SB) return Promise.resolve();
@@ -6696,9 +6763,11 @@ body.view-manal #manalMain { display: block; }
     if (KX.webBusy || (KX.web && !fresh)) return Promise.resolve();
     if (!kxNeedSheet()) { KX.webErr = '구글시트 연동 정보가 없습니다.'; return Promise.resolve(); }
     KX.webBusy = true; KX.webErr = '';
-    return api('webinar', fresh ? { fresh: true } : {}).then(function (res) { if (!res.webinar || !res.webinar.rows) throw new Error('old_gs_status'); KX.web = res.webinar; })
-      .catch(function (e) { KX.webErr = statusApiErr(e, '편성표 RAW 탭을 불러오지 못했습니다'); })
-      .then(function () { KX.webBusy = false; kxAfter(); });
+    return Promise.all([
+      api('webinar', fresh ? { fresh: true } : {}).then(function (res) { if (!res.webinar || !res.webinar.rows) throw new Error('old_gs_status'); KX.web = res.webinar; })
+        .catch(function (e) { KX.webErr = statusApiErr(e, '편성표 RAW 탭을 불러오지 못했습니다'); }),
+      sdbLoad(fresh)
+    ]).then(function () { KX.webBusy = false; kxAfter(); });
   }
   function kxRefresh(btn) {
     if (VIEW === 'ads' && KX.tab.ads === 'banner') { btn.disabled = true; btn.textContent = '갱신 중…'; return sdLoad(true).then(function () { btn.disabled = false; btn.textContent = '갱신'; }); }   // 매출 > 광고 > [배너 일정]
@@ -6901,6 +6970,13 @@ body.view-manal #manalMain { display: block; }
       var f = e.fields || {}, base = (e.sheet_key && sheetBy[e.sheet_key]) || {};
       out.push(mk({ ym: e.date.slice(0, 7), io: f.io, type: f.type, cat: f.cat, co: f.company, sv: base.sv || '', ac: base.ac || '', tx: f.tx, st: f.status, src: e.kind }));
     });
+    if (SDB.rows) {   // SDB_FROM 년부터: 학술 = 세미나 신청 DB, 비학술 = 편성표·대시보드 등록분 유지
+      out = out.filter(function (o) { return +String(o.ym).slice(0, 4) < SDB_FROM || o.ac === '비학술'; });
+      SDB.rows.forEach(function (r) {
+        if (+r.ym.slice(0, 4) < SDB_FROM) return;
+        out.push(mk({ ym: r.ym, io: r.io, type: r.type, cat: r.cat, co: r.co, sv: r.sv, ac: r.ac || '학술', tx: r.tx, st: r.pg === '취소' ? '취소' : (SCH_ST[r.st] || r.st), src: 'semdb' }));
+      });
+    }
     return out.filter(function (o) { return o.type && !/사전녹화/.test(o.tx) && !/취소|실패/.test(o.st); });
   }
   function kxDeep(sv) { return !!sv && !/없음|^-+$/.test(sv); }   // (2026) RAW W열: 인식형·분석형·리뷰형·적용형 = 심화설문 진행
@@ -6946,7 +7022,7 @@ body.view-manal #manalMain { display: block; }
         '<label>유형 <select id="kxWt"><option value="all">웹심포지엄 + 라이브세미나</option>' + KX_WTYPES.map(function (t) { return '<option' + (F.type === t ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></label>' +
         '<label>카테고리 <select id="kxWc">' + opt(cats, F.cat, '전체 카테고리') + '</select></label>' +
         '<label>회사 <select id="kxWco">' + opt(cos, F.co, '전체 회사') + '</select></label>' +
-        '<span class="mc-note">세미나 달력과 같은 원본: 편성표 (2026) RAW + 대시보드 등록·수정(DB)' + (KX.ent && KX.ent.length ? ' ' + KX.ent.filter(function (e) { return e.kind !== 'hidden'; }).length + '건 반영' : '') + ' · 지난해는 RAW 탭 · 사전녹화·취소 제외 · 필터는 건수에만 적용 · 매출은 매출 시트 기준' + (KX.entErr ? ' · ' + esc(KX.entErr) : '') + '</span></div>' +
+        '<span class="mc-note">' + (SDB.rows ? '원본: 세미나 신청 DB(' + SDB_FROM + '년~, 학술) · 비학술은 편성표·대시보드 등록분 · ' + '~' + (SDB_FROM - 1) + '년은 편성표 RAW 탭' : '원본: 편성표 (2026) RAW + 대시보드 등록·수정(DB)' + (KX.ent && KX.ent.length ? ' ' + KX.ent.filter(function (e) { return e.kind !== 'hidden'; }).length + '건 반영' : '') + ' · 지난해는 RAW 탭' + (SDB.err ? ' · 세미나 신청 DB 연결 안 됨: ' + esc(SDB.err) : '')) + ' · 사전녹화·취소 제외 · 필터는 건수에만 적용 · 매출은 매출 시트 기준' + (KX.entErr ? ' · ' + esc(KX.entErr) : '') + '</span></div>' +
       '<section><div class="kpis">' + kp + '</div></section>' +
       '<section><div class="grid2">' +
         '<div class="card"><h3>월별 운영건수 (내부·외부)</h3><ul class="legend" id="kxWLg1"></ul><div class="chart" id="kxW1"></div></div>' +
@@ -7032,8 +7108,24 @@ body.view-manal #manalMain { display: block; }
     if (TF.busy || (TF.data && !fresh)) return Promise.resolve();
     if (!kxNeedSheet()) { TF.err = '구글시트 연동 정보가 없습니다.'; return Promise.resolve(); }
     TF.busy = true; TF.err = '';
-    return api('dvTf', fresh ? { fresh: true } : {}).then(function (res) { if (!res.dvTf || !res.dvTf.teams) throw new Error('old_gs_status'); TF.data = res.dvTf; })
-      .catch(function (e) { TF.err = statusApiErr(e, '편성표(닥터빌TF관리)를 불러오지 못했습니다'); })
+    // 올해 건수 = 세미나 신청 DB 행을 Apps Script dvTf 로 보내 사업팀 구분(TF_CONFIG) 적용 · 결과만 DB 'api|dvTf|semdb' 에 저장
+    var KEY = 'api|dvTf|semdb';
+    var cached = (!fresh && DB.on) ? dbGet(KEY).then(function (r) { if (r) dbNote(KEY, r.fetched_at, 'db'); return r && r.data && r.data.dvTf && r.data.dvTf.teams ? r.data.dvTf : null; }).catch(function () { return null; }) : Promise.resolve(null);
+    return cached.then(function (c) {
+      if (c) { TF.data = c; return; }
+      return sdbLoad(fresh).then(function (ok) {
+        if (!ok) throw new Error('세미나 신청 DB를 읽지 못했습니다: ' + (SDB.err || '알 수 없는 오류'));
+        var rows = SDB.rows.map(function (r) { return [r.d, r.io, r.type, r.tx, r.pg, r.co, r.lead, r.pm, r.sv]; });
+        return needPw('닥터빌TF관리를 불러오려면 구글시트 연동 비밀번호를 입력해 주세요.', true).then(function (pw) {
+          if (!pw) throw new Error('구글시트 연동 비밀번호가 필요합니다.');
+          return apiRaw('dvTf', { fresh: true, rows: rows });
+        }).then(function (res) {
+          if (!res.dvTf || !res.dvTf.teams || res.dvTf.src !== 'semdb') throw new Error('old_gs_status');
+          TF.data = res.dvTf;
+          dbPut(KEY, { ok: true, dvTf: res.dvTf }, 'internal', 'apps-script:dvTf+semdb').then(function (ok2) { if (ok2) dbNote(KEY, new Date().toISOString(), 'source'); });
+        });
+      });
+    }).catch(function (e) { TF.err = statusApiErr(e, '닥터빌TF관리 데이터를 불러오지 못했습니다'); })
       .then(function () { TF.busy = false; kxAfter(); });
   }
   function renderKxTf(box) {
@@ -7088,7 +7180,7 @@ body.view-manal #manalMain { display: block; }
       '<section class="sec" id="smxS3"><div class="sh0"><h3>3. 웨비나 매출<small>단위 억원</small></h3><button type="button" class="tg" aria-expanded="false">+ 월별 매출</button></div>' +
         (hasRev ? '<div class="legend"><span><i style="background:var(--in)"></i>내부</span><span><i style="background:var(--ex)"></i>외부</span><span>점선과 흰 점 = 예측</span></div><div class="scroll" id="smxChartR"></div><div class="scroll" id="smxRev"></div>' : '<p class="smx-empty">' + esc(revNote) + '</p>') + '</section>' +
       '<section class="sec" id="smxS4"><div class="sh0"><h3>4. 비학술 세미나 목표 대비<small>단위 건</small></h3></div><div class="scroll"></div></section>' +
-      '<p class="smx-src">건수 = 편성표 ' + esc(D.source || '') + ' (웹심포지엄·라이브세미나, 사전녹화·취소 제외) · 사업팀 = 리드 품목(공용 품목은 PM) 기준 · 목표 = ' + yy + '년 사업팀별 월 목표 · 매출 = 매출 마감 시트 (매출) 탭 「웨비나」 · 비학술 = 학술구분 「비학술」, 목표는 [웨비나 KPI] 탭에서 입력' +
+      '<p class="smx-src">건수 = ' + esc(D.source || '') + ' (웹심포지엄·라이브세미나, 사전녹화·취소 제외' + (D.src === 'semdb' ? ', 내부 = 대웅·한올 계열·엠서클' : '') + ') · 사업팀 = 리드 품목(공용 품목은 PM) 기준 · 목표 = ' + yy + '년 사업팀별 월 목표 · 매출 = 매출 마감 시트 (매출) 탭 「웨비나」 · 비학술 = 학술구분 「비학술」, 목표는 [웨비나 KPI] 탭에서 입력' +
         (D.fetchedAt ? ' · 편성표 읽은 시각 ' + new Date(D.fetchedAt).toLocaleString('ko-KR', { hour12: false }) : '') + '</p>' +
       '</section>';
 
@@ -7726,9 +7818,8 @@ body.view-manal #manalMain { display: block; }
     }
     if (!SEM.data && !SEM.loading && !HOME.busy.sem && !HOME.semErr) {
       HOME.busy.sem = 1;
-      loadEnc(semFile(), { valid: semValid })
-        .then(function (d) { if (!semValid(d)) throw new Error('형식 오류'); if (!SEM.data) { SEM.data = d; semPublish(d); } })
-        .catch(function (e) { HOME.semErr = /404/.test(e.message || '') ? '세미나 편성 저장본이 아직 없습니다.' : '세미나 편성 저장본을 불러오지 못했습니다.'; })
+      loadSeminar(false)
+        .then(function () { if (!SEM.data) HOME.semErr = /아직 없습니다/.test(SEM.err || '') ? '세미나 편성 저장본이 아직 없습니다.' : '세미나 편성 데이터를 불러오지 못했습니다.'; })
         .then(function () { HOME.busy.sem = 0; renderHome(); });
     }
     renderHome();
