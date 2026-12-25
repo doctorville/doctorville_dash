@@ -21,7 +21,7 @@ metrics는 항상 빈 배열입니다. 지표 표는 시스템이 원본 수치�
 
 주간 overview는 보고서 맨 앞 ‘1. 보고서 요약’에 들어가는 핵심 요약으로, 상급자가 30초 안에 읽을 수 있게 작성합니다. 주간 area는 ‘주요 지표’, ‘주요 업무’, ‘금주 이슈 및 대응’만 사용하며 area별 1~3행, 각 행은 한두 문장입니다. ‘주요 지표’는 입력의 metric_highlights에 있는 지표명·금주 값·증감 문자열만 그대로 옮겨 닥터빌과 팜빌을 구분해 의미 있는 상승·하락을 전합니다. 수치를 새로 계산·합산·반올림하지 말고, ‘자료 미확인’이거나 ‘비교 불가’인 지표는 언급하지 않습니다. metric_highlights가 비어 있으면 ‘주요 지표’ 행을 만들지 않으며, 이 행의 report_ids는 빈 배열입니다. ‘주요 업무’는 reports[].items에서 완료 업무와 주요 진척을 업무 분야·서비스별로 묶어 핵심 성과 위주로 전하고, 진행 중 업무를 완료로 쓰지 않습니다. ‘금주 이슈 및 대응’은 reports[].issues 원문의 주요 이슈와 실제 대응·현재 상태를 전하며, 이슈가 없으면 행을 만들지 않습니다. ‘주요 업무’와 ‘금주 이슈 및 대응’ 행의 report_ids에는 근거 reports[].id를 1개 이상 넣습니다. 문장은 ‘~했습니다’, ‘~하고 있습니다’, ‘~할 예정입니다’로 끝내고 원문에 없는 원인·평가·제언을 덧붙이지 마세요.
 
-주간 tasks(금주 주요 업무 표의 업무별 요약): 입력 weekly_tasks의 업무마다 task_key를 그대로 복사해 1행씩 작성합니다. done은 그 업무의 week_done(금주 한 일)을, todo는 next_todo(차주 할 일)를 핵심만 남겨 각각 한 문장(최대 80자 정도)으로 요약합니다. 원문에 있는 수치·일정·대상은 유지하고, 원문에 없는 내용은 만들지 않습니다. 원문이 비어 있으면 해당 값은 빈 문자열로 둡니다. 문장은 ‘~함’, ‘~ 예정’처럼 짧은 보고체로 끝냅니다. 월간에서 tasks는 빈 배열입니다.`;
+주간 tasks(금주 주요 업무 표의 업무별 요약): 입력 weekly_tasks의 업무마다 task_key를 그대로 복사해 1행씩 작성합니다. done은 그 업무의 week_done(금주 한 일)을, todo는 next_todo(차주 할 일)를 원문 항목마다 한 줄씩(줄바꿈으로 구분) 짧게 다듬어 씁니다. 원문의 항목을 하나도 빼지 말고, ‘외 N건’, ‘외’, ‘등’, ‘…’처럼 묶거나 생략하지 않습니다. 같은 내용이 반복될 때만 하나로 합칩니다. 원문에 있는 수치·일정·대상은 유지하고, 원문에 없는 내용은 만들지 않습니다. 원문이 비어 있으면 해당 값은 빈 문자열로 둡니다. 문장은 ‘~함’, ‘~ 예정’처럼 짧은 보고체로 끝냅니다. 월간에서 tasks는 빈 배열입니다.`;
 // 핵심 요약의 지표 문장은 저장된 지표에서 미리 만든 문자열만 사용합니다(모델이 수치를 계산하지 않음).
 export function metricHighlights(metrics,basis='전주'){
  const names=['회원 및 활동성','비학술 세미나','포인트'],num=v=>{if(v===null||v===undefined||String(v).trim()==='')return null;const n=Number(String(v).replace(/[,\s명점%P]/g,''));return Number.isFinite(n)?n:null;};
@@ -58,7 +58,7 @@ export function sourceBoundSchema(reportIds,metricIds=[],taskKeys=[],weeklyKeys=
   if(fields.details){fields.details.maxItems=6;fields.details.items.maxLength=1000;}
  }
  {const g=schema.properties.groups;g.maxItems=taskKeys.length+platforms.length;if(taskKeys.length)g.minItems=1;const p=g.items.properties;p.title.maxLength=200;if(taskKeys.length){p.task_keys.maxItems=taskKeys.length;p.task_keys.items.enum=[...new Set(taskKeys)];}for(const k of ['done','todo']){p[k].maxItems=2;p[k].items.maxLength=400;}}
- {const t=schema.properties.tasks;t.maxItems=weeklyKeys.length;if(weeklyKeys.length){const p=t.items.properties;p.task_key.enum=[...new Set(weeklyKeys)];p.done.maxLength=300;p.todo.maxLength=300;}}
+ {const t=schema.properties.tasks;t.maxItems=weeklyKeys.length;if(weeklyKeys.length){const p=t.items.properties;p.task_key.enum=[...new Set(weeklyKeys)];p.done.maxLength=2000;p.todo.maxLength=2000;}}
  schema.properties.overview.maxItems=9;
  schema.properties.overview.items.properties.summary.maxLength=600;
  schema.properties.overview.items.properties.report_ids.items.enum=[...new Set(reportIds)];
@@ -68,7 +68,7 @@ export function sourceBoundSchema(reportIds,metricIds=[],taskKeys=[],weeklyKeys=
 }
 export function validSummary(value,reportIds,metricIds=[],taskKeys=null,weeklyKeys=[]){if(!value||typeof value!=='object')throw Error('요약 응답 형식 오류');
 // 주간 업무별 한 일·할 일 요약: 잘못된 행은 빼고 길이만 잘라 요약 전체가 실패하지 않게 합니다(없으면 화면에서 규칙 기반 요약 표시).
-{const seen=new Set(),line=v=>typeof v==='string'?v.replace(/\s+/g,' ').trim().slice(0,300):'';value.tasks=(Array.isArray(value.tasks)?value.tasks:[]).filter(t=>t&&typeof t==='object'&&weeklyKeys.includes(t.task_key)&&!seen.has(t.task_key)&&seen.add(t.task_key)).map(t=>({task_key:t.task_key,done:line(t.done),todo:line(t.todo)})).filter(t=>t.done||t.todo);}
+{const seen=new Set(),line=v=>typeof v==='string'?v.replace(/\r/g,'').replace(/[ \t]+/g,' ').replace(/\n\s*\n+/g,'\n').trim().slice(0,2000):'';value.tasks=(Array.isArray(value.tasks)?value.tasks:[]).filter(t=>t&&typeof t==='object'&&weeklyKeys.includes(t.task_key)&&!seen.has(t.task_key)&&seen.add(t.task_key)).map(t=>({task_key:t.task_key,done:line(t.done),todo:line(t.todo)})).filter(t=>t.done||t.todo);}
 // 업무 그룹(월간 전용): 주간(taskKeys=[])은 무시하고, 월간은 잘못된 행만 제외·길이를 잘라 요약 전체가 실패하지 않게 합니다.
 {const clip=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.trim()).slice(0,6).map(x=>x.slice(0,1000)):[];
  if(Array.isArray(taskKeys)&&!taskKeys.length)value.groups=[];
