@@ -62,7 +62,7 @@ export async function planReportAI({user,body,store=dbStore,claim=true}){
   const schema=sourceBoundSchema(reportIds,[],taskKeys,weeklyKeys);
   const input=JSON.stringify({kind:doc.kind,period:doc.period,members:s.members,reports:s.reports,metric_highlights:metricHighlights(s.metrics,doc.kind==='monthly'?'전월':'전주'),tasks:tasks.map(({user_id,report_ids,...t})=>t),weekly_tasks:weekly});
   if(input.length>350000)throw Error('보고서 내용이 너무 많습니다. 관리자에게 문의해주세요.');
-  return {request:{instructions:summaryInstructions,input,maxTokens:12000,name:'team_report_summary',schema},
+  return {request:{instructions:summaryInstructions,input,maxTokens:16000,name:'team_report_summary',schema},
    finish:async(parsed,used)=>{try{const summary=validSummary(parsed,reportIds,[],taskKeys,weeklyKeys);const saved=await rpc(user.id,'save_report_ai',{document_id:doc.id,summary_data:{...summary,model:used,generated_at:new Date().toISOString()}});return [200,{document:saved}];}catch(err){await abort();throw err;}},
    abort};
  }catch(err){await abort();throw err;}
