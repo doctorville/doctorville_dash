@@ -29,6 +29,7 @@ export const RPCS={
  save_report_advisory:{args:{document_id:'uuid',advisory_text:'text'},returns:'row'},
  save_report_edits:{args:{document_id:'uuid',edits:'jsonb',advisory_text:'text'},returns:'row'},
  attach_report_details:{args:{document_id:'uuid',details:'jsonb'},returns:'row'},
+ save_summary_report:{args:{document_id:'uuid',document_period:'text',summary:'jsonb'},returns:'row'},
  admin_member_accounts:{args:{},returns:'rows'},
  dashboard_profile:{args:{},returns:'rows'},
  dashboard_datasets:{args:{dataset_keys:'text[]'},returns:'rows'},
