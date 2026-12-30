@@ -9,7 +9,7 @@
 //   {action:'start', kind:'review', brief, image}        → 202 {pending, ticket}   (합성 결과 검수, image = JPEG data URL ≤ 900KB)
 //   {action:'poll',  ticket}                             → 202 {pending} | 200 {variants|image|review, model}
 // 환경 변수: OPENAI_API_KEY (주간보고 GPT와 같은 키, Nhost Secrets)
-//   선택 OPENAI_BANNER_MODEL      설계·검수 모델 (기본 gpt-5 → 사용할 수 없으면 gpt-4.1 → OPENAI_REPORT_MODEL 순으로 자동 대체)
+//   선택 OPENAI_BANNER_MODEL      설계·검수 모델 고정 (기본: 계정에서 쓸 수 있는 최신 GPT 자동 선택 → gpt-4.1 → OPENAI_REPORT_MODEL)
 //   선택 OPENAI_BANNER_REASONING  gpt-5 계열 추론 강도 low|medium|high (기본 medium)
 //   선택 OPENAI_BANNER_IMAGE_QUALITY  low|medium|high (기본 high) · 선택 OPENAI_BANNER_IMAGE_MODEL (이미지 모델 지정, 기본은 OpenAI 기본값)
 //   NHOST_ADMIN_SECRET (티켓 서명용, Nhost 기본 제공)
@@ -126,17 +126,37 @@ export function readTicket(ticket, email, env = process.env, now = Date.now()) {
   return { rid: p.r, kind: KINDS.includes(p.k) ? p.k : 'plan', model: String(p.mo || '') };
 }
 
-// 설계·검수 모델: 지정값 → gpt-5 → gpt-4.1 → 주간보고 모델 순. 계정에서 쓸 수 없는 모델이면 다음 후보로 자동 대체.
-export const modelChain = (env) => [...new Set([env.OPENAI_BANNER_MODEL, 'gpt-5', 'gpt-4.1', env.OPENAI_REPORT_MODEL, 'gpt-4.1-mini'].filter(Boolean))];
-const isReasoning = (m) => /^(gpt-5|o\d)/.test(m);
+// 설계·검수 모델: 지정값(OPENAI_BANNER_MODEL) → 계정에서 쓸 수 있는 가장 최신 GPT(gpt-N.N, mini·nano·날짜판 제외) → gpt-4.1 → 주간보고 모델.
+// 모델 이름을 고정하면 지원 종료(deprecated) 때 작업이 비동기로 실패하므로 /v1/models 목록에서 6시간마다 다시 고름.
+let MODEL_CACHE = { at: 0, best: '' };
+export function pickLatest(ids) {
+  const cands = ids.map((id) => { const m = /^gpt-(\d+)(?:\.(\d+))?$/.exec(id); return m ? { id, v: +m[1] * 100 + +(m[2] || 0) } : null; }).filter((x) => x && x.v >= 500);
+  cands.sort((a, b) => b.v - a.v);
+  return cands[0]?.id || '';
+}
+export async function resolveModel(env, key, fetchImpl, now = Date.now()) {
+  if (env.OPENAI_BANNER_MODEL) return env.OPENAI_BANNER_MODEL;
+  if (MODEL_CACHE.best && now - MODEL_CACHE.at < 6 * 3600e3) return MODEL_CACHE.best;
+  try {
+    const r = await fetchImpl('https://api.openai.com/v1/models', { headers: { Authorization: 'Bearer ' + key }, signal: AbortSignal.timeout(4000) });
+    const j = await r.json().catch(() => ({}));
+    const best = r.ok ? pickLatest((j.data || []).map((x) => String(x.id || ''))) : '';
+    MODEL_CACHE = { at: now, best: best || 'gpt-4.1' };
+  } catch { MODEL_CACHE = { at: now - 5.5 * 3600e3, best: 'gpt-4.1' }; } // 조회 실패 시 30분 뒤 다시 조회
+  return MODEL_CACHE.best;
+}
+export const modelChain = (env, best = '') => [...new Set([env.OPENAI_BANNER_MODEL, best, 'gpt-4.1', env.OPENAI_REPORT_MODEL, 'gpt-4.1-mini'].filter(Boolean))];
+const isReasoning = (m) => /^(gpt-[5-9]|gpt-\d\d|o\d)/.test(m);
 const imageQuality = (env) => ['low', 'medium', 'high', 'auto'].includes(env.OPENAI_BANNER_IMAGE_QUALITY) ? env.OPENAI_BANNER_IMAGE_QUALITY : 'high';
 const headers = (key) => ({ Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' });
 const modelProblem = (status, j) => (status === 400 || status === 403 || status === 404) && /model|does not exist|not supported|access/i.test(String(j?.error?.message || j?.error?.code || ''));
 
 async function startWithFallback({ env, key, fetchImpl, payload, skip = '' }) {
   let last = null;
-  const chain = modelChain(env).filter((m) => m !== skip);
-  for (const m of chain.length ? chain : modelChain(env)) {
+  const all = modelChain(env, await resolveModel(env, key, fetchImpl));
+  // skip: 직전에 실패한 모델(날짜판 이름 포함, 예: gpt-5-2025-08-07 → gpt-5)은 건너뜀
+  const chain = all.filter((m) => !(skip && (skip === m || skip.startsWith(m + '-'))));
+  for (const m of chain.length ? chain : all) {
     const body = { ...payload, model: m };
     if (isReasoning(m)) body.reasoning = { effort: ['low', 'medium', 'high'].includes(env.OPENAI_BANNER_REASONING) ? env.OPENAI_BANNER_REASONING : 'medium' };
     const r = await fetchImpl(OPENAI, { method: 'POST', signal: AbortSignal.timeout(8000), headers: headers(key), body: JSON.stringify(body) });
@@ -182,7 +202,7 @@ const apiMsg = (j) => (j?.error?.message ? ' (' + String(j.error.message).slice(
 
 export async function handle({ body, email, env = process.env, fetchImpl = fetch }) {
   const key = env.OPENAI_API_KEY;
-  if (body?.action === 'health') return [200, { ready: !!key, model: modelChain(env)[0], imageQuality: imageQuality(env), engine: ENGINE }];
+  if (body?.action === 'health') return [200, { ready: !!key, model: key ? modelChain(env, await resolveModel(env, key, fetchImpl))[0] : '', imageQuality: imageQuality(env), engine: ENGINE }];
   if (!key) return err(503, '서버에 OPENAI_API_KEY가 없습니다.', 'not_configured');
 
   if (body?.action === 'start' && body?.kind === 'image') {
