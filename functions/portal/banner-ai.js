@@ -133,9 +133,10 @@ const imageQuality = (env) => ['low', 'medium', 'high', 'auto'].includes(env.OPE
 const headers = (key) => ({ Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' });
 const modelProblem = (status, j) => (status === 400 || status === 403 || status === 404) && /model|does not exist|not supported|access/i.test(String(j?.error?.message || j?.error?.code || ''));
 
-async function startWithFallback({ env, key, fetchImpl, payload }) {
+async function startWithFallback({ env, key, fetchImpl, payload, skip = '' }) {
   let last = null;
-  for (const m of modelChain(env)) {
+  const chain = modelChain(env).filter((m) => m !== skip);
+  for (const m of chain.length ? chain : modelChain(env)) {
     const body = { ...payload, model: m };
     if (isReasoning(m)) body.reasoning = { effort: ['low', 'medium', 'high'].includes(env.OPENAI_BANNER_REASONING) ? env.OPENAI_BANNER_REASONING : 'medium' };
     const r = await fetchImpl(OPENAI, { method: 'POST', signal: AbortSignal.timeout(8000), headers: headers(key), body: JSON.stringify(body) });
@@ -147,23 +148,31 @@ async function startWithFallback({ env, key, fetchImpl, payload }) {
   return { ok: false, ...last };
 }
 
+// OpenAI가 작업을 실패·중단으로 끝냈을 때 사유를 짧게 (키·내부 정보 없이)
+export function failDetail(out) {
+  const e = out?.error || {}, inc = out?.incomplete_details || {};
+  const msg = String(e.message || inc.reason || '').replace(/sk-[A-Za-z0-9_-]+/g, '***').slice(0, 220);
+  return [out?.status, e.code, msg].filter(Boolean).join(' · ');
+}
 function outputText(out) { return (out.output || []).flatMap((x) => x.content || []).filter((x) => x.type === 'output_text').map((x) => x.text).join(''); }
 export function parseOutput(out) {
-  if (out?.status !== 'completed') throw Error(out?.status === 'incomplete' ? 'GPT 응답이 길이 제한으로 끝나지 않았습니다. 다시 시도해주세요.' : 'GPT 디자인 설계가 완료되지 않았습니다. 다시 시도해주세요.');
-  let j; try { j = JSON.parse(outputText(out)); } catch { throw Error('GPT 응답(JSON)을 읽지 못했습니다. 다시 시도해주세요.'); }
+  if (out?.status !== 'completed') throw Object.assign(Error((out?.status === 'incomplete' ? 'GPT 응답이 길이 제한으로 끝나지 않았습니다' : 'GPT 디자인 설계가 완료되지 않았습니다') + (failDetail(out) ? ' (' + failDetail(out) + ')' : '')), { retry: true });
+  const refusal = (out.output || []).flatMap((x) => x.content || []).find((x) => x.type === 'refusal');
+  if (refusal) throw Object.assign(Error('GPT가 요청을 거절했습니다: ' + String(refusal.refusal || '').slice(0, 160)), { retry: true });
+  let j; try { j = JSON.parse(outputText(out)); } catch { throw Object.assign(Error('GPT 응답(JSON)을 읽지 못했습니다'), { retry: true }); }
   const variants = Array.isArray(j?.variants) ? j.variants.slice(0, 3) : [];
   if (!variants.length) throw Error('GPT가 시안을 돌려주지 않았습니다. 다시 시도해주세요.');
   return { variants, model: out.model };
 }
 export function parseReview(out) {
-  if (out?.status !== 'completed') throw Error('GPT 검수가 완료되지 않았습니다.');
+  if (out?.status !== 'completed') throw Error('GPT 검수가 완료되지 않았습니다' + (failDetail(out) ? ' (' + failDetail(out) + ')' : ''));
   let j; try { j = JSON.parse(outputText(out)); } catch { throw Error('GPT 검수 응답을 읽지 못했습니다.'); }
   if (!j || typeof j.score !== 'number' || !j.adjust) throw Error('GPT 검수 응답 형식이 올바르지 않습니다.');
   return { review: j, model: out.model };
 }
 export function parseImage(out) {
   const call = (out?.output || []).find((x) => x.type === 'image_generation_call' && x.result);
-  if (!call) throw Error(out?.status === 'completed' ? '배경 이미지가 생성되지 않았습니다. 요구사항을 바꿔 다시 시도해주세요.' : '배경 이미지 생성이 완료되지 않았습니다. 다시 시도해주세요.');
+  if (!call) throw Error((out?.status === 'completed' ? '배경 이미지가 생성되지 않았습니다. 요구사항을 바꿔 다시 시도해주세요' : '배경 이미지 생성이 완료되지 않았습니다') + (failDetail(out) ? ' (' + failDetail(out) + ')' : ''));
   const fmt = call.output_format || 'jpeg';
   return { image: `data:image/${fmt === 'jpg' ? 'jpeg' : fmt};base64,${call.result}`, revised: String(call.revised_prompt || '').slice(0, 600) };
 }
@@ -191,7 +200,7 @@ export async function handle({ body, email, env = process.env, fetchImpl = fetch
     const brief = String(body.brief || '').trim(), image = String(body.image || '');
     if (!brief || brief.length > MAX_BRIEF) return err(400, '검수 정보가 비었거나 너무 깁니다.', 'bad_request');
     if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image) || image.length > MAX_REVIEW_IMAGE * 1.37) return err(400, '검수 이미지 형식·크기를 확인해주세요.', 'bad_request');
-    const s = await startWithFallback({ env, key, fetchImpl, payload: { store: true, background: true, instructions: REVIEW_INSTRUCTIONS, max_output_tokens: 6000,
+    const s = await startWithFallback({ env, key, fetchImpl, skip: String(body.skip || ''), payload: { store: true, background: true, instructions: REVIEW_INSTRUCTIONS, max_output_tokens: 16000,
       input: [{ role: 'user', content: [{ type: 'input_text', text: brief }, { type: 'input_image', image_url: image, detail: 'high' }] }],
       text: { format: { type: 'json_schema', name: 'banner_review', strict: true, schema: REVIEW_SCHEMA } } } });
     if (!s.ok) return err(502, 'GPT 검수를 시작하지 못했습니다.' + apiMsg(s.j), s.status === 429 ? 'rate_limited' : 'api_error');
@@ -202,7 +211,8 @@ export async function handle({ body, email, env = process.env, fetchImpl = fetch
     const brief = String(body.brief || '').trim();
     if (!brief) return err(400, '요청 내용이 비어 있습니다.', 'bad_request');
     if (brief.length > MAX_BRIEF) return err(400, '요청 내용이 너무 깁니다.', 'bad_request');
-    const s = await startWithFallback({ env, key, fetchImpl, payload: { store: true, background: true, instructions: INSTRUCTIONS, input: brief, max_output_tokens: 16000,
+    // 재시도(body.skip): 직전에 실패한 모델은 건너뜀. 추론 모델은 추론에도 출력 토큰을 쓰므로 한도를 넉넉히
+    const s = await startWithFallback({ env, key, fetchImpl, skip: String(body.skip || ''), payload: { store: true, background: true, instructions: INSTRUCTIONS, input: brief, max_output_tokens: 32000,
       text: { format: { type: 'json_schema', name: 'banner_variants', strict: true, schema: SCHEMA } } } });
     if (!s.ok) return err(502, 'GPT 작업을 시작하지 못했습니다. API 키·모델·사용 한도를 확인해주세요.' + apiMsg(s.j), s.status === 429 ? 'rate_limited' : 'api_error');
     return [202, { pending: true, status: s.status || 'queued', model: s.model, ticket: signTicket({ email, rid: s.id, kind: 'plan', model: s.model }, env) }];
@@ -216,7 +226,7 @@ export async function handle({ body, email, env = process.env, fetchImpl = fetch
     if (out.status === 'queued' || out.status === 'in_progress') return [202, { pending: true, status: out.status }];
     const drop = () => fetchImpl(OPENAI + '/' + rid, { method: 'DELETE', headers: headers(key), signal: AbortSignal.timeout(5000) }).catch(() => {});
     try { const res = kind === 'image' ? parseImage(out) : kind === 'review' ? parseReview(out) : parseOutput(out); await drop(); return [200, res]; }
-    catch (e) { await drop(); return err(502, e.message, kind === 'image' ? 'image_error' : 'parse'); }
+    catch (e) { await drop(); return [502, { error: e.message, code: kind === 'image' ? 'image_error' : kind === 'review' ? 'review_error' : 'plan_failed', retry: !!e.retry, model: out.model || '' }]; }
   }
   return err(400, 'action 은 health·start·poll 중 하나입니다.', 'bad_request');
 }
